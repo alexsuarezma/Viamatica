@@ -51,16 +51,16 @@ Plan completo: [PLAN-DESARROLLO.md](PLAN-DESARROLLO.md) · Flujo: [ORQUESTACION.
 
 | ID | Resp. | Tarea | Estado | Evidencia |
 |---|---|---|---|---|
-| F3-01 | BE | `CatalogAppServiceBase` + inputs comunes | Pendiente | |
-| F3-02 | BE | Security (incluye mover reglas y mensajes en inglés sin `L()` de `UserAppService` a `UserAdministrationManager`). **Bloquea G3:** hoy el Supervisor con `Users.Create` puede crear usuarios ACT con cualquier rol por el `CreateAsync` de la plantilla (falta PEN + `RoleNotAssignable`); `ChangePassword` debe quedar para cualquier autenticado (el atributo de clase lo impide al Asesor) | Pendiente | |
-| F3-03 | BE | Attention. De F2: worker periódico que llama `IDeskSessionMaintenance` y registra en el log los cierres (el `UPDATE` de 07 no pasa por el interceptor); traducir a error de negocio la carrera del único parcial en `DeskSessionManager.OpenAsync` y el `AbpDbConcurrencyException` de reactivaciones simultáneas (hoy 500) | Pendiente | |
-| F3-04 | BE | Members | Pendiente | |
-| F3-05 | BE | Memberships | Pendiente | |
-| F3-06 | BE | Dashboard. De F2-05: `byAttentionType` por punto (no lo cubre 05); 03 y 06 fijan `America/Guayaquil` en el SQL (si cambia `App:BusinessTimeZone`, pasarla como parámetro) | Pendiente | |
-| F3-07 | QA | Tests AppServices + permisos por rol | Pendiente | |
-| F3-08 | FE | NSwag + `service-proxy.module.ts` | Pendiente | |
-| F3-09 | QA | Postman v1 + newman | Pendiente | |
-| G3 | TL | Gate | Pendiente | |
+| F3-01 | BE | `CatalogAppServiceBase` + inputs comunes | Hecho | `CatalogAppServiceBase` + DTOs comunes (`GetCatalogInput`, `DateRangeInput`…) + 5 catálogos; filtro propio: reglas de negocio → HTTP 400 |
+| F3-02 | BE | Security (incluye mover reglas y mensajes en inglés sin `L()` de `UserAppService` a `UserAdministrationManager`). **Bloquea G3:** hoy el Supervisor con `Users.Create` puede crear usuarios ACT con cualquier rol por el `CreateAsync` de la plantilla (falta PEN + `RoleNotAssignable`); `ChangePassword` debe quedar para cualquier autenticado (el atributo de clase lo impide al Asesor) | Hecho | `UserAdministration`, `Menu`, `Welcome`, `Account` (reset 30 min, revoca sesiones); `UserAppService` de la plantilla restringido al Admin (cierra el hueco del Supervisor); roles estáticos no se renombran |
+| F3-03 | BE | Attention. De F2: worker periódico que llama `IDeskSessionMaintenance` y registra en el log los cierres (el `UPDATE` de 07 no pasa por el interceptor); traducir a error de negocio la carrera del único parcial en `DeskSessionManager.OpenAsync` y el `AbpDbConcurrencyException` de reactivaciones simultáneas (hoy 500) | Hecho | `FrontDesk`, `DeskAssignment`, `DeskSession`, `Ticket`, `Attention`; logout cierra la sesión de punto; worker de 5 min; carreras de apertura/reactivación → 400 |
+| F3-04 | BE | Members | Hecho | `Member` (filtro por identificación cifrada por igualdad, historial) |
+| F3-05 | BE | Memberships | Hecho | `Plan` (beneficios sincronizados por la raíz), `Benefit`, `Membership` (Enroll atómico socio+membresía+pago), `Payment` |
+| F3-06 | BE | Dashboard. De F2-05: `byAttentionType` por punto (no lo cubre 05); 03 y 06 fijan `America/Guayaquil` en el SQL (si cambia `App:BusinessTimeZone`, pasarla como parámetro) | Hecho | `Dashboard` (usuarios, puntos con `byAttentionType`, personal); swagger expone `DateOnly` como `yyyy-MM-dd` |
+| F3-07 | QA | Tests AppServices + permisos por rol | Hecho | mínimo (decisión del usuario): permisos por rol y alta PEN del Supervisor; 315/315 |
+| F3-08 | FE | NSwag + `service-proxy.module.ts` | Hecho | NSwag regenerado (26 proxies, `DateOnly` → `string`), registrados en `service-proxy.module.ts`; `tsc` del front OK |
+| F3-09 | QA | Postman v1 + newman | Hecho | `postman/` generada por `build-collection.mjs` (14 carpetas, autocontenida, contraseñas sólo por entorno); newman local 76/76 requests, 84/84 aserciones |
+| G3 | TL | Gate | En curso | build OK, 315 unitarias, newman 76/76; esperando aprobación del usuario (verificación ampliada sólo si la pide) |
 
 ## Fase 4 — Pantallas
 
@@ -129,3 +129,4 @@ Plan completo: [PLAN-DESARROLLO.md](PLAN-DESARROLLO.md) · Flujo: [ORQUESTACION.
 - 2026-12-04 — F2-01 commiteada (`ca8f4da`, con aprobación del usuario). F2-03 (TL con rol DB) DONE: configuraciones por recurso en `Configurations/{Security,Attention,Members,Memberships}`, `DomainValueConverters` (VO y VO+cifrado), DbSets, cifrado de `User.Identification` y `Member.Identification/Email` (+ migrador de cifrado), `EmergencyContact` como `OwnsOne` (`ComplexProperty` no funciona en EF 8 InMemory). `dotnet-ef` 8.0.8 instalado en `E:\tools\ef` (el global es 6.0.8). Revisión APROBADO; I1 corregido (reglas de datos sensibles: `Phone`, `EmergencyContact` y owned types). Pendiente del arquitecto: alinear `modelo-dominio.md` §3.2 (1100, no 512) y §5/§11 (únicos de `Users` por `(TenantId, X)`).
 - 2026-12-04 — F2 completa en `feat/F2-dominio`: F2-05 y F2-04 los hizo un subagente con rol DB, cada uno en su worktree (las llamadas a subagentes bloquean al TL, así que no hubo paralelismo real con F2-02); F2-02 y F2-06 los hizo el TL. Una revisión conjunta de F2-02/04/05 encontró que `Clock.Now` era hora local (faltaba `Clock.Provider = Utc`, S-03): corregido y cubierto por un test de integración. Documentación alineada (pendientes del arquitecto). Herramienta: `dotnet-ef` 8.0.8 en `E:\tools\ef`. **G2: esperando decisiones del contrato v1 y aprobación del usuario.**
 - 2026-12-04 — **G2 aprobado.** El usuario pide **pruebas mínimas**: sólo los tests necesarios dentro de cada tarea (reglas nuevas que no cubra el dominio), sin pruebas de integración ni revisiones extensas por tarea; la verificación completa o de integración se hace al cerrar la fase **sólo si el usuario lo indica**. Inicia F3.
+- 2026-12-04 — F3 completa en `feat/F3-appservices` con pruebas mínimas (pedido del usuario). Smoke real del API y newman 76/76. Se cortó la luz a mitad de F3-08; no se perdió trabajo. `newman` 6 instalado en `E:\tools\newman`. **G3: esperando aprobación del usuario.**
