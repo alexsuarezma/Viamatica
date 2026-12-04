@@ -1,0 +1,117 @@
+# Stack completo: postgres -> migrator (termina) -> api -> web (nginx) + mailpit.
+# Toda la configuración sale de .env (copiar de .env.example). Si falta una variable obligatoria,
+# `docker compose` falla indicando cuál.
+
+name: gimnasio
+
+x-common-env: &common-env
+  TZ: America/Guayaquil
+  ASPNETCORE_ENVIRONMENT: Production
+  DOTNET_ENVIRONMENT: Production
+  ConnectionStrings__Default: ${ConnectionStrings__Default:?Defina ConnectionStrings__Default en .env}
+  Encryption__Key: ${Encryption__Key:?Defina Encryption__Key en .env}
+  App__PassPhrase: ${App__PassPhrase:?Defina App__PassPhrase en .env}
+  App__AdminPassword: ${App__AdminPassword:?Defina App__AdminPassword en .env}
+
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      TZ: America/Guayaquil
+      PGTZ: America/Guayaquil
+      POSTGRES_USER: ${POSTGRES_USER:?Defina POSTGRES_USER en .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD en .env}
+      POSTGRES_DB: ${POSTGRES_DB:?Defina POSTGRES_DB en .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    # El puerto no se publica (sólo red interna). Para inspeccionar la BD: docker compose exec postgres psql ...
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  migrator:
+    build:
+      context: ./backend
+      dockerfile: src/StarterKit.Project.Migrator/Dockerfile
+    image: gimnasio/migrator:local
+    restart: "no"
+    environment:
+      <<: *common-env
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: src/StarterKit.Project.Web.Host/Dockerfile
+    image: gimnasio/api:local
+    restart: unless-stopped
+    environment:
+      <<: *common-env
+      Kestrel__Endpoints__Http__Url: http://+:8080
+      # La API no publica puerto: sólo nginx le llega. Confía en X-Forwarded-* (IP/esquema reales).
+      # La app procesa X-Forwarded-* con UseForwardedHeaders y sólo confía en la red interna de compose.
+      App__ForwardedHeaders__KnownNetworks: "172.28.0.0/16"
+      Authentication__JwtBearer__SecurityKey: ${Authentication__JwtBearer__SecurityKey:?Defina Authentication__JwtBearer__SecurityKey en .env}
+      Authentication__JwtBearer__EncryptionKey: ${Authentication__JwtBearer__EncryptionKey:?Defina Authentication__JwtBearer__EncryptionKey en .env}
+      App__ServerRootAddress: ${App__ServerRootAddress:?Defina App__ServerRootAddress en .env}
+      App__ClientRootAddress: ${App__ClientRootAddress:?Defina App__ClientRootAddress en .env}
+      App__CorsOrigins: ${App__CorsOrigins:?Defina App__CorsOrigins en .env}
+      Smtp__Host: ${Smtp__Host:-mailpit}
+      Smtp__Port: ${Smtp__Port:-1025}
+      Smtp__UserName: ${Smtp__UserName:-}
+      Smtp__Password: ${Smtp__Password:-}
+      Smtp__EnableSsl: ${Smtp__EnableSsl:-false}
+      Smtp__DefaultFromAddress: ${Smtp__DefaultFromAddress:-no-reply@gimnasio.local}
+    volumes:
+      - apilogs:/app/App_Data/Logs
+    depends_on:
+      migrator:
+        condition: service_completed_successfully
+      mailpit:
+        condition: service_started
+    healthcheck:
+      # /health llega con F1-06. Mientras no exista, fijar API_HEALTH_PATH=/swagger/index.html en .env.
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://localhost:8080${API_HEALTH_PATH:-/health}"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  web:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    image: gimnasio/web:local
+    restart: unless-stopped
+    environment:
+      TZ: America/Guayaquil
+    ports:
+      - "${WEB_PORT:-4200}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+
+  mailpit:
+    image: axllent/mailpit:v1.21
+    restart: unless-stopped
+    environment:
+      TZ: America/Guayaquil
+    ports:
+      - "${MAILPIT_UI_PORT:-8025}:8025"
+    # SMTP 1025 sólo en la red interna (smtp: mailpit:1025)
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.28.0.0/16
+
+volumes:
+  pgdata:
+  apilogs:

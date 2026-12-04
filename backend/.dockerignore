@@ -27,4 +27,5 @@ README.md
 # Configuración local con secretos: nunca dentro de la imagen
 **/appsettings.Development.json
 **/appsettings.Local.json
+**/appsettings.*.example.json
 **/.env
