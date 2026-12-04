@@ -4,24 +4,38 @@
 .vs/
 .vscode/
 .idea/
+*.user
+*.suo
 
 # Build outputs (.NET)
 obj/
 bin/
+TestResults/
 backend/build/outputs/
-backend/docker/mvc/Mvc-Logs/
 
 # Logs (backend)
-backend/src/StarterKit.Project.Web.Host/App_Data/Logs/
-backend/src/StarterKit.Project.Web.Mvc/App_Data/Logs/
-backend/src/StarterKit.Project.Migrator/Logs/Logs.txt
+**/App_Data/Logs/
+backend/src/StarterKit.Project.Migrator/Logs/
+
+# Secretos y configuración local (usar .env.example / appsettings.Development.example.json)
+.env
+.env.*
+!.env.example
+**/appsettings.Development.json
+**/appsettings.Local.json
+*.pfx
 
 # Frontend (Angular)
 frontend/node_modules/
 frontend/dist/
 frontend/.angular/
-frontend/bin/
-frontend/obj/
+frontend/coverage/
+node_modules/
 
-# Project notes (internal)
-CLAUDE.md
+# Postman / newman
+postman/reports/
+
+# Claude Code: la configuración del equipo (agents, skills, settings.json) SÍ se versiona;
+# los permisos locales de cada máquina no.
+.claude/settings.local.json
+.claude/worktrees/

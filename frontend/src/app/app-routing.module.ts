@@ -29,7 +29,7 @@ import { AppComponent } from './app.component';
                     },
                     {
                         path: 'update-password',
-                        loadChildren: () => import('./users/users.module').then((m) => m.UsersModule),
+                        loadChildren: () => import('./users/change-password/change-password.module').then((m) => m.ChangePasswordModule),
                         canActivate: [AppRouteGuard]
                     },
                 ]

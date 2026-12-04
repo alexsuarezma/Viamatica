@@ -3,6 +3,8 @@ using Microsoft.Extensions.Configuration;
 using Abp.Modules;
 using Abp.Reflection.Extensions;
 using StarterKit.Project.Configuration;
+using StarterKit.Project.EntityFrameworkCore;
+using StarterKit.Project.EntityFrameworkCore.Seed;
 
 namespace StarterKit.Project.Web.Host.Startup
 {
@@ -13,10 +15,18 @@ namespace StarterKit.Project.Web.Host.Startup
         private readonly IWebHostEnvironment _env;
         private readonly IConfigurationRoot _appConfiguration;
 
-        public ProjectWebHostModule(IWebHostEnvironment env)
+        public ProjectWebHostModule(IWebHostEnvironment env, ProjectEntityFrameworkModule entityFrameworkModule)
         {
             _env = env;
             _appConfiguration = env.GetAppConfiguration();
+
+            // El seed usa la configuración de ESTE proceso (misma que el resto del host), no otro archivo.
+            entityFrameworkModule.AdminPassword = _appConfiguration[AdminSeedSettings.ConfigurationKey];
+        }
+
+        public override void PreInitialize()
+        {
+            PassPhraseConfigurer.Configure(Configuration, _appConfiguration);
         }
 
         public override void Initialize()

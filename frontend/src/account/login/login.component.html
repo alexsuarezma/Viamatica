@@ -76,10 +76,5 @@
 
     <div class="text-gray-600 text-center fw-semibold fs-7">{{ "LoginHelp" | localize }}</div>
 
-    @if (isSelfRegistrationAllowed) {
-      <div class="text-gray-600 text-center fw-semibold fs-6">
-        <a [routerLink]="['../register']" class="link-primary">{{ "Register" | localize }}</a>
-      </div>
-    }
   </form>
 </div>

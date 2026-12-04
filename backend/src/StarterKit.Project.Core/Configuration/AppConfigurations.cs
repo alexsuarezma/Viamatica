@@ -23,6 +23,21 @@ namespace StarterKit.Project.Configuration
             );
         }
 
+        /// <summary>
+        /// Entorno para procesos sin host web (Migrator, design-time EF): ASPNETCORE_ENVIRONMENT,
+        /// DOTNET_ENVIRONMENT o, si no hay ninguno, Development (uso local).
+        /// </summary>
+        public static string GetEnvironmentNameOrDefault()
+        {
+            var name = System.Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT");
+            if (name.IsNullOrWhiteSpace())
+            {
+                name = System.Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT");
+            }
+
+            return name.IsNullOrWhiteSpace() ? "Development" : name;
+        }
+
         private static IConfigurationRoot BuildConfiguration(string path, string environmentName = null)
         {
             var builder = new ConfigurationBuilder()

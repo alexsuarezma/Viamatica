@@ -1,0 +1,56 @@
+{
+  "root": true,
+  "ignorePatterns": ["node_modules/**", "dist/**", ".angular/**", "src/shared/service-proxies/service-proxies.ts", "src/_metronic/**", "src/assets/**"],
+  "overrides": [
+    {
+      "files": ["*.ts"],
+      "parser": "@typescript-eslint/parser",
+      "parserOptions": { "ecmaVersion": 2022, "sourceType": "module" },
+      "plugins": ["@typescript-eslint", "@angular-eslint"],
+      "extends": [
+        "eslint:recommended",
+        "plugin:@typescript-eslint/recommended",
+        "plugin:@angular-eslint/recommended"
+      ],
+      "rules": {
+        "@typescript-eslint/no-explicit-any": "warn",
+        "@typescript-eslint/no-unused-vars": "warn",
+        "@typescript-eslint/no-empty-function": "warn",
+        "@typescript-eslint/no-empty-interface": "warn",
+        "@typescript-eslint/no-var-requires": "warn",
+        "@typescript-eslint/ban-types": "warn",
+        "@typescript-eslint/no-namespace": "warn",
+        "@typescript-eslint/no-this-alias": "warn",
+        "@typescript-eslint/no-non-null-assertion": "off",
+        "@angular-eslint/component-selector": "warn",
+        "@angular-eslint/directive-selector": "warn",
+        "@angular-eslint/no-empty-lifecycle-method": "warn",
+        "@angular-eslint/no-output-native": "warn",
+        "@angular-eslint/no-input-rename": "warn",
+        "@angular-eslint/no-output-on-prefix": "warn",
+        "@angular-eslint/no-host-metadata-property": "warn",
+        "@angular-eslint/use-lifecycle-interface": "warn",
+        "@angular-eslint/prefer-standalone": "warn",
+        "no-empty": "warn",
+        "no-var": "warn",
+        "@typescript-eslint/triple-slash-reference": "warn",
+        "@angular-eslint/component-class-suffix": "warn",
+        "no-prototype-builtins": "warn",
+        "no-useless-escape": "warn",
+        "no-case-declarations": "warn",
+        "no-extra-boolean-cast": "warn",
+        "no-undef": "off"
+      }
+    },
+    {
+      "files": ["*.html"],
+      "parser": "@angular-eslint/template-parser",
+      "plugins": ["@angular-eslint/template"],
+      "extends": ["plugin:@angular-eslint/template/recommended"],
+      "rules": {
+        "@angular-eslint/template/eqeqeq": "warn",
+        "@angular-eslint/template/no-negated-async": "warn"
+      }
+    }
+  ]
+}

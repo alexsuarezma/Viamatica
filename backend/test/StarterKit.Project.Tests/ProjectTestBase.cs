@@ -19,6 +19,9 @@ namespace StarterKit.Project.Tests
 {
     public abstract class ProjectTestBase : AbpIntegratedTestBase<ProjectTestModule>
     {
+        // Contraseña de prueba fija (cumple UserValidationRules); no es un secreto.
+        protected const string TestAdminPassword = "Admin.Test2024!";
+
         protected ProjectTestBase()
         {
             void NormalizeDbContext(ProjectDbContext context)
@@ -42,7 +45,7 @@ namespace StarterKit.Project.Tests
             UsingDbContext(context =>
             {
                 NormalizeDbContext(context);
-                new TenantRoleAndUserBuilder(context, 1).Create();
+                new TenantRoleAndUserBuilder(context, 1, TestAdminPassword).Create();
             });
 
             LoginAsDefaultTenantAdmin();
@@ -137,14 +140,9 @@ namespace StarterKit.Project.Tests
 
         #region Login
 
-        protected void LoginAsHostAdmin()
-        {
-            LoginAsHost(AbpUserBase.AdminUserName);
-        }
-
         protected void LoginAsDefaultTenantAdmin()
         {
-            LoginAsTenant(AbpTenantBase.DefaultTenantName, AbpUserBase.AdminUserName);
+            LoginAsTenant(AbpTenantBase.DefaultTenantName, StaticUserNames.Admin);
         }
 
         protected void LoginAsHost(string userName)

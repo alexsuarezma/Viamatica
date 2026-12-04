@@ -9,6 +9,7 @@ using Abp.Net.Mail;
 using Abp.TestBase;
 using Abp.Zero.Configuration;
 using Abp.Zero.EntityFrameworkCore;
+using StarterKit.Project.Configuration;
 using StarterKit.Project.EntityFrameworkCore;
 using StarterKit.Project.Tests.DependencyInjection;
 
@@ -29,6 +30,8 @@ namespace StarterKit.Project.Tests
 
         public override void PreInitialize()
         {
+            PassPhraseConfigurer.Apply(Configuration, "test-passphrase-not-secret");
+
             Configuration.UnitOfWork.Timeout = TimeSpan.FromMinutes(30);
             Configuration.UnitOfWork.IsTransactional = false;
 

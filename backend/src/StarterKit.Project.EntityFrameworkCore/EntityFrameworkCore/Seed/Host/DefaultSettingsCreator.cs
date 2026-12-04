@@ -4,6 +4,9 @@ using Abp.Configuration;
 using Abp.Localization;
 using Abp.MultiTenancy;
 using Abp.Net.Mail;
+using Abp.Zero.Configuration;
+using PasswordComplexity = Abp.Zero.Configuration.AbpZeroSettingNames.UserManagement.PasswordComplexity;
+using StarterKit.Project.Authorization.Users;
 
 namespace StarterKit.Project.EntityFrameworkCore.Seed.Host
 {
@@ -32,6 +35,38 @@ namespace StarterKit.Project.EntityFrameworkCore.Seed.Host
             // Languages
             AddSettingIfNotExists(LocalizationSettingNames.DefaultLanguage, "es-EC", tenantId);
             ForceSettingValue(LocalizationSettingNames.DefaultLanguage, "es-EC");
+
+            // Complejidad de contraseña alineada con UserValidationRules (10+, mayúscula, minúscula, dígito, especial)
+            var minLength = UserValidationRules.PasswordMinLength.ToString();
+            AddSettingIfNotExists(PasswordComplexity.RequiredLength, minLength, tenantId);
+            AddSettingIfNotExists(PasswordComplexity.RequireDigit, "true", tenantId);
+            AddSettingIfNotExists(PasswordComplexity.RequireLowercase, "true", tenantId);
+            AddSettingIfNotExists(PasswordComplexity.RequireNonAlphanumeric, "true", tenantId);
+            AddSettingIfNotExists(PasswordComplexity.RequireUppercase, "true", tenantId);
+
+            // Si la plantilla dejó valores más débiles, se endurecen (nunca se relajan los más estrictos)
+            UpgradeSetting(PasswordComplexity.RequiredLength, minLength, v => !int.TryParse(v, out var n) || n < UserValidationRules.PasswordMinLength);
+            foreach (var name in new[] { PasswordComplexity.RequireDigit, PasswordComplexity.RequireLowercase, PasswordComplexity.RequireNonAlphanumeric, PasswordComplexity.RequireUppercase })
+            {
+                UpgradeSetting(name, "true", v => v != "true");
+            }
+        }
+
+        private void UpgradeSetting(string name, string value, System.Func<string, bool> needsUpgrade)
+        {
+            var settings = _context.Settings.IgnoreQueryFilters()
+                .Where(s => s.Name == name && s.UserId == null)
+                .ToList()
+                .Where(s => needsUpgrade(s.Value))
+                .ToList();
+
+            if (!settings.Any())
+            {
+                return;
+            }
+
+            settings.ForEach(s => s.Value = value);
+            _context.SaveChanges();
         }
 
         // Overwrites the value at every level (host, tenant and user) so no other value remains in use.

@@ -1,6 +1,5 @@
 ﻿using Abp.Modules;
 using Abp.Reflection.Extensions;
-using Abp.Runtime.Security;
 using Abp.Timing;
 using Abp.Zero;
 using Abp.Zero.Configuration;
@@ -35,8 +34,7 @@ namespace StarterKit.Project
 
             Configuration.Settings.Providers.Add<AppSettingProvider>();
 
-            Configuration.Settings.SettingEncryptionConfiguration.DefaultPassPhrase = ProjectConsts.DefaultPassPhrase;
-            SimpleStringCipher.DefaultPassPhrase = ProjectConsts.DefaultPassPhrase;
+            // La frase de paso (App:PassPhrase) la aplica cada host (Web.Host, Migrator) con PassPhraseConfigurer.
         }
 
         public override void Initialize()

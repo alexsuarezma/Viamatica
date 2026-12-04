@@ -7,8 +7,6 @@ namespace StarterKit.Project.Authorization.Users
 {
     public class User : AbpUser<User>
     {
-        public const string DefaultPassword = "123qwe";
-
         public static string CreateRandomPassword()
         {
             return Guid.NewGuid().ToString("N").Truncate(16);
@@ -19,9 +17,9 @@ namespace StarterKit.Project.Authorization.Users
             var user = new User
             {
                 TenantId = tenantId,
-                UserName = AdminUserName,
-                Name = AdminUserName,
-                Surname = AdminUserName,
+                UserName = StaticUserNames.Admin,
+                Name = StaticUserNames.Admin,
+                Surname = StaticUserNames.Admin,
                 EmailAddress = emailAddress,
                 Roles = new List<UserRole>()
             };
