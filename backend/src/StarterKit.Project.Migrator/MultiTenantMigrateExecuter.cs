@@ -20,13 +20,16 @@ namespace StarterKit.Project.Migrator
         private readonly AbpZeroDbMigrator _migrator;
         private readonly IRepository<Tenant> _tenantRepository;
         private readonly IDbPerTenantConnectionStringResolver _connectionStringResolver;
+        private readonly AdminSeedSettings _adminSeedSettings;
 
         public MultiTenantMigrateExecuter(
             AbpZeroDbMigrator migrator,
             IRepository<Tenant> tenantRepository,
             Log log,
-            IDbPerTenantConnectionStringResolver connectionStringResolver)
+            IDbPerTenantConnectionStringResolver connectionStringResolver,
+            AdminSeedSettings adminSeedSettings)
         {
+            _adminSeedSettings = adminSeedSettings;
             _log = log;
 
             _migrator = migrator;
@@ -59,7 +62,7 @@ namespace StarterKit.Project.Migrator
 
             try
             {
-                _migrator.CreateOrMigrateForHost(SeedHelper.SeedHostDb);
+                _migrator.CreateOrMigrateForHost(context => SeedHelper.SeedHostDb(context, _adminSeedSettings.AdminPassword));
             }
             catch (Exception ex)
             {

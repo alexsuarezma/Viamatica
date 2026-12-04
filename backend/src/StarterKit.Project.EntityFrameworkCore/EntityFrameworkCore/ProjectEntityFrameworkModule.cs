@@ -1,4 +1,5 @@
-﻿using Abp.EntityFrameworkCore.Configuration;
+﻿using Castle.MicroKernel.Registration;
+using Abp.EntityFrameworkCore.Configuration;
 using Abp.Modules;
 using Abp.Reflection.Extensions;
 using Abp.Zero.EntityFrameworkCore;
@@ -34,8 +35,16 @@ namespace StarterKit.Project.EntityFrameworkCore
             }
         }
 
+        /// <summary>
+        /// Contraseña del administrador leída de la configuración del proceso anfitrión (Migrator / Web.Host).
+        /// </summary>
+        public string AdminPassword { get; set; }
+
         public override void Initialize()
         {
+            IocManager.IocContainer.Register(
+                Component.For<AdminSeedSettings>().Instance(new AdminSeedSettings(AdminPassword)));
+
             IocManager.RegisterAssemblyByConvention(typeof(ProjectEntityFrameworkModule).GetAssembly());
         }
 

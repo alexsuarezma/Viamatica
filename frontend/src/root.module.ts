@@ -1,7 +1,7 @@
 import { NgModule, APP_INITIALIZER, LOCALE_ID,provideExperimentalZonelessChangeDetection} from '@angular/core';
 import { BrowserModule, provideClientHydration } from '@angular/platform-browser';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
+import { provideHttpClient, withInterceptorsFromDi, HTTP_INTERCEPTORS } from '@angular/common/http';
 
 import { ModalModule } from 'ngx-bootstrap/modal';
 import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
@@ -32,7 +32,6 @@ export function getCurrentLanguage(): string {
   imports: [
     BrowserModule,
     BrowserAnimationsModule,
-    HttpClientModule,
     SharedModule.forRoot(),
     ModalModule.forRoot(),
     BsDropdownModule.forRoot(),
@@ -45,6 +44,7 @@ export function getCurrentLanguage(): string {
   providers: [
     provideExperimentalZonelessChangeDetection(),
     provideClientHydration(),
+    provideHttpClient(withInterceptorsFromDi()),
     { provide: HTTP_INTERCEPTORS, useClass: AbpHttpInterceptor, multi: true },
     {
       provide: APP_INITIALIZER,

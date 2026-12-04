@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿using System;
+using System.Linq;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -16,11 +17,13 @@ namespace StarterKit.Project.EntityFrameworkCore.Seed.Tenants
     {
         private readonly ProjectDbContext _context;
         private readonly int _tenantId;
+        private readonly string _adminPassword;
 
-        public TenantRoleAndUserBuilder(ProjectDbContext context, int tenantId)
+        public TenantRoleAndUserBuilder(ProjectDbContext context, int tenantId, string adminPassword = null)
         {
             _context = context;
             _tenantId = tenantId;
+            _adminPassword = adminPassword;
         }
 
         public void Create()
@@ -67,23 +70,72 @@ namespace StarterKit.Project.EntityFrameworkCore.Seed.Tenants
                 _context.SaveChanges();
             }
 
-            // Admin user
+            // Admin user: administrador01 (renombra el "admin" de la plantilla si aún existe)
 
-            var adminUser = _context.Users.IgnoreQueryFilters().FirstOrDefault(u => u.TenantId == _tenantId && u.UserName == AbpUserBase.AdminUserName);
-            if (adminUser == null)
+            // Nota: la búsqueda ignora filtros, por lo que un administrador01 borrado lógicamente o inactivo
+            // se considera "existente" y NO se restaura ni reactiva automáticamente (decisión consciente).
+            var users = _context.Users.IgnoreQueryFilters().Where(u => u.TenantId == _tenantId);
+            var adminUser = users.FirstOrDefault(u => u.UserName == StaticUserNames.Admin);
+            if (adminUser != null)
             {
-                adminUser = User.CreateTenantAdminUser(_tenantId, "admin@defaulttenant.com");
-                adminUser.Password = new PasswordHasher<User>(new OptionsWrapper<PasswordHasherOptions>(new PasswordHasherOptions())).HashPassword(adminUser, "123qwe");
-                adminUser.IsEmailConfirmed = true;
-                adminUser.IsActive = true;
-
-                _context.Users.Add(adminUser);
-                _context.SaveChanges();
-
-                // Assign Admin role to admin user
-                _context.UserRoles.Add(new UserRole(_tenantId, adminUser.Id, adminRole.Id));
-                _context.SaveChanges();
+                // Ya existe: no se toca su contraseña.
+                EnsureAdminRole(adminUser, adminRole);
+                return;
             }
+
+            var hasher = new PasswordHasher<User>(new OptionsWrapper<PasswordHasherOptions>(new PasswordHasherOptions()));
+            var legacyAdmin = users.FirstOrDefault(u => u.UserName == StaticUserNames.LegacyAdmin);
+            if (legacyAdmin != null)
+            {
+                legacyAdmin.UserName = StaticUserNames.Admin;
+                if (legacyAdmin.Name == StaticUserNames.LegacyAdmin) legacyAdmin.Name = StaticUserNames.Admin;
+                if (legacyAdmin.Surname == StaticUserNames.LegacyAdmin) legacyAdmin.Surname = StaticUserNames.Admin;
+                legacyAdmin.SetNormalizedNames();
+                legacyAdmin.Password = hasher.HashPassword(legacyAdmin, GetValidAdminPassword());
+                // La cuenta tenía la contraseña pública de la plantilla: se invalidan sesiones/tokens previos.
+                legacyAdmin.SecurityStamp = Guid.NewGuid().ToString();
+                _context.SaveChanges();
+                EnsureAdminRole(legacyAdmin, adminRole);
+                return;
+            }
+
+            adminUser = User.CreateTenantAdminUser(_tenantId, "admin@defaulttenant.com");
+            adminUser.Password = hasher.HashPassword(adminUser, GetValidAdminPassword());
+            adminUser.IsEmailConfirmed = true;
+            adminUser.IsActive = true;
+
+            _context.Users.Add(adminUser);
+            _context.SaveChanges();
+
+            EnsureAdminRole(adminUser, adminRole);
+        }
+
+        private void EnsureAdminRole(User user, Role adminRole)
+        {
+            if (_context.UserRoles.IgnoreQueryFilters().Any(ur => ur.UserId == user.Id && ur.RoleId == adminRole.Id))
+            {
+                return;
+            }
+
+            _context.UserRoles.Add(new UserRole(_tenantId, user.Id, adminRole.Id));
+            _context.SaveChanges();
+        }
+
+        private string GetValidAdminPassword()
+        {
+            if (string.IsNullOrWhiteSpace(_adminPassword))
+            {
+                throw new InvalidOperationException(
+                    "Falta la contraseña del administrador: defina la configuración 'App:AdminPassword' (variable de entorno App__AdminPassword).");
+            }
+
+            if (!UserValidationRules.IsValidPassword(_adminPassword))
+            {
+                throw new InvalidOperationException(
+                    "La contraseña configurada en 'App:AdminPassword' no cumple la regla: 10 a 30 caracteres sin espacios, con mayúscula, minúscula, número y carácter especial.");
+            }
+
+            return _adminPassword;
         }
     }
 }

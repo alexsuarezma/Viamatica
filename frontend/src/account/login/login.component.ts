@@ -25,14 +25,6 @@ export class LoginComponent extends AppComponentBase {
     return this._sessionService.tenantId > 0;
   }
 
-  get isSelfRegistrationAllowed(): boolean {
-    if (!this._sessionService.tenantId) {
-      return false;
-    }
-
-    return true;
-  }
-
   login(form: NgForm): void {
     // Validar los datos antes de consumir el servicio
     if (form.invalid) {

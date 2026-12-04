@@ -14,10 +14,11 @@ namespace StarterKit.Project.EntityFrameworkCore.Seed
     {
         public static void SeedHostDb(IIocResolver iocResolver)
         {
-            WithDbContext<ProjectDbContext>(iocResolver, SeedHostDb);
+            var adminPassword = iocResolver.Resolve<AdminSeedSettings>().AdminPassword;
+            WithDbContext<ProjectDbContext>(iocResolver, context => SeedHostDb(context, adminPassword));
         }
 
-        public static void SeedHostDb(ProjectDbContext context)
+        public static void SeedHostDb(ProjectDbContext context, string adminPassword)
         {
             context.SuppressAutoSetTenantId = true;
 
@@ -26,7 +27,7 @@ namespace StarterKit.Project.EntityFrameworkCore.Seed
 
             // Default tenant seed (in host database).
             new DefaultTenantBuilder(context).Create();
-            new TenantRoleAndUserBuilder(context, 1).Create();
+            new TenantRoleAndUserBuilder(context, 1, adminPassword).Create();
         }
 
         private static void WithDbContext<TDbContext>(IIocResolver iocResolver, Action<TDbContext> contextAction)

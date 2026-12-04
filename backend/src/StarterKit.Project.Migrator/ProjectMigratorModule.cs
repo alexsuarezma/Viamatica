@@ -5,6 +5,7 @@ using Abp.Modules;
 using Abp.Reflection.Extensions;
 using StarterKit.Project.Configuration;
 using StarterKit.Project.EntityFrameworkCore;
+using StarterKit.Project.EntityFrameworkCore.Seed;
 using StarterKit.Project.Migrator.DependencyInjection;
 
 namespace StarterKit.Project.Migrator
@@ -19,12 +20,17 @@ namespace StarterKit.Project.Migrator
             abpProjectNameEntityFrameworkModule.SkipDbSeed = true;
 
             _appConfiguration = AppConfigurations.Get(
-                typeof(ProjectMigratorModule).GetAssembly().GetDirectoryPathOrNull()
+                typeof(ProjectMigratorModule).GetAssembly().GetDirectoryPathOrNull(),
+                AppConfigurations.GetEnvironmentNameOrDefault()
             );
+
+            abpProjectNameEntityFrameworkModule.AdminPassword = _appConfiguration[AdminSeedSettings.ConfigurationKey];
         }
 
         public override void PreInitialize()
         {
+            PassPhraseConfigurer.Configure(Configuration, _appConfiguration);
+
             Configuration.DefaultNameOrConnectionString = _appConfiguration.GetConnectionString(
                 ProjectConsts.ConnectionStringName
             );
