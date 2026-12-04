@@ -16,7 +16,8 @@ export class DeskSessionStore {
 
   refresh(): void {
     this._proxy.getMyCurrent().subscribe({
-      next: (session) => this.set(session ?? null),
+      // NSwag convierte un resultado null en un DTO vacío: sin id no hay sesión.
+      next: (session) => this.set(session?.id ? session : null),
       error: () => this.set(null)
     });
   }
