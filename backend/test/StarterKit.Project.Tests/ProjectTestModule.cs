@@ -9,9 +9,15 @@ using Abp.Net.Mail;
 using Abp.TestBase;
 using Abp.Zero.Configuration;
 using Abp.Zero.EntityFrameworkCore;
+using StarterKit.Project.App.Attention.DeskSessions;
+using StarterKit.Project.App.Attention.Tickets;
+using StarterKit.Project.App.Dashboard;
+using StarterKit.Project.App.Security.Menus;
+using StarterKit.Project.App.Security.Welcome;
 using StarterKit.Project.Configuration;
 using StarterKit.Project.EntityFrameworkCore;
 using StarterKit.Project.Tests.DependencyInjection;
+using StarterKit.Project.Tests.Fakes;
 
 namespace StarterKit.Project.Tests
 {
@@ -47,6 +53,13 @@ namespace StarterKit.Project.Tests
             RegisterFakeService<AbpZeroDbMigrator<ProjectDbContext>>();
 
             Configuration.ReplaceService<IEmailSender, NullEmailSender>(DependencyLifeStyle.Transient);
+
+            // Las funciones SQL no existen en InMemory: los puertos Sql* se reemplazan por fakes (una instancia por prueba).
+            Configuration.ReplaceService<ITicketCodeGenerator, FakeTicketCodeGenerator>(DependencyLifeStyle.Singleton);
+            Configuration.ReplaceService<IMenuQueries, FakeMenuQueries>(DependencyLifeStyle.Singleton);
+            Configuration.ReplaceService<IWelcomeQueries, FakeWelcomeQueries>(DependencyLifeStyle.Singleton);
+            Configuration.ReplaceService<IDashboardQueries, FakeDashboardQueries>(DependencyLifeStyle.Singleton);
+            Configuration.ReplaceService<IDeskSessionMaintenance, FakeDeskSessionMaintenance>(DependencyLifeStyle.Singleton);
         }
 
         public override void Initialize()
