@@ -170,5 +170,10 @@
     <text name="CreateRole">Create role</text>
     <text name="SelectAll">Select all</text>
     <text name="UnselectAll">Unselect all</text>
+    <!-- Security -->
+    <text name="Permission:UserSessions">User sessions</text>
+    <text name="Permission:UserSessions.ChangeStatus">Revoke user sessions</text>
+    <text name="CannotRevokeOwnSession">You cannot revoke your own session; use sign out.</text>
+    <text name="SessionRevoked">Your session was closed or revoked. Please sign in again.</text>
   </texts>
 </localizationDictionary>

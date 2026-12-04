@@ -170,5 +170,10 @@
     <text name="CreateRole">Crear rol</text>
     <text name="SelectAll">Seleccionar todos</text>
     <text name="UnselectAll">Quitar todos</text>
+    <!-- Security -->
+    <text name="Permission:UserSessions">Sesiones de usuario</text>
+    <text name="Permission:UserSessions.ChangeStatus">Revocar sesiones de usuario</text>
+    <text name="CannotRevokeOwnSession">No puedes revocar tu propia sesión; usa cerrar sesión.</text>
+    <text name="SessionRevoked">Tu sesión fue cerrada o revocada. Inicia sesión nuevamente.</text>
   </texts>
 </localizationDictionary>

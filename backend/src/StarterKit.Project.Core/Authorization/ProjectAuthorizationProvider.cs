@@ -10,6 +10,9 @@ namespace StarterKit.Project.Authorization
             context.CreatePermission(PermissionNames.Pages_Users, L("Users"));
             context.CreatePermission(PermissionNames.Pages_Users_Activation, L("UsersActivation"));
             context.CreatePermission(PermissionNames.Pages_Roles, L("Roles"));
+
+            var userSessions = context.CreatePermission(PermissionNames.Pages_Security_UserSessions, L("Permission:UserSessions"));
+            userSessions.CreateChildPermission(PermissionNames.Pages_Security_UserSessions_ChangeStatus, L("Permission:UserSessions.ChangeStatus"));
         }
 
         private static ILocalizableString L(string name)

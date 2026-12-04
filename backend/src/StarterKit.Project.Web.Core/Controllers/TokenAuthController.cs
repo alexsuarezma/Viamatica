@@ -1,10 +1,13 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.IdentityModel.Tokens.Jwt;
 using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
+using Microsoft.IdentityModel.JsonWebTokens;
+using Abp.AspNetCore.Mvc.Authorization;
+using Abp.Timing;
+using StarterKit.Project.App.Security.UserSessions;
 using Abp.Authorization;
 using Abp.Authorization.Users;
 using Abp.MultiTenancy;
@@ -24,17 +27,26 @@ namespace StarterKit.Project.Controllers
         private readonly ITenantCache _tenantCache;
         private readonly AbpLoginResultTypeHelper _abpLoginResultTypeHelper;
         private readonly TokenAuthConfiguration _configuration;
+        private readonly AccessTokenFactory _accessTokenFactory;
+        private readonly UserSessionManager _userSessionManager;
+        private readonly ILogger _securityLog;
 
         public TokenAuthController(
             LogInManager logInManager,
             ITenantCache tenantCache,
             AbpLoginResultTypeHelper abpLoginResultTypeHelper,
-            TokenAuthConfiguration configuration)
+            TokenAuthConfiguration configuration,
+            AccessTokenFactory accessTokenFactory,
+            UserSessionManager userSessionManager,
+            ILoggerFactory loggerFactory)
         {
             _logInManager = logInManager;
             _tenantCache = tenantCache;
             _abpLoginResultTypeHelper = abpLoginResultTypeHelper;
             _configuration = configuration;
+            _accessTokenFactory = accessTokenFactory;
+            _userSessionManager = userSessionManager;
+            _securityLog = loggerFactory.CreateLogger("Security");
         }
 
         [HttpPost]
@@ -46,7 +58,17 @@ namespace StarterKit.Project.Controllers
                 GetTenancyNameOrNull()
             );
 
-            var accessToken = CreateAccessToken(CreateJwtClaims(loginResult.Identity));
+            var (accessToken, jti) = _accessTokenFactory.Create(loginResult.Identity);
+
+            await _userSessionManager.StartAsync(
+                loginResult.User.Id,
+                loginResult.User.TenantId,
+                jti,
+                Clock.Now.Add(_configuration.Expiration),
+                HttpContext.Connection.RemoteIpAddress?.ToString(),
+                Request.Headers["User-Agent"].ToString());
+
+            _securityLog.LogInformation("Sesión {SessionJti} iniciada para el usuario {UserId}", jti, loginResult.User.Id);
 
             return new AuthenticateResultModel
             {
@@ -55,6 +77,18 @@ namespace StarterKit.Project.Controllers
                 ExpireInSeconds = (int)_configuration.Expiration.TotalSeconds,
                 UserId = loginResult.User.Id
             };
+        }
+
+        /// <summary>Cierra la sesión del token actual: la marca con logout y revoca su jti.</summary>
+        [HttpPost]
+        [AbpMvcAuthorize]
+        public async Task Logout()
+        {
+            var jti = User.FindFirst(JwtRegisteredClaimNames.Jti)?.Value;
+            var closed = !string.IsNullOrEmpty(jti) && await _userSessionManager.EndAsync(jti);
+
+            _securityLog.LogInformation(
+                "Logout del usuario {UserId} (sesión {SessionJti}, cerrada: {Closed})", AbpSession.UserId, jti, closed);
         }
 
         private string GetTenancyNameOrNull()
@@ -78,38 +112,6 @@ namespace StarterKit.Project.Controllers
                 default:
                     throw _abpLoginResultTypeHelper.CreateExceptionForFailedLoginAttempt(loginResult.Result, usernameOrEmailAddress, tenancyName);
             }
-        }
-
-        private string CreateAccessToken(IEnumerable<Claim> claims, TimeSpan? expiration = null)
-        {
-            var now = DateTime.UtcNow;
-
-            var jwtSecurityToken = new JwtSecurityToken(
-                issuer: _configuration.Issuer,
-                audience: _configuration.Audience,
-                claims: claims,
-                notBefore: now,
-                expires: now.Add(expiration ?? _configuration.Expiration),
-                signingCredentials: _configuration.SigningCredentials
-            );
-
-            return new JwtSecurityTokenHandler().WriteToken(jwtSecurityToken);
-        }
-
-        private static List<Claim> CreateJwtClaims(ClaimsIdentity identity)
-        {
-            var claims = identity.Claims.ToList();
-            var nameIdClaim = claims.First(c => c.Type == ClaimTypes.NameIdentifier);
-
-            // Specifically add the jti (random nonce), iat (issued timestamp), and sub (subject/user) claims.
-            claims.AddRange(new[]
-            {
-                new Claim(JwtRegisteredClaimNames.Sub, nameIdClaim.Value),
-                new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
-                new Claim(JwtRegisteredClaimNames.Iat, DateTimeOffset.Now.ToUnixTimeSeconds().ToString(), ClaimValueTypes.Integer64)
-            });
-
-            return claims;
         }
 
         private string GetEncryptedAccessToken(string accessToken)
