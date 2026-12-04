@@ -3,6 +3,11 @@ using Abp.EntityFrameworkCore.Configuration;
 using Abp.Modules;
 using Abp.Reflection.Extensions;
 using Abp.Zero.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
+using StarterKit.Project.EntityFrameworkCore.Logging;
+using StarterKit.Project.App.Shared.Security;
+using StarterKit.Project.EntityFrameworkCore.Encryption;
+using StarterKit.Project.EntityFrameworkCore.Repositories;
 using StarterKit.Project.EntityFrameworkCore.Seed;
 
 namespace StarterKit.Project.EntityFrameworkCore
@@ -23,6 +28,9 @@ namespace StarterKit.Project.EntityFrameworkCore
             {
                 Configuration.Modules.AbpEfCore().AddDbContext<ProjectDbContext>(options =>
                 {
+                    // Auditoría de CUD a Serilog (categoría Audit)
+                    options.DbContextOptions.AddInterceptors(IocManager.Resolve<EntityChangeLoggingInterceptor>());
+
                     if (options.ExistingConnection != null)
                     {
                         ProjectDbContextConfigurer.Configure(options.DbContextOptions, options.ExistingConnection);
@@ -40,9 +48,21 @@ namespace StarterKit.Project.EntityFrameworkCore
         /// </summary>
         public string AdminPassword { get; set; }
 
+        /// <summary>Clave maestra de cifrado (Encryption:Key, 32 bytes Base64) leída por el host. Nunca se muestra.</summary>
+        public string EncryptionKey { get; set; }
+
+        /// <summary>Valor crudo de App:CommandTimeout (segundos) leído por el host.</summary>
+        public string CommandTimeout { get; set; }
+
         public override void Initialize()
         {
+            // Falla al arrancar si la clave falta o no mide 32 bytes.
+            var encryptor = new DeterministicAesFieldEncryptor(EncryptionKey);
+            FieldEncryptionProvider.Configure(encryptor); // falla si ya había otra clave configurada en el proceso
+
             IocManager.IocContainer.Register(
+                Component.For<IFieldEncryptor>().Instance(encryptor),
+                Component.For<StoredProcedureOptions>().Instance(StoredProcedureOptions.FromConfiguration(CommandTimeout)),
                 Component.For<AdminSeedSettings>().Instance(new AdminSeedSettings(AdminPassword)));
 
             IocManager.RegisterAssemblyByConvention(typeof(ProjectEntityFrameworkModule).GetAssembly());

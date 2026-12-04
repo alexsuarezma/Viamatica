@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { finalize } from 'rxjs/operators';
 import { TokenService, LogService, UtilsService } from 'abp-ng2-module';
 import { AppConsts } from '@shared/AppConsts';
+import { readReturnUrl } from '@shared/auth/return-url';
 import { UrlHelper } from '@shared/helpers/UrlHelper';
 import {
     AuthenticateModel,
@@ -93,6 +94,12 @@ export class AppAuthService {
         let initialUrl = UrlHelper.initialUrl;
         if (initialUrl.indexOf('/login') > 0) {
             initialUrl = AppConsts.appBaseUrl;
+        }
+
+        // returnUrl (sólo rutas relativas internas) tiene prioridad al volver de un 401
+        const returnUrl = readReturnUrl();
+        if (returnUrl) {
+            initialUrl = (AppConsts.appBaseHref ?? '/').replace(/\/$/, '') + returnUrl;
         }
 
         location.href = initialUrl;

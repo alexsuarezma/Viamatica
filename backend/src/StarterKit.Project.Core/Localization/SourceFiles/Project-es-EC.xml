@@ -1,149 +1,295 @@
-<?xml version="1.0" encoding="utf-8" ?>
-<localizationDictionary culture="es-EC">
-  <texts>
-    <text name="HomePage" value="Página de inicio" />
-    <text name="About" value="Acerca de" />
-    <text name="WelcomeMessage" value="Este es tu espacio de trabajo en la plataforma de atención de Viamatica." />
-    <text name="FormIsNotValidMessage" value="El formulario no es válido. Por favor, revise y corrija los errores." />
-    <text name="TenantNameCanNotBeEmpty" value="El nombre de la empresa no puede estar vacío" />
-    <text name="InvalidUserNameOrPassword" value="Usuario o contraseña inválidos" />
-    <text name="ThereIsNoTenantDefinedWithName{0}" value="No existe una empresa con el nombre {0}" />
-    <text name="TenantIsNotActive" value="La empresa {0} no está activa." />
-    <text name="UserIsNotActiveAndCanNotLogin" value="El usuario {0} no está activo y no puede iniciar sesión." />
-    <text name="UserEmailIsNotConfirmedAndCanNotLogin">Su dirección de correo electrónico no está confirmada. No puede iniciar sesión.</text>
-    <text name="UserLockedOutMessage">La cuenta de usuario ha sido bloqueada. Por favor, inténtelo de nuevo más tarde.</text>
-    <text name="PleaseEnterLoginInformation" value="Por favor, ingrese sus datos de inicio de sesión" />
-    <text name="TenancyName" value="Nombre de la empresa" />
-    <text name="UserNameOrEmail" value="Usuario o correo electrónico" />
-    <text name="Password" value="Contraseña" />
-    <text name="ResetPassword" value="Restablecer contraseña" />
-    <text name="UpdatePassword" value="Actualizar contraseña" />
-    <text name="RememberMe" value="Recordarme" />
-    <text name="LogIn" value="Iniciar sesión" />
-    <text name="LoginFailed" value="¡Error al iniciar sesión!" />
-    <text name="NameSurname" value="Nombre y apellido" />
-    <text name="UserName" value="Nombre de usuario" />
-    <text name="Name" value="Nombre" />
-    <text name="Surname" value="Apellido" />
-    <text name="EmailAddress" value="Correo electrónico" />
-    <text name="Tenants" value="Empresas" />
-    <text name="SavedSuccessfully" value="Guardado correctamente" />
-    <text name="CreateNewTenant" value="Crear nueva empresa" />
-    <text name="AdminEmailAddress" value="Correo electrónico del administrador" />
-    <text name="AdminPassword" value="Contraseña del administrador" />
-    <text name="Save" value="Guardar" />
-    <text name="Cancel" value="Cancelar" />
-    <text name="TenantName_Regex_Description" value="El nombre de la empresa debe tener al menos 2 caracteres, empezar con una letra y continuar con letras, números, guiones o guiones bajos." />
-    <text name="DefaultPasswordIs" value="La contraseña por defecto es {0}" />
-    <text name="CanBeEmptyToLoginAsHost" value="Puede dejarse vacío para iniciar sesión como anfitrión." />
-    <text name="Register" value="Registrarse" />
-    <text name="OrLoginWith" value="O inicie sesión con" />
-    <text name="WaitingForActivationMessage" value="Su cuenta está pendiente de activación por parte del administrador del sistema." />
-    <text name="TenantSelection" value="Selección de empresa" />
-    <text name="TenantSelection_Detail" value="Por favor, seleccione una de las siguientes empresas." />
-    <text name="Logout" value="Cerrar sesión" />
-    <text name="RegisterFormUserNameInvalidMessage">No ingrese una dirección de correo electrónico como nombre de usuario.</text>
-    <text name="DatabaseConnectionString" value="Cadena de conexión a la base de datos" />
-    <text name="Users" value="Usuarios" />
-    <text name="IsActive" value="Activo" />
-    <text name="FullName" value="Nombre completo" />
-    <text name="CreateNewUser" value="Crear nuevo usuario" />
-    <text name="Yes" value="Sí" />
-    <text name="No" value="No" />
-    <text name="Optional" value="Opcional" />
-    <text name="LeaveEmptyToSwitchToHost">Dejar vacío para cambiar al anfitrión</text>
-    <text name="CurrentTenant">Empresa actual</text>
-    <text name="NotSelected">No seleccionado</text>
-    <text name="Change">Cambiar</text>
-    <text name="ChangeTenant">Cambiar empresa</text>
-    <text name="MultiLevelMenu">Menú multinivel</text>
-    <text name="Back">Atrás</text>
-    <text name="SuccessfullyRegistered">Registrado correctamente</text>
-    <text name="WaitingForEmailActivation">Su dirección de correo electrónico debe ser activada</text>
-    <text name="Roles">Roles</text>
-    <text name="DisplayName">Nombre para mostrar</text>
-    <text name="Edit">Editar</text>
-    <text name="Delete">Eliminar</text>
-    <text name="CreateNewRole">Crear nuevo rol</text>
-    <text name="RoleName">Nombre del rol</text>
-    <text name="Actions">Acciones</text>
-    <text name="CouldNotCompleteLoginOperation">No se pudo completar el inicio de sesión. Por favor, inténtelo de nuevo más tarde.</text>
-    <text name="CouldNotValidateExternalUser">No se pudo validar el usuario externo</text>
-    <text name="EditRole">Editar rol</text>
-    <text name="EditTenant">Editar empresa</text>
-    <text name="EditUser">Editar usuario</text>
-    <text name="TenantIdIsNotActive{0}">La empresa con Id {0} no está activa</text>
-    <text name="UnknownTenantId{0}">Id de empresa {0} desconocido</text>
-    <text name="ThisFieldIsRequired">Este campo es obligatorio</text>
-    <text name="PleaseWait">Por favor, espere...</text>
-    <text name="Administration">Administración</text>
-    <text name="ClearAll">Limpiar todo</text>
-    <text name="ClearOthers">Limpiar otros</text>
-    <text name="LabelOptions">Opciones de etiqueta</text>
-    <text name="Permissions">Permisos</text>
-    <text name="RoleDescription">Descripción del rol</text>
-    <text name="Refresh">Actualizar</text>
-    <text name="Create">Crear</text>
-    <text name="UserDetails">Detalles del usuario</text>
-    <text name="UserRoles">Roles del usuario</text>
-    <text name="ConfirmPassword">Confirmar contraseña</text>
-    <text name="Version">Versión</text>
-    <text name="On">Activo</text>
-    <text name="Off">Inactivo</text>
-    <text name="AreYouSureWantToDelete">¿Está seguro de que desea eliminar {0}?</text>
-    <text name="SuccessfullyDeleted">Eliminado correctamente</text>
-    <text name="StartTyping">Empiece a escribir</text>
-    <text name="Skins">Temas</text>
-    <text name="Settings">Configuración</text>
-    <text name="Filter">Filtrar</text>
-    <text name="CurrentPassword">Contraseña actual</text>
-    <text name="NewPassword">Nueva contraseña</text>
-    <text name="ConfirmNewPassword">Confirmar nueva contraseña</text>
-    <text name="PasswordsDoNotMatch">Las contraseñas no coinciden</text>
-    <text name="PasswordsMustBeAtLeast8CharactersContainLowercaseUppercaseNumber">La contraseña debe tener al menos 8 caracteres e incluir una minúscula, una mayúscula y un número.</text>
-    <text name="UserDeleteWarningMessage">El usuario {0} será eliminado.</text>
-    <text name="RoleDeleteWarningMessage">El rol {0} será eliminado y se quitará a todos los usuarios que lo tengan asignado.</text>
-    <text name="TenantDeleteWarningMessage">La empresa {0} será eliminada.</text>
-    <text name="SearchWithThreeDot">Buscar...</text>
-    <text name="PleaseEnterAtLeastNCharacter">Ingrese al menos {0} caracteres.</text>
-    <text name="PleaseEnterNoMoreThanNCharacter">Ingrese no más de {0} caracteres.</text>
-    <text name="InvalidEmailAddress">Correo electrónico inválido.</text>
-    <text name="InvalidPattern">Formato inválido</text>
-    <text name="PairsDoNotMatch">No coinciden</text>
-    <text name="All">Todos</text>
-    <text name="TotalRecordsCount">Total: {0}</text>
-    <text name="Search">Buscar</text>
-    <text name="Clear">Limpiar</text>
-    <text name="ResetPasswordStepOneInfo">1. Ingrese su contraseña de administrador</text>
-    <text name="ResetPasswordStepTwoInfo">2. Copie esta contraseña aleatoria para enviársela al usuario</text>
-    <text name="UsersActivation">Activación de usuarios</text>
-    <text name="403PageHeader">Acceso denegado</text>
-    <text name="403PageDescription">No tiene permiso para acceder a este recurso. Por favor, contacte a su administrador.</text>
-    <text name="403PageButton">Volver al inicio</text>
-    <text name="Backoffice">Backoffice</text>
-    <text name="Hello">Hola</text>
-    <text name="Details">Detalles</text>
-    <text name="ServiceManagement">Gestión de atención</text>
-    <text name="ServicePoints">Puntos de atención</text>
-    <text name="LoginSubtitle">Ingresa con tu usuario asignado para continuar.</text>
-    <text name="ForgotPassword">¿Olvidaste tu contraseña?</text>
-    <text name="ForgotPasswordInfo">Para recuperar tu contraseña, contacta a tu supervisor o al administrador del sistema; ellos la restablecerán por ti.</text>
-    <text name="ShowPassword">Mostrar contraseña</text>
-    <text name="HidePassword">Ocultar contraseña</text>
-    <text name="KeepMeSignedIn">Mantener la sesión iniciada</text>
-    <text name="Enter">Ingresar</text>
-    <text name="LoginHelp">¿Problemas para ingresar? Contacta a tu supervisor o al administrador del sistema.</text>
-    <text name="AuthBrandTitle">Turnos, socios y membresías en un solo lugar.</text>
-    <text name="AuthBrandText">Cada rol ve sólo lo que necesita: el administrador sus indicadores, el supervisor sus asignaciones y el asesor su cola de atención.</text>
-    <text name="AuthSampleTicketDesk">Punto 02 · Asesor en ventanilla</text>
-    <text name="AttentionTypeEnrollment">Inscripción</text>
-    <text name="AttentionTypePayment">Pago de membresía</text>
-    <text name="TicketInAttention">En atención</text>
-    <text name="TicketWaiting">En espera</text>
-    <text name="GoodMorning">Buenos días</text>
-    <text name="GoodAfternoon">Buenas tardes</text>
-    <text name="GoodEvening">Buenas noches</text>
-    <text name="QuickAccess">Accesos directos</text>
+﻿<?xml version="1.0" encoding="utf-8" ?>
+
+<localizationDictionary culture="es-EC">
+
+  <texts>
+
+    <text name="HomePage" value="Página de inicio" />
+
+    <text name="About" value="Acerca de" />
+
+    <text name="WelcomeMessage" value="Este es tu espacio de trabajo en la plataforma de atención de Viamatica." />
+
+    <text name="FormIsNotValidMessage" value="El formulario no es válido. Por favor, revise y corrija los errores." />
+
+    <text name="TenantNameCanNotBeEmpty" value="El nombre de la empresa no puede estar vacío" />
+
+    <text name="InvalidUserNameOrPassword" value="Usuario o contraseña inválidos" />
+
+    <text name="ThereIsNoTenantDefinedWithName{0}" value="No existe una empresa con el nombre {0}" />
+
+    <text name="TenantIsNotActive" value="La empresa {0} no está activa." />
+
+    <text name="UserIsNotActiveAndCanNotLogin" value="El usuario no está activo y no puede iniciar sesión." />
+
+    <text name="UserEmailIsNotConfirmedAndCanNotLogin">Su dirección de correo electrónico no está confirmada. No puede iniciar sesión.</text>
+
+    <text name="UserLockedOutMessage">La cuenta de usuario ha sido bloqueada. Por favor, inténtelo de nuevo más tarde.</text>
+
+    <text name="PleaseEnterLoginInformation" value="Por favor, ingrese sus datos de inicio de sesión" />
+
+    <text name="TenancyName" value="Nombre de la empresa" />
+
+    <text name="UserNameOrEmail" value="Usuario o correo electrónico" />
+
+    <text name="Password" value="Contraseña" />
+
+    <text name="ResetPassword" value="Restablecer contraseña" />
+
+    <text name="UpdatePassword" value="Actualizar contraseña" />
+
+    <text name="RememberMe" value="Recordarme" />
+
+    <text name="LogIn" value="Iniciar sesión" />
+
+    <text name="LoginFailed" value="¡Error al iniciar sesión!" />
+
+    <text name="NameSurname" value="Nombre y apellido" />
+
+    <text name="UserName" value="Nombre de usuario" />
+
+    <text name="Name" value="Nombre" />
+
+    <text name="Surname" value="Apellido" />
+
+    <text name="EmailAddress" value="Correo electrónico" />
+
+    <text name="Tenants" value="Empresas" />
+
+    <text name="SavedSuccessfully" value="Guardado correctamente" />
+
+    <text name="CreateNewTenant" value="Crear nueva empresa" />
+
+    <text name="AdminEmailAddress" value="Correo electrónico del administrador" />
+
+    <text name="AdminPassword" value="Contraseña del administrador" />
+
+    <text name="Save" value="Guardar" />
+
+    <text name="Cancel" value="Cancelar" />
+
+    <text name="TenantName_Regex_Description" value="El nombre de la empresa debe tener al menos 2 caracteres, empezar con una letra y continuar con letras, números, guiones o guiones bajos." />
+
+    <text name="DefaultPasswordIs" value="La contraseña por defecto es {0}" />
+
+    <text name="CanBeEmptyToLoginAsHost" value="Puede dejarse vacío para iniciar sesión como anfitrión." />
+
+    <text name="Register" value="Registrarse" />
+
+    <text name="OrLoginWith" value="O inicie sesión con" />
+
+    <text name="WaitingForActivationMessage" value="Su cuenta está pendiente de activación por parte del administrador del sistema." />
+
+    <text name="TenantSelection" value="Selección de empresa" />
+
+    <text name="TenantSelection_Detail" value="Por favor, seleccione una de las siguientes empresas." />
+
+    <text name="Logout" value="Cerrar sesión" />
+
+    <text name="RegisterFormUserNameInvalidMessage">No ingrese una dirección de correo electrónico como nombre de usuario.</text>
+
+    <text name="DatabaseConnectionString" value="Cadena de conexión a la base de datos" />
+
+    <text name="Users" value="Usuarios" />
+
+    <text name="IsActive" value="Activo" />
+
+    <text name="FullName" value="Nombre completo" />
+
+    <text name="CreateNewUser" value="Crear nuevo usuario" />
+
+    <text name="Yes" value="Sí" />
+
+    <text name="No" value="No" />
+
+    <text name="Optional" value="Opcional" />
+
+    <text name="LeaveEmptyToSwitchToHost">Dejar vacío para cambiar al anfitrión</text>
+
+    <text name="CurrentTenant">Empresa actual</text>
+
+    <text name="NotSelected">No seleccionado</text>
+
+    <text name="Change">Cambiar</text>
+
+    <text name="ChangeTenant">Cambiar empresa</text>
+
+    <text name="MultiLevelMenu">Menú multinivel</text>
+
+    <text name="Back">Atrás</text>
+
+    <text name="SuccessfullyRegistered">Registrado correctamente</text>
+
+    <text name="WaitingForEmailActivation">Su dirección de correo electrónico debe ser activada</text>
+
+    <text name="Roles">Roles</text>
+
+    <text name="DisplayName">Nombre para mostrar</text>
+
+    <text name="Edit">Editar</text>
+
+    <text name="Delete">Eliminar</text>
+
+    <text name="CreateNewRole">Crear nuevo rol</text>
+
+    <text name="RoleName">Nombre del rol</text>
+
+    <text name="Actions">Acciones</text>
+
+    <text name="CouldNotCompleteLoginOperation">No se pudo completar el inicio de sesión. Por favor, inténtelo de nuevo más tarde.</text>
+
+    <text name="CouldNotValidateExternalUser">No se pudo validar el usuario externo</text>
+
+    <text name="EditRole">Editar rol</text>
+
+    <text name="EditTenant">Editar empresa</text>
+
+    <text name="EditUser">Editar usuario</text>
+
+    <text name="TenantIdIsNotActive{0}">La empresa con Id {0} no está activa</text>
+
+    <text name="UnknownTenantId{0}">Id de empresa {0} desconocido</text>
+
+    <text name="ThisFieldIsRequired">Este campo es obligatorio</text>
+
+    <text name="PleaseWait">Por favor, espere...</text>
+
+    <text name="Administration">Administración</text>
+
+    <text name="ClearAll">Limpiar todo</text>
+
+    <text name="ClearOthers">Limpiar otros</text>
+
+    <text name="LabelOptions">Opciones de etiqueta</text>
+
+    <text name="Permissions">Permisos</text>
+
+    <text name="RoleDescription">Descripción del rol</text>
+
+    <text name="Refresh">Actualizar</text>
+
+    <text name="Create">Crear</text>
+
+    <text name="UserDetails">Detalles del usuario</text>
+
+    <text name="UserRoles">Roles del usuario</text>
+
+    <text name="ConfirmPassword">Confirmar contraseña</text>
+
+    <text name="Version">Versión</text>
+
+    <text name="On">Activo</text>
+
+    <text name="Off">Inactivo</text>
+
+    <text name="AreYouSureWantToDelete">¿Está seguro de que desea eliminar {0}?</text>
+
+    <text name="SuccessfullyDeleted">Eliminado correctamente</text>
+
+    <text name="StartTyping">Empiece a escribir</text>
+
+    <text name="Skins">Temas</text>
+
+    <text name="Settings">Configuración</text>
+
+    <text name="Filter">Filtrar</text>
+
+    <text name="CurrentPassword">Contraseña actual</text>
+
+    <text name="NewPassword">Nueva contraseña</text>
+
+    <text name="ConfirmNewPassword">Confirmar nueva contraseña</text>
+
+    <text name="PasswordsDoNotMatch">Las contraseñas no coinciden</text>
+
+    <text name="PasswordsMustBeAtLeast8CharactersContainLowercaseUppercaseNumber">La contraseña debe tener al menos 8 caracteres e incluir una minúscula, una mayúscula y un número.</text>
+
+    <text name="UserDeleteWarningMessage">El usuario {0} será eliminado.</text>
+
+    <text name="RoleDeleteWarningMessage">El rol {0} será eliminado y se quitará a todos los usuarios que lo tengan asignado.</text>
+
+    <text name="TenantDeleteWarningMessage">La empresa {0} será eliminada.</text>
+
+    <text name="SearchWithThreeDot">Buscar...</text>
+
+    <text name="PleaseEnterAtLeastNCharacter">Ingrese al menos {0} caracteres.</text>
+
+    <text name="PleaseEnterNoMoreThanNCharacter">Ingrese no más de {0} caracteres.</text>
+
+    <text name="InvalidEmailAddress">Correo electrónico inválido.</text>
+
+    <text name="InvalidPattern">Formato inválido</text>
+
+    <text name="PairsDoNotMatch">No coinciden</text>
+
+    <text name="All">Todos</text>
+
+    <text name="TotalRecordsCount">Total: {0}</text>
+
+    <text name="Search">Buscar</text>
+
+    <text name="Clear">Limpiar</text>
+
+    <text name="ResetPasswordStepOneInfo">1. Ingrese su contraseña de administrador</text>
+
+    <text name="ResetPasswordStepTwoInfo">2. Copie esta contraseña aleatoria para enviársela al usuario</text>
+
+    <text name="UsersActivation">Activación de usuarios</text>
+
+    <text name="403PageHeader">Acceso denegado</text>
+
+    <text name="403PageDescription">No tiene permiso para acceder a este recurso. Por favor, contacte a su administrador.</text>
+
+    <text name="403PageButton">Volver al inicio</text>
+
+    <text name="Backoffice">Backoffice</text>
+
+    <text name="Hello">Hola</text>
+
+    <text name="Details">Detalles</text>
+
+    <text name="ServiceManagement">Gestión de atención</text>
+
+    <text name="ServicePoints">Puntos de atención</text>
+
+    <text name="LoginSubtitle">Ingresa con tu usuario asignado para continuar.</text>
+
+    <text name="ForgotPassword">¿Olvidaste tu contraseña?</text>
+
+    <text name="ForgotPasswordInfo">Para recuperar tu contraseña, contacta a tu supervisor o al administrador del sistema; ellos la restablecerán por ti.</text>
+
+    <text name="ShowPassword">Mostrar contraseña</text>
+
+    <text name="HidePassword">Ocultar contraseña</text>
+
+    <text name="KeepMeSignedIn">Mantener la sesión iniciada</text>
+
+    <text name="Enter">Ingresar</text>
+
+    <text name="LoginHelp">¿Problemas para ingresar? Contacta a tu supervisor o al administrador del sistema.</text>
+
+    <text name="AuthBrandTitle">Turnos, socios y membresías en un solo lugar.</text>
+
+    <text name="AuthBrandText">Cada rol ve sólo lo que necesita: el administrador sus indicadores, el supervisor sus asignaciones y el asesor su cola de atención.</text>
+
+    <text name="AuthSampleTicketDesk">Punto 02 · Asesor en ventanilla</text>
+
+    <text name="AttentionTypeEnrollment">Inscripción</text>
+
+    <text name="AttentionTypePayment">Pago de membresía</text>
+
+    <text name="TicketInAttention">En atención</text>
+
+    <text name="TicketWaiting">En espera</text>
+
+    <text name="GoodMorning">Buenos días</text>
+
+    <text name="GoodAfternoon">Buenas tardes</text>
+
+    <text name="GoodEvening">Buenas noches</text>
+
+    <text name="QuickAccess">Accesos directos</text>
+
     <text name="CreateUserSubtitle">Completa los datos y asigna al menos un rol.</text>
     <text name="PersonalData">Datos personales</text>
     <text name="Access">Acceso</text>
@@ -170,5 +316,23 @@
     <text name="CreateRole">Crear rol</text>
     <text name="SelectAll">Seleccionar todos</text>
     <text name="UnselectAll">Quitar todos</text>
+    <!-- Security -->
+    <text name="Permission:UserSessions">Sesiones de usuario</text>
+    <text name="Permission:UserSessions.ChangeStatus">Revocar sesiones de usuario</text>
+    <text name="CannotRevokeOwnSession">No puedes revocar tu propia sesión; usa cerrar sesión.</text>
+    <text name="SessionRevoked">Tu sesión fue cerrada o revocada. Inicia sesión nuevamente.</text>
+    <!-- DesignSystem -->
+    <text name="NoRecordsFound">No se encontraron registros</text>
+    <text name="ErrorLoadingData">No se pudieron cargar los datos.</text>
+    <text name="Retry">Reintentar</text>
+    <text name="Pagination">Paginación</text>
+    <text name="Previous">Anterior</text>
+    <text name="Next">Siguiente</text>
+    <text name="Confirm">Confirmar</text>
+    <text name="AccessDeniedMessage">No tiene permisos para realizar esta operación.</text>
+    <text name="InvalidIdentification">La identificación debe tener entre 10 y 13 dígitos.</text>
+    <text name="InvalidMobilePhone">El celular debe tener 10 dígitos y empezar con 09.</text>
+    <text name="MinAgeRequired">Debe tener al menos {0} años.</text>
+    <text name="ValuesMustBeDifferent">El valor debe ser distinto al del otro campo.</text>
   </texts>
-</localizationDictionary>
+</localizationDictionary>

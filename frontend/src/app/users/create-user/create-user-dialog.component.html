@@ -1,10 +1,10 @@
 <form autocomplete="off" #createUserModal="ngForm" (ngSubmit)="save()">
-  <abp-modal-header
+  <vm-modal-header
     [title]="'CreateNewUser' | localize"
     [subtitle]="'CreateUserSubtitle' | localize"
     icon="ki-profile-user"
     (onCloseClick)="bsModalRef.hide()"
-  ></abp-modal-header>
+  ></vm-modal-header>
 
   <tabset customClass="nav-line-tabs nav-line-tabs-2x border-gray-200 fs-6 fw-semibold px-8">
     <!-- Datos del usuario -->
@@ -65,7 +65,7 @@
                 [customValidationErrors]="confirmPasswordValidationErrors"></abp-validation-summary>
             </div>
             <div class="col-12">
-              <password-requirements [password]="user.password"></password-requirements>
+              <vm-password-requirements [password]="user.password"></vm-password-requirements>
             </div>
           </div>
         </fieldset>
@@ -109,11 +109,11 @@
     </tab>
   </tabset>
 
-  <abp-modal-footer
+  <vm-modal-footer
     [showRequiredNote]="true"
     [saveLabel]="'CreateUser' | localize"
     [cancelDisabled]="saving"
     [saveDisabled]="!createUserModal.form.valid || saving"
     (onCancelClick)="bsModalRef.hide()"
-  ></abp-modal-footer>
+  ></vm-modal-footer>
 </form>

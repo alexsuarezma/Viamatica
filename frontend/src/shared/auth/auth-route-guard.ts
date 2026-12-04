@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { PermissionCheckerService } from 'abp-ng2-module';
+import { safeReturnUrl } from './return-url';
 import { AppSessionService } from '../session/app-session.service';
 
 import { Router, ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
@@ -15,7 +16,7 @@ export class AppRouteGuard  {
 
     canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): boolean {
         if (!this._sessionService.user) {
-            this._router.navigate(['/account/login']);
+            this._router.navigate(['/account/login'], { queryParams: this.returnUrlParams(state.url) });
             return false;
         }
 
@@ -29,6 +30,11 @@ export class AppRouteGuard  {
 
         this._router.navigate([this.selectBestRoute()]);
         return false;
+    }
+
+    private returnUrlParams(url: string): { returnUrl: string } | undefined {
+        const safe = safeReturnUrl(url);
+        return safe ? { returnUrl: safe } : undefined;
     }
 
     canActivateChild(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): boolean {

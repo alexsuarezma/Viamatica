@@ -1,0 +1,81 @@
+<div class="vm-data-grid">
+  <div class="table-responsive" [vmBusy]="loading() && rows().length > 0">
+    <table class="table align-middle table-row-dashed fs-6 gy-4" [attr.aria-busy]="loading()">
+      <thead>
+        <tr class="text-start text-muted fw-bold fs-7 text-uppercase gs-0">
+          @for (column of columns(); track column.field) {
+            <th
+              [style.width]="column.width ?? null"
+              [class.text-center]="column.align === 'center'"
+              [class.text-end]="column.align === 'end'"
+              [attr.aria-sort]="ariaSort(column)"
+            >
+              @if (column.sortable) {
+                <button type="button" class="btn btn-link p-0 fw-bold fs-7 text-uppercase text-muted text-hover-primary" (click)="sort(column)">
+                  {{ i18n.l(column.header) }}
+                  @if (sortField() === column.field) {
+                    <i class="ki-outline fs-7 ms-1" [class.ki-arrow-up]="sortDirection() === 'asc'" [class.ki-arrow-down]="sortDirection() === 'desc'"></i>
+                  }
+                </button>
+              } @else {
+                {{ i18n.l(column.header) }}
+              }
+            </th>
+          }
+          @if (actionsTemplate()) {
+            <th class="text-end">{{ i18n.l(actionsHeader()) }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody class="text-gray-600 fw-semibold">
+        @if (loading() && rows().length === 0) {
+          @for (n of [1, 2, 3, 4, 5]; track n) {
+            <tr aria-hidden="true">
+              <td [attr.colspan]="colSpan()"><span class="placeholder-glow"><span class="placeholder col-12 rounded"></span></span></td>
+            </tr>
+          }
+        } @else if (hasError()) {
+          <tr>
+            <td [attr.colspan]="colSpan()">
+              <vm-empty-state icon="ki-information-5" tone="danger" [title]="errorText()">
+                <button type="button" class="btn btn-light-primary btn-sm" (click)="retry.emit()">{{ i18n.l('Retry') }}</button>
+              </vm-empty-state>
+            </td>
+          </tr>
+        } @else if (isEmpty()) {
+          <tr>
+            <td [attr.colspan]="colSpan()">
+              <vm-empty-state [icon]="emptyIcon()" [title]="emptyTitle() || i18n.l('NoRecordsFound')" [message]="emptyMessage()"></vm-empty-state>
+            </td>
+          </tr>
+        } @else {
+          @for (row of rows(); track rowTrack($index, row); let i = $index) {
+            <tr>
+              @for (column of columns(); track column.field) {
+                <td [class.text-center]="column.align === 'center'" [class.text-end]="column.align === 'end'">
+                  @if (cellMap().get(column.field); as tpl) {
+                    <ng-container [ngTemplateOutlet]="tpl" [ngTemplateOutletContext]="{ $implicit: row, index: i }"></ng-container>
+                  } @else {
+                    {{ cellValue(row, column.field) }}
+                  }
+                </td>
+              }
+              @if (actionsTemplate(); as actions) {
+                <td class="text-end">
+                  <ng-container [ngTemplateOutlet]="actions.template" [ngTemplateOutletContext]="{ $implicit: row, index: i }"></ng-container>
+                </td>
+              }
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (showFooter()) {
+    <div class="d-flex flex-column flex-sm-row align-items-center justify-content-between gap-3 py-4">
+      <span class="text-muted fw-semibold">{{ totalText() }}</span>
+      <vm-pagination [page]="page()" [pageSize]="pageSize()" [total]="total()" (pageChange)="pageChange.emit($event)"></vm-pagination>
+    </div>
+  }
+</div>

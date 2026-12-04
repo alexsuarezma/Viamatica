@@ -1,0 +1,138 @@
+<div class="d-flex flex-column gap-8">
+  <!-- Data grid -->
+  <section class="card">
+    <div class="card-header"><h2 class="card-title fs-3 fw-bold">vm-page-toolbar + vm-data-grid + vm-pagination</h2></div>
+    <div class="card-body pt-0">
+      <vm-page-toolbar [(search)]="search">
+        <div filters class="btn-group">
+          @for (s of ['data', 'loading', 'empty', 'error']; track s) {
+            <button type="button" class="btn btn-sm" [class.btn-primary]="state() === s" [class.btn-light]="state() !== s" (click)="state.set($any(s))">{{ s }}</button>
+          }
+        </div>
+        <ng-container actions>
+          <button type="button" class="btn btn-primary"><i class="ki-outline ki-plus fs-2"></i> Crear</button>
+        </ng-container>
+      </vm-page-toolbar>
+
+      <vm-data-grid
+        [columns]="columns"
+        [rows]="rows"
+        [total]="total"
+        [loading]="state() === 'loading'"
+        [error]="state() === 'error'"
+        [page]="page()"
+        [pageSize]="pageSize"
+        [sortField]="sort().field"
+        [sortDirection]="sort().direction"
+        rowKey="id"
+        (pageChange)="page.set($event)"
+        (sortChange)="onSort($event)"
+        (retry)="state.set('data')"
+      >
+        <ng-template vmCell="status" let-row><vm-status-badge [status]="row.status"></vm-status-badge></ng-template>
+        <ng-template vmRowActions let-row>
+          <button type="button" class="btn btn-sm btn-light btn-active-light-primary me-2" aria-label="Editar"><i class="ki-outline ki-pencil fs-5"></i></button>
+          <button type="button" class="btn btn-sm btn-light-danger" aria-label="Eliminar"><i class="ki-outline ki-trash fs-5"></i></button>
+        </ng-template>
+      </vm-data-grid>
+    </div>
+  </section>
+
+  <!-- Formularios -->
+  <section class="card">
+    <div class="card-header"><h2 class="card-title fs-3 fw-bold">vm-form-field + vm-input / vm-select / vm-date / vm-switch + VmValidators</h2></div>
+    <div class="card-body">
+      <form [formGroup]="form" class="row g-5" (ngSubmit)="touchAll()">
+        <div class="col-md-6">
+          <vm-form-field label="UserName" [required]="true" hint="10 a 24 caracteres, inicia con letra, 2 números" [control]="form.controls.userName" forId="ds-user">
+            <vm-input formControlName="userName" inputId="ds-user" icon="ki-user"></vm-input>
+          </vm-form-field>
+        </div>
+        <div class="col-md-6">
+          <vm-form-field label="Identificación" [required]="true" [control]="form.controls.identification" forId="ds-id">
+            <vm-input formControlName="identification" inputId="ds-id" placeholder="1712345678"></vm-input>
+          </vm-form-field>
+        </div>
+        <div class="col-md-6">
+          <vm-form-field label="Celular" [required]="true" [control]="form.controls.mobilePhone" forId="ds-phone">
+            <vm-input formControlName="mobilePhone" inputId="ds-phone" type="tel" placeholder="0991234567"></vm-input>
+          </vm-form-field>
+        </div>
+        <div class="col-md-6">
+          <vm-form-field label="Celular de emergencia" [required]="true" [control]="form.controls.emergencyPhone" forId="ds-emergency">
+            <vm-input formControlName="emergencyPhone" inputId="ds-emergency" type="tel"></vm-input>
+          </vm-form-field>
+        </div>
+        <div class="col-md-6">
+          <vm-form-field label="Fecha de nacimiento" [required]="true" [control]="form.controls.birthDate" forId="ds-birth">
+            <vm-date formControlName="birthDate" inputId="ds-birth"></vm-date>
+          </vm-form-field>
+        </div>
+        <div class="col-md-6">
+          <vm-form-field label="Rol" [required]="true" [control]="form.controls.role" forId="ds-role">
+            <vm-select formControlName="role" inputId="ds-role" [options]="roleOptions" placeholder="Seleccione…"></vm-select>
+          </vm-form-field>
+        </div>
+        <div class="col-md-6">
+          <vm-form-field label="Password" [required]="true" [control]="form.controls.password" forId="ds-pass">
+            <vm-input formControlName="password" inputId="ds-pass" type="password" (input)="password.set(form.controls.password.value ?? '')"></vm-input>
+          </vm-form-field>
+          <vm-password-requirements class="d-block mt-3" [password]="password()"></vm-password-requirements>
+        </div>
+        <div class="col-md-6">
+          <vm-form-field label="ConfirmPassword" [required]="true" [control]="form.controls.confirm" forId="ds-confirm">
+            <vm-input formControlName="confirm" inputId="ds-confirm" type="password"></vm-input>
+          </vm-form-field>
+        </div>
+        <div class="col-12 d-flex align-items-center justify-content-between">
+          <vm-switch formControlName="active" label="Activo" inputId="ds-active"></vm-switch>
+          <button type="submit" class="btn btn-primary">Validar todo</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- Badges y KPI -->
+  <section class="card">
+    <div class="card-header"><h2 class="card-title fs-3 fw-bold">vm-status-badge + vm-stat-card</h2></div>
+    <div class="card-body d-flex flex-column gap-6">
+      <div class="d-flex flex-wrap gap-3">
+        @for (s of ['ACT', 'PEN', 'REC', 'INA', 'BLO', 'ATE', 'FIN', 'ANU', 'CPL', 'REE', 'CAN', 'VEN']; track s) {
+          <vm-status-badge [status]="s"></vm-status-badge>
+        }
+      </div>
+      <div class="row g-5">
+        <div class="col-md-3"><vm-stat-card label="Con sesión activa" [value]="18" icon="ki-profile-user" tone="success" [delta]="12"></vm-stat-card></div>
+        <div class="col-md-3"><vm-stat-card label="Pendientes" [value]="4" icon="ki-time" tone="warning" [delta]="-8"></vm-stat-card></div>
+        <div class="col-md-3"><vm-stat-card label="Bloqueados" [value]="1" icon="ki-lock" tone="danger"></vm-stat-card></div>
+        <div class="col-md-3"><vm-stat-card label="Cargando" [loading]="true" icon="ki-chart-simple" tone="primary"></vm-stat-card></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Vacío, busy, feedback -->
+  <section class="card">
+    <div class="card-header"><h2 class="card-title fs-3 fw-bold">vm-empty-state, vmBusy, VmConfirmService, VmNotifyService, vm-modal-*</h2></div>
+    <div class="card-body d-flex flex-column gap-6">
+      <vm-empty-state icon="ki-people" title="Aún no hay socios" message="Registre el primer socio para comenzar a atenderlo.">
+        <button type="button" class="btn btn-primary btn-sm">Registrar socio</button>
+      </vm-empty-state>
+
+      <div class="d-flex flex-wrap gap-3 align-items-center">
+        <button type="button" class="btn btn-light-primary" (click)="toggleBusy()">vmBusy (1,5 s)</button>
+        <button type="button" class="btn btn-light-danger" (click)="askConfirm()">Confirmar</button>
+        <button type="button" class="btn btn-light-success" (click)="notify('success')">Éxito</button>
+        <button type="button" class="btn btn-light-info" (click)="notify('info')">Info</button>
+        <button type="button" class="btn btn-light-warning" (click)="notify('warn')">Aviso</button>
+        <button type="button" class="btn btn-light-danger" (click)="notify('error')">Error</button>
+      </div>
+      <div class="p-6 border rounded" [vmBusy]="busy()">Bloque con overlay de carga.</div>
+
+      <div class="border rounded">
+        <vm-modal-header title="Crear socio" subtitle="Datos personales" icon="ki-profile-user"></vm-modal-header>
+        <div class="modal-body py-5 text-gray-600">Contenido del modal</div>
+        <vm-modal-footer [showRequiredNote]="true"></vm-modal-footer>
+      </div>
+    </div>
+  </section>
+</div>

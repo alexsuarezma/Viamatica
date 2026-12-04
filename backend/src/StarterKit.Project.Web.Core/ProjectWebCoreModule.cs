@@ -6,6 +6,7 @@ using Microsoft.IdentityModel.Tokens;
 using Abp.AspNetCore;
 using Abp.AspNetCore.Configuration;
 using Abp.AspNetCore.SignalR;
+using Abp.Configuration.Startup;
 using Abp.Modules;
 using Abp.Reflection.Extensions;
 using Abp.Zero.Configuration;
@@ -48,6 +49,12 @@ namespace StarterKit.Project
                  );
 
             ConfigureTokenAuth();
+
+            // SMTP desde configuración/variables de entorno (Smtp__*) por encima de lo guardado en BD.
+            IocManager.IocContainer.Register(
+                Castle.MicroKernel.Registration.Component.For<SmtpSettingOverrides>()
+                    .Instance(SmtpSettingOverrides.FromConfiguration(_appConfiguration)));
+            Configuration.ReplaceService<Abp.Configuration.ISettingStore, ConfigurationSettingStore>(Abp.Dependency.DependencyLifeStyle.Transient);
         }
 
         private void ConfigureTokenAuth()
@@ -55,11 +62,14 @@ namespace StarterKit.Project
             IocManager.Register<TokenAuthConfiguration>();
             var tokenAuthConfig = IocManager.Resolve<TokenAuthConfiguration>();
 
-            tokenAuthConfig.SecurityKey = new SymmetricSecurityKey(Encoding.ASCII.GetBytes(_appConfiguration["Authentication:JwtBearer:SecurityKey"]));
+            tokenAuthConfig.SecurityKey = JwtKeyConfigurer.GetSigningKey(_appConfiguration);
+            tokenAuthConfig.EncryptionKey = JwtKeyConfigurer.GetEncryptionKey(_appConfiguration);
             tokenAuthConfig.Issuer = _appConfiguration["Authentication:JwtBearer:Issuer"];
             tokenAuthConfig.Audience = _appConfiguration["Authentication:JwtBearer:Audience"];
             tokenAuthConfig.SigningCredentials = new SigningCredentials(tokenAuthConfig.SecurityKey, SecurityAlgorithms.HmacSha256);
-            tokenAuthConfig.Expiration = TimeSpan.FromDays(1);
+            tokenAuthConfig.EncryptingCredentials = new EncryptingCredentials(
+                tokenAuthConfig.EncryptionKey, SecurityAlgorithms.Aes256KW, SecurityAlgorithms.Aes256CbcHmacSha512);
+            tokenAuthConfig.Expiration = JwtKeyConfigurer.GetExpiration(_appConfiguration);
         }
 
         public override void Initialize()
@@ -69,6 +79,10 @@ namespace StarterKit.Project
 
         public override void PostInitialize()
         {
+            // Zona horaria de negocio (App:BusinessTimeZone)
+            IocManager.Resolve<App.Shared.Time.BusinessClockOptions>().TimeZoneId =
+                _appConfiguration[App.Shared.Time.BusinessClockOptions.ConfigurationKey] ?? App.Shared.Time.BusinessClockOptions.DefaultTimeZoneId;
+
             IocManager.Resolve<ApplicationPartManager>()
                 .AddApplicationPartsIfNotAddedBefore(typeof(ProjectWebCoreModule).Assembly);
         }

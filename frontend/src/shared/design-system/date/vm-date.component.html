@@ -1,0 +1,13 @@
+<input
+  type="date"
+  [attr.aria-invalid]="ariaInvalid()"
+  [attr.aria-describedby]="ariaDescribedBy()"
+  class="form-control form-control-solid"
+  [attr.id]="inputId() || null"
+  [attr.min]="min() || null"
+  [attr.max]="max() || null"
+  [disabled]="disabled()"
+  [value]="value() ?? ''"
+  (input)="onInput($event)"
+  (blur)="onBlur()"
+/>

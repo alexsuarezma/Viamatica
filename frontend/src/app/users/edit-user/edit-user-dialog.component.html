@@ -1,10 +1,10 @@
 <form autocomplete="off" #editUserModal="ngForm" (ngSubmit)="save()">
-  <abp-modal-header
+  <vm-modal-header
     [title]="'EditUser' | localize"
     [subtitle]="originalUserName"
     [avatarText]="initials"
     (onCloseClick)="bsModalRef.hide()"
-  ></abp-modal-header>
+  ></vm-modal-header>
 
   <tabset customClass="nav-line-tabs nav-line-tabs-2x border-gray-200 fs-6 fw-semibold px-8">
     <!-- Datos del usuario -->
@@ -88,11 +88,11 @@
     </tab>
   </tabset>
 
-  <abp-modal-footer
+  <vm-modal-footer
     [showRequiredNote]="true"
     [saveLabel]="'SaveChanges' | localize"
     [cancelDisabled]="saving"
     [saveDisabled]="!editUserModal.form.valid || saving"
     (onCancelClick)="bsModalRef.hide()"
-  ></abp-modal-footer>
+  ></vm-modal-footer>
 </form>

@@ -1,0 +1,29 @@
+@if (!hidden()) {
+  <nav [attr.aria-label]="i18n.l('Pagination')">
+    <ul class="pagination m-0">
+      <li class="page-item" [class.disabled]="current() === 1">
+        <button type="button" class="page-link" [disabled]="current() === 1" [attr.aria-label]="i18n.l('Previous')" (click)="go(current() - 1)">
+          <i class="previous"></i>
+        </button>
+      </li>
+      @for (item of items(); track $index) {
+        <li class="page-item" [class.active]="item.page === current()" [class.disabled]="item.page === null" [style.z-index]="item.page === current() ? '0' : null">
+          <button
+            type="button"
+            class="page-link"
+            [disabled]="item.page === null"
+            [attr.aria-current]="item.page === current() ? 'page' : null"
+            (click)="go(item.page)"
+          >
+            {{ item.label }}
+          </button>
+        </li>
+      }
+      <li class="page-item" [class.disabled]="current() === totalPages()">
+        <button type="button" class="page-link" [disabled]="current() === totalPages()" [attr.aria-label]="i18n.l('Next')" (click)="go(current() + 1)">
+          <i class="next"></i>
+        </button>
+      </li>
+    </ul>
+  </nav>
+}

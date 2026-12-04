@@ -1,0 +1,25 @@
+<div class="card vm-stat-card h-100">
+  <div class="card-body d-flex align-items-center gap-4 p-6">
+    @if (icon()) {
+      <span class="symbol symbol-50px flex-shrink-0">
+        <span class="symbol-label bg-light-{{ tone() }}">
+          <i class="ki-outline {{ icon() }} fs-1 text-{{ tone() }}"></i>
+        </span>
+      </span>
+    }
+    <div class="d-flex flex-column min-w-0">
+      @if (loading()) {
+        <span class="placeholder-glow"><span class="placeholder col-6 rounded fs-2hx"></span></span>
+      } @else {
+        <span class="fw-bold fs-2hx text-gray-900 lh-1">{{ displayValue() }}</span>
+      }
+      <span class="text-gray-600 fw-semibold fs-6 mt-2 text-truncate">{{ label() }}</span>
+      @if (delta() !== null) {
+        <span class="fs-7 fw-bold mt-1" [class.text-success]="deltaPositive()" [class.text-danger]="!deltaPositive()">
+          <i class="ki-outline fs-6" [class.ki-arrow-up]="deltaPositive()" [class.ki-arrow-down]="!deltaPositive()"></i>
+          {{ delta() }}%
+        </span>
+      }
+    </div>
+  </div>
+</div>

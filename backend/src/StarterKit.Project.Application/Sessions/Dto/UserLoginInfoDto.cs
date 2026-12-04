@@ -1,4 +1,5 @@
 ﻿using Abp.Application.Services.Dto;
+using Abp.Auditing;
 using Abp.AutoMapper;
 using StarterKit.Project.Authorization.Users;
 
@@ -13,6 +14,7 @@ namespace StarterKit.Project.Sessions.Dto
 
         public string UserName { get; set; }
 
+        [DisableAuditing]
         public string EmailAddress { get; set; }
     }
 }

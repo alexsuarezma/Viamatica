@@ -6,6 +6,8 @@ using Abp.Domain.Uow;
 using Abp.EntityFrameworkCore.Uow;
 using Abp.MultiTenancy;
 using StarterKit.Project.EntityFrameworkCore.Seed.Host;
+using StarterKit.Project.EntityFrameworkCore.Seed.Security;
+using StarterKit.Project.EntityFrameworkCore.Seed.StoredProcedures;
 using StarterKit.Project.EntityFrameworkCore.Seed.Tenants;
 
 namespace StarterKit.Project.EntityFrameworkCore.Seed
@@ -18,9 +20,19 @@ namespace StarterKit.Project.EntityFrameworkCore.Seed
             WithDbContext<ProjectDbContext>(iocResolver, context => SeedHostDb(context, adminPassword));
         }
 
-        public static void SeedHostDb(ProjectDbContext context, string adminPassword)
+        /// <param name="runMaintenance">true sólo en el Migrator: tareas de mantenimiento costosas (p. ej. reparar normalizados de correo).</param>
+        public static void SeedHostDb(ProjectDbContext context, string adminPassword, bool runMaintenance = false)
         {
             context.SuppressAutoSetTenantId = true;
+
+            // Funciones/procedimientos SQL (idempotente; sólo Npgsql).
+            new StoredProcedureCreator(context).Create();
+
+            // Cifra datos sensibles preexistentes antes de que los demás seeds consulten usuarios.
+            new SensitiveDataEncryptionMigrator(context).Run(repairNormalizedEmails: runMaintenance);
+
+            // Elimina de AuditLogs los parámetros sensibles registrados antes de [DisableAuditing].
+            new AuditLogSanitizer(context).Run();
 
             // Host seed
             new InitialHostDbBuilder(context).Create();

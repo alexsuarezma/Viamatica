@@ -1,0 +1,70 @@
+//
+// Tokens del design system vm-*
+// Variables SASS + CSS custom properties (--vm-*). Fuente única de color/espaciado/radios/sombras propios.
+//
+
+// Paleta
+$vm-primary: #1F5FD1;
+$vm-primary-active: #174BA8;
+$vm-primary-light: #E6EEFB;
+$vm-sidebar: #0F1623;
+$vm-accent: #5EEAD4;
+$vm-bg: #F4F6F9;
+$vm-success: #0B6B5E;
+$vm-danger: #D92D4A;
+$vm-warning: #B7791F;
+$vm-text: #1B2333;
+$vm-text-muted: #5E6A80;
+$vm-border: #E4E8EF;
+
+// Radios
+$vm-radius-sm: 0.475rem;
+$vm-radius-md: 0.75rem;
+$vm-radius-lg: 0.85rem;
+$vm-radius-pill: 50rem;
+
+// Espaciados
+$vm-space-1: 0.25rem;
+$vm-space-2: 0.5rem;
+$vm-space-3: 0.75rem;
+$vm-space-4: 1rem;
+$vm-space-5: 1.25rem;
+$vm-space-6: 1.5rem;
+$vm-space-8: 2rem;
+
+// Sombras
+$vm-shadow-sm: 0 1px 2px rgba(15, 22, 35, 0.06);
+$vm-shadow-md: 0 4px 16px rgba(15, 22, 35, 0.08);
+$vm-shadow-lg: 0 12px 32px rgba(15, 22, 35, 0.14);
+
+:root {
+    --vm-primary: #{$vm-primary};
+    --vm-primary-active: #{$vm-primary-active};
+    --vm-primary-light: #{$vm-primary-light};
+    --vm-sidebar: #{$vm-sidebar};
+    --vm-accent: #{$vm-accent};
+    --vm-bg: #{$vm-bg};
+    --vm-success: #{$vm-success};
+    --vm-danger: #{$vm-danger};
+    --vm-warning: #{$vm-warning};
+    --vm-text: #{$vm-text};
+    --vm-text-muted: #{$vm-text-muted};
+    --vm-border: #{$vm-border};
+
+    --vm-radius-sm: #{$vm-radius-sm};
+    --vm-radius-md: #{$vm-radius-md};
+    --vm-radius-lg: #{$vm-radius-lg};
+    --vm-radius-pill: #{$vm-radius-pill};
+
+    --vm-space-1: #{$vm-space-1};
+    --vm-space-2: #{$vm-space-2};
+    --vm-space-3: #{$vm-space-3};
+    --vm-space-4: #{$vm-space-4};
+    --vm-space-5: #{$vm-space-5};
+    --vm-space-6: #{$vm-space-6};
+    --vm-space-8: #{$vm-space-8};
+
+    --vm-shadow-sm: #{$vm-shadow-sm};
+    --vm-shadow-md: #{$vm-shadow-md};
+    --vm-shadow-lg: #{$vm-shadow-lg};
+}

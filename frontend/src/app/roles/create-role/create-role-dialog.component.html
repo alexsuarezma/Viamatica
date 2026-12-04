@@ -1,11 +1,11 @@
 <form autocomplete="off" #createRoleForm="ngForm" (ngSubmit)="save()">
-  <abp-modal-header
+  <vm-modal-header
     [title]="'CreateNewRole' | localize"
     [subtitle]="'CreateRoleSubtitle' | localize"
     icon="ki-shield-tick"
     iconColor="success"
     (onCloseClick)="bsModalRef.hide()"
-  ></abp-modal-header>
+  ></vm-modal-header>
 
   <div class="modal-body px-8 py-7 d-flex flex-column gap-8 border-top border-gray-200">
     <fieldset>
@@ -62,11 +62,11 @@
     </fieldset>
   </div>
 
-  <abp-modal-footer
+  <vm-modal-footer
     [showRequiredNote]="true"
     [saveLabel]="'CreateRole' | localize"
     [cancelDisabled]="saving"
     [saveDisabled]="!createRoleForm.form.valid || saving"
     (onCancelClick)="bsModalRef.hide()"
-  ></abp-modal-footer>
+  ></vm-modal-footer>
 </form>

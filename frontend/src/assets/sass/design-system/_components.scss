@@ -1,0 +1,28 @@
+//
+// Estilos globales de componentes del design system que no pueden vivir en un componente
+// (afectan a contenido proyectado o a elementos creados por directivas).
+//
+
+// vmBusy: overlay de carga sobre un bloque
+.vm-busy {
+    position: relative;
+
+    > .vm-busy__overlay {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255, 255, 255, 0.65);
+        z-index: 5;
+        border-radius: inherit;
+    }
+}
+
+// vm-form-field con error: resalta el control proyectado
+.vm-form-field--invalid {
+    .form-control,
+    .form-select {
+        border-color: var(--vm-danger) !important;
+    }
+}

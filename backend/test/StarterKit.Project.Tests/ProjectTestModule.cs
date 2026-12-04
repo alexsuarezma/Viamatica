@@ -26,6 +26,7 @@ namespace StarterKit.Project.Tests
         {
             abpProjectNameEntityFrameworkModule.SkipDbContextRegistration = true;
             abpProjectNameEntityFrameworkModule.SkipDbSeed = true;
+            abpProjectNameEntityFrameworkModule.EncryptionKey = TestEncryption.Key;
         }
 
         public override void PreInitialize()
