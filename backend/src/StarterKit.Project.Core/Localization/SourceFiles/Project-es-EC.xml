@@ -481,6 +481,11 @@
     <text name="EnrollMemberRequired">Indica un socio existente o los datos de un socio nuevo, no ambos.</text>
     <text name="PasswordResetEmailSubject">Restablecer tu contraseña</text>
     <text name="PasswordResetEmailBody">Hola {0}:&#10;&#10;Para restablecer tu contraseña abre este enlace: {1}&#10;&#10;El enlace vence en {2} minutos y sirve una sola vez. Si no lo pediste, ignora este correo.</text>
+    <!-- Shell -->
+    <text name="Menu.LoadError">No se pudo cargar el menú. Verifica tu conexión e intenta de nuevo.</text>
+    <text name="DeskSessionActive">En punto · {0}</text>
+    <text name="DeskSessionClosedBadge">Sesión de punto cerrada</text>
+    <text name="DeskSessionNone">Sin sesión de punto</text>
     <!-- DesignSystem -->
     <text name="NoRecordsFound">No se encontraron registros</text>
     <text name="ErrorLoadingData">No se pudieron cargar los datos.</text>

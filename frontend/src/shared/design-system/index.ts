@@ -22,6 +22,7 @@ export * from './empty-state/vm-empty-state.component';
 export * from './modal/vm-modal-header.component';
 export * from './modal/vm-modal-footer.component';
 export * from './password-requirements/vm-password-requirements.component';
+export * from './desk-session-badge/vm-desk-session-badge.component';
 
 import { VmBusyDirective } from './loading/vm-busy.directive';
 import { VmLoadingBarComponent } from './loading/vm-loading-bar.component';
@@ -40,6 +41,7 @@ import { VmEmptyStateComponent } from './empty-state/vm-empty-state.component';
 import { VmModalHeaderComponent } from './modal/vm-modal-header.component';
 import { VmModalFooterComponent } from './modal/vm-modal-footer.component';
 import { VmPasswordRequirementsComponent } from './password-requirements/vm-password-requirements.component';
+import { VmDeskSessionBadgeComponent } from './desk-session-badge/vm-desk-session-badge.component';
 
 /** Todos los componentes y directivas standalone, para `imports: [...VM_DESIGN_SYSTEM]` o `SharedModule`. */
 export const VM_DESIGN_SYSTEM = [
@@ -60,5 +62,6 @@ export const VM_DESIGN_SYSTEM = [
   VmEmptyStateComponent,
   VmModalHeaderComponent,
   VmModalFooterComponent,
-  VmPasswordRequirementsComponent
+  VmPasswordRequirementsComponent,
+  VmDeskSessionBadgeComponent
 ] as const;

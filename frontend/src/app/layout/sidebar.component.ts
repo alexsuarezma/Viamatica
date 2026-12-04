@@ -1,6 +1,7 @@
 import { Component, ChangeDetectionStrategy, Injector } from '@angular/core';
 import { AppComponentBase } from '@shared/app-component-base';
 import { AppAuthService } from '@shared/auth/app-auth.service';
+import { TokenAuthServiceProxy } from '@shared/service-proxies/service-proxies';
 
 @Component({
   // tslint:disable-next-line:component-selector
@@ -9,7 +10,7 @@ import { AppAuthService } from '@shared/auth/app-auth.service';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class SidebarComponent extends AppComponentBase {
-  constructor(injector: Injector, private _authService: AppAuthService) {
+  constructor(injector: Injector, private _authService: AppAuthService, private _tokenAuth: TokenAuthServiceProxy) {
     super(injector);
   }
 
@@ -35,7 +36,11 @@ export class SidebarComponent extends AppComponentBase {
     return this.appSession.user?.emailAddress;
   }
 
+  /** Logout real (cierra el UserSession y la sesión de punto en el servidor) y luego limpia el token local. */
   logout(): void {
-    this._authService.logout();
+    this._tokenAuth.logout().subscribe({
+      complete: () => this._authService.logout(),
+      error: () => this._authService.logout()
+    });
   }
 }
