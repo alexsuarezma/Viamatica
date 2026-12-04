@@ -14,6 +14,7 @@ using Abp.Linq.Extensions;
 using Abp.Localization;
 using Abp.Runtime.Session;
 using Abp.UI;
+using StarterKit.Project.App.Security.UserStatuses;
 using StarterKit.Project.Authorization;
 using StarterKit.Project.Authorization.Accounts;
 using StarterKit.Project.Authorization.Roles;
@@ -25,7 +26,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace StarterKit.Project.Users
 {
-    [AbpAuthorize(PermissionNames.Pages_Users)]
+    [AbpAuthorize(PermissionNames.Pages_Security_Users)]
     public class UserAppService : AsyncCrudAppService<User, UserDto, long, PagedUserResultRequestDto, CreateUserDto, UserDto>, IUserAppService
     {
         private readonly UserManager _userManager;
@@ -55,6 +56,7 @@ namespace StarterKit.Project.Users
             LocalizationSourceName = ProjectConsts.LocalizationSourceName;
         }
 
+        [AbpAuthorize(PermissionNames.Pages_Security_Users_Create)]
         public override async Task<UserDto> CreateAsync(CreateUserDto input)
         {
             CheckCreatePermission();
@@ -81,6 +83,7 @@ namespace StarterKit.Project.Users
             return MapToEntityDto(user);
         }
 
+        [AbpAuthorize(PermissionNames.Pages_Security_Users_Edit)]
         public override async Task<UserDto> UpdateAsync(UserDto input)
         {
             CheckUpdatePermission();
@@ -105,27 +108,28 @@ namespace StarterKit.Project.Users
             return await GetAsync(input);
         }
 
+        [AbpAuthorize(PermissionNames.Pages_Security_Users_Delete)]
         public override async Task DeleteAsync(EntityDto<long> input)
         {
             var user = await _userManager.GetUserByIdAsync(input.Id);
             await _userManager.DeleteAsync(user);
         }
 
-        [AbpAuthorize(PermissionNames.Pages_Users_Activation)]
+        [AbpAuthorize(PermissionNames.Pages_Security_Users_ChangeStatus)]
         public async Task Activate(EntityDto<long> user)
         {
             await Repository.UpdateAsync(user.Id, async (entity) =>
             {
-                entity.IsActive = true;
+                entity.ChangeStatus(UserStatusIds.Active);
             });
         }
 
-        [AbpAuthorize(PermissionNames.Pages_Users_Activation)]
+        [AbpAuthorize(PermissionNames.Pages_Security_Users_ChangeStatus)]
         public async Task DeActivate(EntityDto<long> user)
         {
             await Repository.UpdateAsync(user.Id, async (entity) =>
             {
-                entity.IsActive = false;
+                entity.ChangeStatus(UserStatusIds.Inactive);
             });
         }
 
@@ -242,6 +246,7 @@ namespace StarterKit.Project.Users
             return true;
         }
 
+        [AbpAuthorize(PermissionNames.Pages_Security_Users_Edit)]
         public async Task<bool> ResetPassword(ResetPasswordDto input)
         {
             ValidatePassword(input.NewPassword);

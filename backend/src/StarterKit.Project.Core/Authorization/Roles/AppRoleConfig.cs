@@ -1,4 +1,4 @@
-﻿using Abp.MultiTenancy;
+using Abp.MultiTenancy;
 using Abp.Zero.Configuration;
 
 namespace StarterKit.Project.Authorization.Roles
@@ -16,14 +16,18 @@ namespace StarterKit.Project.Authorization.Roles
                 )
             );
 
-            // Static tenant roles
+            // Static tenant roles: no se eliminan ni se renombran. Sus permisos salen de RolePermissionMatrix,
+            // que el seed sincroniza (RolePermissionSyncBuilder); no se conceden "todos por defecto".
 
-            roleManagementConfig.StaticRoles.Add(
-                new StaticRoleDefinition(
-                    StaticRoleNames.Tenants.Admin,
-                    MultiTenancySides.Tenant
-                )
-            );
+            foreach (var roleName in StaticRoleNames.Tenants.All)
+            {
+                roleManagementConfig.StaticRoles.Add(
+                    new StaticRoleDefinition(
+                        roleName,
+                        MultiTenancySides.Tenant
+                    )
+                );
+            }
         }
     }
 }

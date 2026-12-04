@@ -24,25 +24,25 @@ Plan completo: [PLAN-DESARROLLO.md](PLAN-DESARROLLO.md) · Flujo: [ORQUESTACION.
 
 | ID | Resp. | Tarea | Estado | Evidencia |
 |---|---|---|---|---|
-| F1-01 | BE | Serilog + correlation id | En curso | |
-| F1-02 | BE | Interceptor CUD + logs de login | En curso | |
-| F1-03 | BE | JWE + `UserSession` + Logout + bearer en Swagger | En curso | |
-| F1-04 | DB | Cifrado de campos + migración + re-cifrado | En curso | |
-| F1-05 | DB | Ejecutor de SP + `StoredProcedureCreator` + README SP | En curso | |
-| F1-06 | BE | `IBusinessClock`, `/health`, SMTP, CORS por env + `[DisableAuditing]` en DTOs sensibles | Pendiente | |
-| F1-07 | DO | Dockerfiles + compose + nginx (exigir `DOTNET_ENVIRONMENT`/`ASPNETCORE_ENVIRONMENT` explícitos: el Migrator asume Development si faltan) | En curso | |
-| F1-08 | FE | Base design system + interceptores + `LoadingService` | En curso | |
-| F1-09 | UX | Diseños de todas las pantallas + handoffs (aprobación del usuario) | En curso | |
-| G1 | TL | Gate | Pendiente | |
+| F1-01 | BE | Serilog + correlation id | Hecho | integrada en `developer` (merge `1d21c6f`) |
+| F1-02 | BE | Interceptor CUD + logs de login | Hecho | integrada en `developer` (merge `1d21c6f`) |
+| F1-03 | BE | JWE + `UserSession` + Logout + bearer en Swagger | Hecho | integrada en `developer` (merge `1d21c6f`) |
+| F1-04 | DB | Cifrado de campos + migración + re-cifrado | Hecho | integrada en `developer` (merge `1d21c6f`) |
+| F1-05 | DB | Ejecutor de SP + `StoredProcedureCreator` + README SP | Hecho | integrada en `developer` (merge `1d21c6f`) |
+| F1-06 | BE | `IBusinessClock`, `/health`, SMTP, CORS por env + `[DisableAuditing]` en DTOs sensibles | Hecho | integrada en `developer` (merge `1d21c6f`) |
+| F1-07 | DO | Dockerfiles + compose + nginx (exigir `DOTNET_ENVIRONMENT`/`ASPNETCORE_ENVIRONMENT` explícitos: el Migrator asume Development si faltan) | Hecho | integrada en `developer` (merge `1d21c6f`) |
+| F1-08 | FE | Base design system + interceptores + `LoadingService` | Hecho | integrada en `developer` (merge `1d21c6f`) |
+| F1-09 | UX | Diseños de todas las pantallas + handoffs (aprobación del usuario) | Hecho | integrada en `developer` (merge `1d21c6f`) |
+| G1 | TL | Gate | Hecho | aprobado por el usuario; merge `1d21c6f` en `developer` |
 
 ## Fase 2 — Dominio, migraciones, semillas
 
 | ID | Resp. | Tarea | Estado | Evidencia |
 |---|---|---|---|---|
-| F2-01 | BE | Entidades, VO, User extendido, roles, permisos + matriz, localización | Pendiente | |
-| F2-02 | BE | Managers + tests de dominio (incluye: impedir borrar/desactivar/quitar rol Admin al último administrador activo — ABP sólo protegía al usuario `admin`) | Pendiente | |
-| F2-03 | DB | Configuraciones EF + migración `Gym_Domain` | Pendiente | |
-| F2-04 | DB | Seeds (catálogos, matriz, menú, demo, lockout) | Pendiente | |
+| F2-01 | TL (rol BE) | Entidades, VO, User extendido, roles, permisos + matriz, localización | Hecho | rama `feat/F2-dominio` (sin commit); build sin warnings nuevos; dotnet test 245/245; revisión única CAMBIOS REQUERIDOS → corregidos (permisos por método en `UserAppService`, `IsActive` fuera del mapeo, turno sin atenciones cargadas, clave CA5, asignación atómica en `Member`/`Plan`, `TicketCode.Parse`, test de matriz completa); CA3 ajustado |
+| F2-02 | BE | Managers + tests de dominio (incluye: impedir borrar/desactivar/quitar rol Admin al último administrador activo — ABP sólo protegía al usuario `admin`). De F2-01: `EnrollAsync`/`ChangePlanAsync` llaman antes a `Membership.Expire(today)` sobre la vigente vencida (si no, choca con el único parcial → 500); el login exige `StatusId == ACT` | Pendiente | |
+| F2-03 | DB | Configuraciones EF + migración `Gym_Domain`. De F2-01: hijos (`UserDesk`, `Benefit`, `Attention`, `MembershipPaymentMethodChange`) por backing field (`_userDesks`…) con FK **requerida** y cascada (quitar de la colección = borrado lógico de ABP); `EmergencyContact` (record) con `ComplexProperty`/`OwnsOne` + converter de `MobilePhone`; `Identification`/`MobilePhone` con `ValueConverter` (Member.Identification compuesto con cifrado); `User.StatusId` default `'ACT'` + FK; `User.Identification` nullable (o rellenar `administrador01`) + `IsEncrypted()` + migrador de cifrado; `TicketSequence` PK compuesta; reiniciar secuencias tras sembrar Id fijos (`AttentionStatuses`, `PaymentMethods`); único parcial `Attentions(AdvisorUserId) WHERE StatusId = 2` | Pendiente | |
+| F2-04 | DB | Seeds (catálogos, matriz, menú, demo, lockout). De F2-01: `RolePermissionSyncBuilder` concede y **revoca** según `RolePermissionMatrix` (hoy el grant-all da al Admin Tickets/Members) y borra los grants huérfanos `Pages.Users`, `Pages.Users.Activation`, `Pages.Roles`; claves `Menu.*` ya están en ambos XML | Pendiente | |
 | F2-05 | DB | SQL 01–07 + `Sql*` + fakes | Pendiente | |
 | F2-06 | QA | IntegrationTests (Testcontainers) | Pendiente | |
 | G2 | TL | Gate + contrato API v1 | Pendiente | |
@@ -52,7 +52,7 @@ Plan completo: [PLAN-DESARROLLO.md](PLAN-DESARROLLO.md) · Flujo: [ORQUESTACION.
 | ID | Resp. | Tarea | Estado | Evidencia |
 |---|---|---|---|---|
 | F3-01 | BE | `CatalogAppServiceBase` + inputs comunes | Pendiente | |
-| F3-02 | BE | Security (incluye mover reglas y mensajes en inglés sin `L()` de `UserAppService` a `UserAdministrationManager`) | Pendiente | |
+| F3-02 | BE | Security (incluye mover reglas y mensajes en inglés sin `L()` de `UserAppService` a `UserAdministrationManager`). **Bloquea G3:** hoy el Supervisor con `Users.Create` puede crear usuarios ACT con cualquier rol por el `CreateAsync` de la plantilla (falta PEN + `RoleNotAssignable`); `ChangePassword` debe quedar para cualquier autenticado (el atributo de clase lo impide al Asesor) | Pendiente | |
 | F3-03 | BE | Attention | Pendiente | |
 | F3-04 | BE | Members | Pendiente | |
 | F3-05 | BE | Memberships | Pendiente | |
@@ -124,3 +124,5 @@ Plan completo: [PLAN-DESARROLLO.md](PLAN-DESARROLLO.md) · Flujo: [ORQUESTACION.
 - 2026-12-04 — Integradas en `feat/F1-transversales`: F1-04/05 (verificado por TL: testigo de clave, prefijo falso cifrado, 84/84) y F1-03 (CR 2.ª revisión APROBADO); build OK y 126/126 tras los merges. F1-07 verificado por TL e integrado: se reemplazó `ASPNETCORE_FORWARDEDHEADERS_ENABLED` por `App__ForwardedHeaders__KnownNetworks` con subred fija de compose (evita doble procesamiento de X-Forwarded-*). En curso: F1-06 (BE, incluye pendientes menores de las revisiones) y F1-08 (FE). Pendiente: migración `UserSessions` (DB) — sin ella el login falla en PostgreSQL.
 - 2026-12-04 — F1-08 (FE) verificado por TL e integrado. F1-06 (BE) integrado (verificado por TL: /health 200, CORS, 139/139). El merge de F1-06 dejó marcas de conflicto en los XML de localización; corregido en el commit siguiente. Sólo falta F1-03b (migración UserSessions, DB) para el gate G1.
 - 2026-12-04 — F1-03b (DB) integrada. Smoke del API integrado por TL: /health 200; login administrador01 200 con JWE de 5 partes; UserSession/GetAll 200 con X-Correlation-Id; Logout 200 y el mismo token 401; JWS falso 401; audit-*.json sin correos/enc:v1/hashes; login en log Security. Claves nuevas copiadas a los appsettings.Development.json locales (ignorados). Build OK, 139/139. **G1: esperando aprobación del usuario.**
+- 2026-12-04 — **Sesión en kiro-cli** (Claude Opus 5.5). El usuario pide **equipo reducido**: el TL implementa directamente con el rol que toca (BE, DB…) siguiendo sus skills, y se lanza un solo subagente revisor por tarea; QA en el gate. Rama de fase `feat/F2-dominio` desde `developer`. El handoff y el steering de `.kiro/` quedan sin commitear (decisión del usuario).
+- 2026-12-04 — F2-01 (TL con rol BE) DONE: catálogos con `CatalogEntity` (S-50), VO `Identification`/`MobilePhone`/`EmergencyContact`/`TicketCode` como `sealed record` con regex ASCII, `User` extendido (estado, aprobación, reset 30 min; `IsActive` derivado), roles estáticos Admin/Supervisor/Asesor, agregados `FrontDesk`, `DeskSession`, `Ticket`→`Attention`, `Member`, `Plan`→`Benefit`, `Membership`→historial, `Payment`, `Menu`/`RoleMenu`, puerto `ITicketCodeGenerator`; `BusinessRuleException` (clave + mensaje localizado); árbol completo `Pages.*` + `RolePermissionMatrix`; claves en ambos XML (permisos, errores, `Menu.*`). Retirados `Pages.Users`, `Pages.Users.Activation`, `Pages.Roles` (también en 3 literales del front). Revisión: CAMBIOS REQUERIDOS → corregidos por el TL; build OK, 245/245. Pendientes repartidos en F2-02, F2-03, F2-04 y F3-02 (ver sus filas). Hasta F2-03 la rama no corre contra PostgreSQL (columnas nuevas de `Users` sin migración). Front sin `npm run build` (falta `npm ci`).
