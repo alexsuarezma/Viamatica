@@ -60,7 +60,7 @@ Plan completo: [PLAN-DESARROLLO.md](PLAN-DESARROLLO.md) · Flujo: [ORQUESTACION.
 | F3-07 | QA | Tests AppServices + permisos por rol | Hecho | mínimo (decisión del usuario): permisos por rol y alta PEN del Supervisor; 315/315 |
 | F3-08 | FE | NSwag + `service-proxy.module.ts` | Hecho | NSwag regenerado (26 proxies, `DateOnly` → `string`), registrados en `service-proxy.module.ts`; `tsc` del front OK |
 | F3-09 | QA | Postman v1 + newman | Hecho | `postman/` generada por `build-collection.mjs` (14 carpetas, autocontenida, contraseñas sólo por entorno); newman local 76/76 requests, 84/84 aserciones |
-| G3 | TL | Gate | En curso | build OK, 315 unitarias, newman 76/76; esperando aprobación del usuario (verificación ampliada sólo si la pide) |
+| G3 | TL | Gate | Hecho | aprobado por el usuario; merge en `developer` |
 
 ## Fase 4 — Pantallas
 
