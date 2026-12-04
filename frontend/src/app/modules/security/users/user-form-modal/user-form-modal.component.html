@@ -1,0 +1,90 @@
+<form autocomplete="off" [formGroup]="form" (ngSubmit)="save()" novalidate>
+  <vm-modal-header
+    [title]="title"
+    [subtitle]="subtitle"
+    [icon]="isEdit() ? 'ki-user-edit' : 'ki-user-square'"
+    (onCloseClick)="bsModalRef.hide()"
+  ></vm-modal-header>
+
+  <div class="modal-body px-8 py-7 d-flex flex-column gap-8 border-top border-gray-200" [vmBusy]="loading()">
+    @if (isEdit() && statusId()) {
+      <div class="d-flex align-items-center gap-3">
+        <span class="text-gray-600 fw-semibold fs-7">{{ l('Users.Status') }}</span>
+        <vm-status-badge [status]="statusId()"></vm-status-badge>
+      </div>
+    }
+
+    <fieldset>
+      <legend class="form-section-title">{{ l('PersonalData') }}</legend>
+      <div class="row g-5">
+        <div class="col-md-6">
+          <vm-form-field label="Name" [required]="true" forId="userName_name" [control]="form.controls.name">
+            <vm-input inputId="userName_name" formControlName="name" [maxlength]="limits.nameMax"></vm-input>
+          </vm-form-field>
+        </div>
+        <div class="col-md-6">
+          <vm-form-field label="Surname" [required]="true" forId="userSurname" [control]="form.controls.surname">
+            <vm-input inputId="userSurname" formControlName="surname" [maxlength]="limits.nameMax"></vm-input>
+          </vm-form-field>
+        </div>
+        <div class="col-md-6">
+          <vm-form-field label="EmailAddress" [required]="true" forId="userEmail" [control]="form.controls.emailAddress">
+            <vm-input inputId="userEmail" type="email" icon="ki-sms" formControlName="emailAddress" [maxlength]="limits.emailMax"></vm-input>
+          </vm-form-field>
+        </div>
+        <div class="col-md-6">
+          <vm-form-field label="User.Identification" [required]="true" forId="userIdentification" [hint]="l('User.IdentificationHint')" [control]="form.controls.identification">
+            <vm-input inputId="userIdentification" type="tel" formControlName="identification" [maxlength]="13"></vm-input>
+          </vm-form-field>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend class="form-section-title">{{ l('Access') }}</legend>
+      <div class="row g-5">
+        <div class="col-md-6">
+          <vm-form-field label="UserName" [required]="true" forId="userUserName" [hint]="l('UserNameRulesHint')" [control]="form.controls.userName">
+            <vm-input inputId="userUserName" icon="ki-user" formControlName="userName" [maxlength]="userNameMax"></vm-input>
+          </vm-form-field>
+        </div>
+        <div class="col-md-6">
+          <vm-form-field label="Users.Role" [required]="true" forId="userRole" [hint]="l('User.RoleSingleHint')" [control]="form.controls.roleName">
+            <vm-select inputId="userRole" formControlName="roleName" [options]="roleOptions()" [placeholder]="l('Users.SelectRole')"></vm-select>
+          </vm-form-field>
+        </div>
+        @if (!isEdit()) {
+          <div class="col-md-6">
+            <vm-form-field label="Password" [required]="true" forId="userPassword" [control]="form.controls.password">
+              <vm-input inputId="userPassword" type="password" icon="ki-lock" formControlName="password" autocomplete="new-password" [maxlength]="30"></vm-input>
+            </vm-form-field>
+          </div>
+          <div class="col-md-6">
+            <vm-password-requirements [password]="password()"></vm-password-requirements>
+          </div>
+        }
+      </div>
+    </fieldset>
+
+    @if (!isEdit() && createsPending) {
+      <div class="alert bg-light-warning d-flex align-items-center gap-3 p-4 mb-0" role="note">
+        <i class="ki-outline ki-information-5 fs-2 text-warning"></i>
+        <span class="fw-semibold text-gray-800 fs-7">{{ l('Users.CreatedPendingNote') }}</span>
+      </div>
+    }
+  </div>
+
+  @if (readOnly) {
+    <div class="modal-footer bg-gray-100 rounded-bottom">
+      <button type="button" class="btn btn-light border border-gray-300 bg-white" (click)="bsModalRef.hide()">{{ l('Close') }}</button>
+    </div>
+  } @else {
+    <vm-modal-footer
+      [saveLabel]="isEdit() ? l('SaveChanges') : l('CreateUser')"
+      [showRequiredNote]="true"
+      [saving]="saving()"
+      [saveDisabled]="loading()"
+      (onCancelClick)="bsModalRef.hide()"
+    ></vm-modal-footer>
+  }
+</form>

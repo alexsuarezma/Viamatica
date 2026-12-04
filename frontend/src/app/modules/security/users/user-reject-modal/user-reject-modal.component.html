@@ -1,0 +1,38 @@
+<form autocomplete="off" [formGroup]="form" (ngSubmit)="save()" novalidate>
+  <vm-modal-header
+    [title]="l('Users.RejectTitle')"
+    [subtitle]="userName"
+    icon="ki-cross-circle"
+    iconColor="danger"
+    (onCloseClick)="bsModalRef.hide()"
+  ></vm-modal-header>
+
+  <div class="modal-body px-8 py-7 border-top border-gray-200">
+    <label class="form-label fw-semibold fs-6 required" for="rejectReason">{{ l('Users.RejectReason') }}</label>
+    <textarea
+      id="rejectReason"
+      class="form-control form-control-solid"
+      rows="4"
+      [class.is-invalid]="showError"
+      [attr.maxlength]="maxLength"
+      [attr.aria-invalid]="showError ? 'true' : null"
+      [attr.aria-describedby]="showError ? 'rejectReasonError' : 'rejectReasonCounter'"
+      formControlName="reason"
+      (input)="onInput()"
+    ></textarea>
+    <div class="d-flex justify-content-between mt-1">
+      @if (showError) {
+        <span id="rejectReasonError" class="text-danger fs-7 fw-semibold" role="alert">{{ l('RejectReasonRequired') }}</span>
+      } @else {
+        <span></span>
+      }
+      <span id="rejectReasonCounter" class="text-muted fs-7">{{ length() }} / {{ maxLength }}</span>
+    </div>
+  </div>
+
+  <vm-modal-footer
+    [saveLabel]="l('Users.Reject')"
+    [saving]="saving()"
+    (onCancelClick)="bsModalRef.hide()"
+  ></vm-modal-footer>
+</form>
