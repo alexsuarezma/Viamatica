@@ -1,0 +1,69 @@
+<!-- Marca -->
+<div class="app-sidebar-header d-none d-lg-flex px-4 pt-8 pb-2" id="kt_app_sidebar_header">
+  <a routerLink="/app/home" class="app-sidebar-brand d-flex align-items-center gap-3 w-100 px-3 py-2">
+    <span class="app-sidebar-brand-mark flex-shrink-0">
+      <span class="brand-isotype h-30px w-30px"><img alt="Viamatica" src="assets/media/logos/viamatica.png" /></span>
+    </span>
+    <span class="d-flex flex-column">
+      <span class="app-sidebar-brand-name fs-5 fw-bold text-white text-uppercase">Viamatica</span>
+      <span class="app-sidebar-brand-subtitle fs-7 fw-semibold">{{ "Backoffice" | localize }}</span>
+    </span>
+  </a>
+</div>
+
+<!-- Menú -->
+<div class="app-sidebar-navs flex-column-fluid py-4" id="kt_app_sidebar_navs">
+  <div id="kt_app_sidebar_navs_wrappers" class="hover-scroll-y my-2" data-kt-scroll="true"
+    data-kt-scroll-activate="true" data-kt-scroll-height="auto"
+    data-kt-scroll-dependencies="#kt_app_sidebar_header, #kt_app_sidebar_footer"
+    data-kt-scroll-wrappers="#kt_app_sidebar_navs" data-kt-scroll-offset="5px">
+    <sidebar-menu></sidebar-menu>
+  </div>
+</div>
+
+<!-- Usuario -->
+<div class="app-sidebar-footer px-4 pb-8" id="kt_app_sidebar_footer">
+  <div class="app-sidebar-user d-flex align-items-center gap-3 p-3">
+    <div class="cursor-pointer symbol symbol-circle symbol-40px app-sidebar-user-avatar"
+      data-kt-menu-trigger="{default: 'click', lg: 'hover'}" data-kt-menu-overflow="true"
+      data-kt-menu-placement="top-start">
+      <span class="symbol-label fw-bold fs-6">{{ initials }}</span>
+    </div>
+    <div
+      class="menu menu-sub menu-sub-dropdown menu-column menu-rounded menu-gray-800 menu-state-bg menu-state-color fw-semibold py-4 fs-6 w-275px"
+      data-kt-menu="true">
+      <div class="menu-item px-3">
+        <div class="menu-content d-flex align-items-center px-3">
+          <div class="symbol symbol-circle symbol-45px me-4">
+            <span class="symbol-label bg-light-primary text-primary fw-bold fs-5">{{ initials }}</span>
+          </div>
+          <div class="d-flex flex-column min-w-0">
+            <div class="fw-bold fs-5 text-truncate">{{ fullName }}</div>
+            <span class="fw-semibold text-muted fs-7 text-truncate">{{ emailAddress }}</span>
+          </div>
+        </div>
+      </div>
+      <div class="separator my-2"></div>
+      <div class="menu-item px-5">
+        <a routerLink="/app/update-password" class="menu-link px-5">
+          <i class="ki-outline ki-key fs-4 me-2"></i> {{ "UpdatePassword" | localize }}
+        </a>
+      </div>
+      <div class="menu-item px-5">
+        <a href="javascript:;" class="menu-link px-5" (click)="logout()">
+          <i class="ki-outline ki-exit-right fs-4 me-2"></i> {{ "Logout" | localize }}
+        </a>
+      </div>
+    </div>
+
+    <div class="d-flex flex-column flex-grow-1 min-w-0">
+      <span class="text-white fw-semibold fs-6 text-truncate">{{ fullName }}</span>
+      <span class="app-sidebar-user-meta fs-7 text-truncate">{{ userName }}</span>
+    </div>
+
+    <button type="button" class="btn btn-icon w-40px h-40px app-sidebar-user-logout"
+      [attr.aria-label]="'Logout' | localize" [title]="'Logout' | localize" (click)="logout()">
+      <i class="ki-outline ki-exit-right fs-2"></i>
+    </button>
+  </div>
+</div>

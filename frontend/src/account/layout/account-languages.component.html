@@ -1,0 +1,14 @@
+﻿<div class="d-flex align-items-center gap-2">
+  @for (language of languages; track language) {
+    @if (language.name != currentLanguage.name) {
+      <a
+        href="javascript:void(0);"
+        class="btn btn-sm btn-link btn-color-gray-700 btn-active-color-primary"
+        [title]="language.displayName"
+        (click)="changeLanguage(language.name)"
+      >
+        <i class="d-inline-block me-1 {{ language.icon }}"></i>{{ language.displayName }}
+      </a>
+    }
+  }
+</div>

@@ -1,0 +1,23 @@
+<span class="auth-brand-tag">{{ "ServicePoints" | localize }}</span>
+
+<div class="d-flex flex-column gap-5 mw-500px position-relative">
+  <h2 class="text-white fw-bold fs-2hx lh-sm m-0">{{ "AuthBrandTitle" | localize }}</h2>
+  <p class="auth-brand-text fs-4 lh-lg m-0">{{ "AuthBrandText" | localize }}</p>
+</div>
+
+<!-- Ejemplo ilustrativo del formato de turnos -->
+<div class="d-flex flex-column gap-3 mw-400px position-relative" aria-hidden="true">
+  <div class="auth-ticket bg-white d-flex align-items-center gap-4">
+    <span class="auth-ticket-code text-primary fs-2">INS0007</span>
+    <span class="d-flex flex-column flex-grow-1">
+      <span class="text-gray-900 fw-semibold fs-6">{{ "AttentionTypeEnrollment" | localize }}</span>
+      <span class="text-gray-600 fs-7">{{ "AuthSampleTicketDesk" | localize }}</span>
+    </span>
+    <span class="badge badge-light-success fs-8">{{ "TicketInAttention" | localize }}</span>
+  </div>
+  <div class="auth-ticket auth-ticket-muted d-flex align-items-center gap-4">
+    <span class="auth-ticket-code text-gray-300 fs-4">PAG0012</span>
+    <span class="flex-grow-1 fs-6">{{ "AttentionTypePayment" | localize }}</span>
+    <span class="fs-7">{{ "TicketWaiting" | localize }}</span>
+  </div>
+</div>

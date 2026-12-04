@@ -1,0 +1,23 @@
+<div class="modal-header align-items-center gap-4 border-0 pb-5">
+  @if (avatarText()) {
+    <span class="symbol symbol-circle symbol-45px flex-shrink-0">
+      <span class="symbol-label bg-light-primary text-primary fw-bold fs-5">{{ avatarText() }}</span>
+    </span>
+  } @else if (icon()) {
+    <span class="symbol symbol-45px flex-shrink-0">
+      <span class="symbol-label bg-light-{{ iconColor() }}">
+        <i class="ki-outline {{ icon() }} fs-2 text-{{ iconColor() }}"></i>
+      </span>
+    </span>
+  }
+  <div class="d-flex flex-column flex-grow-1 min-w-0">
+    <h2 class="fw-bold fs-3 m-0">{{ title() }}</h2>
+    @if (subtitle()) {
+      <span class="text-gray-600 fw-semibold fs-6 text-truncate">{{ subtitle() }}</span>
+    }
+  </div>
+  <button type="button" class="btn btn-icon btn-sm btn-light btn-active-light-primary w-40px h-40px flex-shrink-0"
+    [attr.aria-label]="l('Close')" (click)="onCloseClick.emit($event)">
+    <i class="ki-outline ki-cross fs-1"></i>
+  </button>
+</div>

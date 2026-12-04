@@ -1,0 +1,32 @@
+<!-- Login: formulario a la izquierda, panel de marca a la derecha -->
+<div class="d-flex flex-column flex-root min-vh-100" id="kt_app_root">
+  <div class="d-flex flex-column flex-lg-row flex-column-fluid">
+    <div class="d-flex flex-column flex-lg-row-fluid w-lg-50 px-8 px-lg-12 py-10">
+      <!-- Marca -->
+      <a routerLink="/account/login" class="d-flex align-items-center gap-3 auth-brand">
+        <span class="auth-brand-mark">
+          <span class="brand-isotype h-30px w-30px"><img alt="Viamatica" src="assets/media/logos/viamatica.png" /></span>
+        </span>
+        <span class="d-flex flex-column">
+          <span class="fw-bold fs-5 text-gray-900 text-uppercase ls-2">Viamatica</span>
+          <span class="fs-7 text-gray-600">{{ "ServiceManagement" | localize }}</span>
+        </span>
+      </a>
+
+      <div class="d-flex flex-center flex-column flex-column-fluid py-15">
+        <div class="w-100 mw-400px">
+          <router-outlet></router-outlet>
+        </div>
+      </div>
+
+      <div class="d-flex flex-stack flex-wrap gap-3">
+        <account-footer></account-footer>
+        <account-languages></account-languages>
+      </div>
+    </div>
+
+    <div class="d-none d-lg-flex flex-lg-row-fluid w-lg-50 auth-brand-panel">
+      <account-header class="d-flex flex-column justify-content-between w-100 p-15 position-relative"></account-header>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,43 @@
+<div id="kt_app_sidebar_menu" class="menu menu-column menu-rounded menu-sub-indention menu-active-bg">
+  @for (item of menuItems; track item) {
+    <ng-container *ngTemplateOutlet="menuItemTemplate; context: { item: item }"></ng-container>
+  }
+</div>
+
+<ng-template #menuItemTemplate let-item="item">
+  @if (isMenuItemVisible(item)) {
+    @if (item.children) {
+      <!-- Grupo con submenú: el acordeón lo maneja Angular con la clase "show" -->
+      <div class="menu-item menu-accordion" [class.show]="!item.isCollapsed" [class.here]="item.isActive">
+        <span class="menu-link" (click)="item.isCollapsed = !item.isCollapsed">
+          <span class="menu-icon"><i class="{{ item.icon }} fs-2"></i></span>
+          <span class="menu-title">{{ item.label }}</span>
+          <span class="menu-arrow"></span>
+        </span>
+        <div class="menu-sub menu-sub-accordion">
+          @for (child of item.children; track child) {
+            <ng-container *ngTemplateOutlet="menuItemTemplate; context: { item: child }"></ng-container>
+          }
+        </div>
+      </div>
+    } @else if (item.route && item.route.indexOf('http') == 0) {
+      <div class="menu-item">
+        <a class="menu-link" target="_blank" [href]="item.route">
+          <span class="menu-icon"><i class="{{ item.icon }} fs-2"></i></span>
+          <span class="menu-title">{{ item.label }}</span>
+        </a>
+      </div>
+    } @else {
+      <div class="menu-item">
+        <a class="menu-link" [routerLink]="item.route" [class.active]="item.isActive">
+          @if (item.parentId) {
+            <span class="menu-bullet"><span class="bullet bullet-dot"></span></span>
+          } @else {
+            <span class="menu-icon"><i class="{{ item.icon }} fs-2"></i></span>
+          }
+          <span class="menu-title">{{ item.label }}</span>
+        </a>
+      </div>
+    }
+  }
+</ng-template>

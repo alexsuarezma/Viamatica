@@ -1,0 +1,110 @@
+// Estilos propios del layout de autenticación (ViewEncapsulation.None)
+
+.auth-brand {
+  .ls-2 {
+    letter-spacing: 0.08em;
+  }
+}
+
+.auth-brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: #0f1623;
+}
+
+// Panel de marca: fondo oscuro del sidebar con anillos decorativos
+.auth-brand-panel {
+  position: relative;
+  overflow: hidden;
+  background: #0f1623;
+  color: #fff;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  &::before {
+    right: -120px;
+    top: -120px;
+    width: 420px;
+    height: 420px;
+    border: 1px solid rgba(94, 234, 212, 0.18);
+  }
+
+  &::after {
+    right: -40px;
+    top: -40px;
+    width: 260px;
+    height: 260px;
+    border: 1px solid rgba(94, 234, 212, 0.28);
+  }
+
+  .auth-brand-tag {
+    align-self: flex-start;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #5eead4;
+    border: 1px solid rgba(94, 234, 212, 0.4);
+    border-radius: 999px;
+    padding: 0.4rem 0.9rem;
+  }
+
+  .auth-brand-text {
+    color: #b7c0cc;
+  }
+
+  .auth-ticket {
+    border-radius: 14px;
+    padding: 1.25rem 1.5rem;
+  }
+
+  .auth-ticket-code {
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+
+  .auth-ticket-muted {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #b7c0cc;
+  }
+}
+
+// Campos del login con ícono a la izquierda
+.auth-input-group {
+  position: relative;
+
+  > .auth-input-icon {
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  > .form-control {
+    height: 48px;
+    padding-left: 2.9rem;
+  }
+
+  > .auth-input-toggle {
+    position: absolute;
+    right: 0.25rem;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  > .form-control.has-toggle {
+    padding-right: 3.25rem;
+  }
+}

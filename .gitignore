@@ -1,0 +1,27 @@
+# See http://help.github.com/ignore-files/ for more about ignoring files.
+
+# IDEs and editors
+.vs/
+.vscode/
+.idea/
+
+# Build outputs (.NET)
+obj/
+bin/
+backend/build/outputs/
+backend/docker/mvc/Mvc-Logs/
+
+# Logs (backend)
+backend/src/StarterKit.Project.Web.Host/App_Data/Logs/
+backend/src/StarterKit.Project.Web.Mvc/App_Data/Logs/
+backend/src/StarterKit.Project.Migrator/Logs/Logs.txt
+
+# Frontend (Angular)
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/bin/
+frontend/obj/
+
+# Project notes (internal)
+CLAUDE.md

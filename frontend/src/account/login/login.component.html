@@ -1,0 +1,85 @@
+<div [@routerTransition]>
+  <form class="form w-100 d-flex flex-column gap-6" novalidate autocomplete="off" #loginForm="ngForm" (ngSubmit)="login(loginForm)">
+    <div class="d-flex flex-column gap-2 mb-2">
+      <h1 class="text-gray-900 fw-bold fs-2hx m-0">{{ "LogIn" | localize }}</h1>
+      <div class="text-gray-600 fw-semibold fs-5">{{ "LoginSubtitle" | localize }}</div>
+    </div>
+
+    <div class="fv-row">
+      <label for="userNameOrEmailAddress" class="form-label fw-semibold text-gray-800 fs-6">{{ "UserNameOrEmail" | localize }}</label>
+      <div class="auth-input-group">
+        <i class="ki-outline ki-user fs-3 text-gray-600 auth-input-icon"></i>
+        <input
+          id="userNameOrEmailAddress"
+          type="text"
+          class="form-control form-control-solid"
+          name="userNameOrEmailAddress"
+          [(ngModel)]="authService.authenticateModel.userNameOrEmailAddress"
+          required
+          maxlength="256"
+          #userNameOrEmailAddressModel="ngModel"
+          #userNameOrEmailAddressEl
+        />
+      </div>
+      <abp-validation-summary
+        [control]="userNameOrEmailAddressModel"
+        [controlEl]="userNameOrEmailAddressEl"
+      ></abp-validation-summary>
+    </div>
+
+    <div class="fv-row">
+      <div class="d-flex flex-stack mb-2">
+        <label for="password" class="form-label fw-semibold text-gray-800 fs-6 mb-0">{{ "Password" | localize }}</label>
+        <a href="javascript:;" class="link-primary fw-semibold fs-7" (click)="forgotPassword()">{{ "ForgotPassword" | localize }}</a>
+      </div>
+      <div class="auth-input-group">
+        <i class="ki-outline ki-lock fs-3 text-gray-600 auth-input-icon"></i>
+        <input
+          id="password"
+          [type]="showPassword ? 'text' : 'password'"
+          class="form-control form-control-solid has-toggle"
+          name="password"
+          [(ngModel)]="authService.authenticateModel.password"
+          required
+          maxlength="32"
+          #passwordModel="ngModel"
+          #passwordEl
+        />
+        <button
+          type="button"
+          class="btn btn-icon btn-sm btn-active-color-primary auth-input-toggle"
+          [attr.aria-label]="(showPassword ? 'HidePassword' : 'ShowPassword') | localize"
+          (click)="showPassword = !showPassword"
+        >
+          <i class="ki-outline fs-2" [class.ki-eye]="!showPassword" [class.ki-eye-slash]="showPassword"></i>
+        </button>
+      </div>
+      <abp-validation-summary [control]="passwordModel" [controlEl]="passwordEl"></abp-validation-summary>
+    </div>
+
+    <div class="form-check form-check-custom form-check-solid form-check-sm">
+      <input type="checkbox" class="form-check-input" id="rememberMe" name="rememberMe" [(ngModel)]="authService.rememberMe" />
+      <label for="rememberMe" class="form-check-label text-gray-700 fs-6">{{ "KeepMeSignedIn" | localize }}</label>
+    </div>
+
+    <div class="d-grid">
+      <button type="submit" class="btn btn-primary h-50px fs-5" [disabled]="submitting">
+        @if (submitting) {
+          {{ "PleaseWait" | localize }}
+          <span class="spinner-border spinner-border-sm align-middle ms-2"></span>
+        } @else {
+          {{ "Enter" | localize }}
+          <i class="ki-outline ki-arrow-right fs-3 ms-2"></i>
+        }
+      </button>
+    </div>
+
+    <div class="text-gray-600 text-center fw-semibold fs-7">{{ "LoginHelp" | localize }}</div>
+
+    @if (isSelfRegistrationAllowed) {
+      <div class="text-gray-600 text-center fw-semibold fs-6">
+        <a [routerLink]="['../register']" class="link-primary">{{ "Register" | localize }}</a>
+      </div>
+    }
+  </form>
+</div>

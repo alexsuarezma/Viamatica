@@ -1,0 +1,197 @@
+//
+// Sidebar (backoffice Viamatica)
+//
+
+$app-sidebar-surface: #1B2535;      // tarjetas sobre el fondo del sidebar
+$app-sidebar-muted: #8C97A8;        // textos secundarios
+$app-sidebar-text: #D3D9E2;         // enlaces del menú
+$app-sidebar-accent: #5EEAD4;       // acento turquesa de la marca
+
+.app-sidebar {
+    .hover-scroll-y {
+        @include scrollbar-color(transparent, lighten($app-sidebar-surface, 8%));
+    }
+
+    .separator {
+        border-bottom: 1px solid $app-sidebar-surface;
+        margin: 1rem 0;
+    }
+}
+
+// Marca
+.app-sidebar-header {
+    .app-sidebar-brand {
+        border-radius: 12px;
+        transition: background-color .15s ease;
+
+        &:hover {
+            background-color: $app-sidebar-surface;
+        }
+    }
+
+    .app-sidebar-brand-mark {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        background-color: $app-sidebar-surface;
+    }
+
+    .app-sidebar-brand-name {
+        letter-spacing: .08em;
+    }
+
+    .app-sidebar-brand-subtitle {
+        color: $app-sidebar-muted;
+    }
+}
+
+// Menú
+.app-sidebar-navs {
+    .menu {
+        padding: 0 0.75rem;
+
+        > .menu-item {
+            // Nivel interno
+            .menu-link {
+                .menu-title {
+                    font-size: 1.05rem;
+                    font-weight: $font-weight-normal;
+                }
+            }
+
+            // Nivel raíz
+            > .menu-heading,
+            > .menu-link > .menu-title {
+                font-size: 1.1rem;
+                font-weight: $font-weight-semibold;
+            }
+        }
+
+        .menu-item {
+            padding-top: 2px;
+            padding-bottom: 2px;
+
+            .menu-heading {
+                color: $app-sidebar-muted;
+                font-size: .8rem;
+                letter-spacing: .1em;
+                text-transform: uppercase;
+            }
+
+            .menu-link {
+                min-height: 44px;
+                border-radius: 10px;
+
+                .menu-icon {
+                    margin-right: 0.9rem;
+
+                    i {
+                        font-size: 1.5rem !important;
+                        line-height: 0;
+                    }
+
+                    .svg-icon {
+                        @include svg-icon-size(1.75rem, true);
+                    }
+                }
+
+                .menu-badge {
+                    .badge {
+                        font-weight: $font-weight-bold;
+                        font-size: 0.8rem;
+                    }
+                }
+
+                .menu-arrow {
+                    width: 11px;
+                    height: 11px;
+                }
+            }
+
+            @include menu-link-default-state(
+                $title-color: $app-sidebar-text,
+                $icon-color: $app-sidebar-muted,
+                $bullet-color: $app-sidebar-muted,
+                $arrow-color: $app-sidebar-muted,
+                $bg-color: null,
+                $all-links: true
+            );
+
+            @include menu-link-hover-state(
+                $title-color: $white,
+                $icon-color: $white,
+                $bullet-color: $white,
+                $arrow-color: $white,
+                $bg-color: $app-sidebar-surface,
+                $all-links: true
+            );
+
+            @include menu-link-show-state(
+                $title-color: $white,
+                $icon-color: $white,
+                $bullet-color: $white,
+                $arrow-color: $white,
+                $bg-color: null,
+                $all-links: true
+            );
+
+            @include menu-link-here-state(
+                $title-color: $white,
+                $icon-color: $white,
+                $bullet-color: $white,
+                $arrow-color: $white,
+                $bg-color: null,
+                $all-links: true
+            );
+
+            @include menu-link-active-state(
+                $title-color: $white,
+                $icon-color: $white,
+                $bullet-color: $white,
+                $arrow-color: $white,
+                $bg-color: $app-sidebar-base-menu-link-active,
+                $all-links: true
+            );
+        }
+    }
+}
+
+// Tarjeta del usuario
+.app-sidebar-footer {
+    .app-sidebar-user {
+        border-radius: 12px;
+        background-color: $app-sidebar-surface;
+    }
+
+    .app-sidebar-user-avatar {
+        .symbol-label {
+            background-color: $app-sidebar-accent;
+            color: #0F1623;
+        }
+    }
+
+    .app-sidebar-user-meta {
+        color: $app-sidebar-muted;
+    }
+
+    .btn.app-sidebar-user-logout {
+        color: $app-sidebar-text;
+
+        i {
+            color: $app-sidebar-text;
+        }
+
+        &:hover,
+        &:focus {
+            background-color: rgba($white, .08);
+            color: $white;
+
+            i {
+                color: $white;
+            }
+        }
+    }
+}

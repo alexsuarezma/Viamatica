@@ -1,0 +1,72 @@
+<form autocomplete="off" #createRoleForm="ngForm" (ngSubmit)="save()">
+  <abp-modal-header
+    [title]="'CreateNewRole' | localize"
+    [subtitle]="'CreateRoleSubtitle' | localize"
+    icon="ki-shield-tick"
+    iconColor="success"
+    (onCloseClick)="bsModalRef.hide()"
+  ></abp-modal-header>
+
+  <div class="modal-body px-8 py-7 d-flex flex-column gap-8 border-top border-gray-200">
+    <fieldset>
+      <legend class="form-section-title">{{ "RoleData" | localize }}</legend>
+      <div class="row g-5">
+        <div class="col-md-6">
+          <label class="form-label required fw-semibold fs-6" for="name">{{ "Name" | localize }}</label>
+          <input type="text" class="form-control form-control-solid" name="name" id="name" required minlength="2" maxlength="32"
+            [(ngModel)]="role.name" #nameModel="ngModel" #nameEl aria-describedby="roleNameHelp" />
+          <div id="roleNameHelp" class="form-text text-gray-600">{{ "RoleNameHint" | localize }}</div>
+          <abp-validation-summary [control]="nameModel" [controlEl]="nameEl"></abp-validation-summary>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label required fw-semibold fs-6" for="displayName">{{ "DisplayName" | localize }}</label>
+          <input type="text" class="form-control form-control-solid" name="displayName" id="displayName" required minlength="2" maxlength="32"
+            [(ngModel)]="role.displayName" #displayNameModel="ngModel" #displayNameEl />
+          <abp-validation-summary [control]="displayNameModel" [controlEl]="displayNameEl"></abp-validation-summary>
+        </div>
+        <div class="col-12">
+          <label class="form-label fw-semibold fs-6" for="description">{{ "RoleDescription" | localize }}</label>
+          <textarea class="form-control form-control-solid" rows="3" name="description" id="description"
+            [(ngModel)]="role.description"></textarea>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <div class="d-flex flex-stack mb-4">
+        <legend class="form-section-title float-none w-auto m-0">
+          {{ "Permissions" | localize }} · {{ checkedPermissionsCount }} / {{ permissions?.length ?? 0 }}
+        </legend>
+        <button type="button" class="btn btn-sm btn-light-primary" (click)="toggleAllPermissions()">
+          {{ (allPermissionsChecked ? "UnselectAll" : "SelectAll") | localize }}
+        </button>
+      </div>
+      <div class="permission-list">
+        @for (permission of permissions; track permission.name; let i = $index) {
+          <label class="permission-item" [for]="'permission_' + i" [style.padding-left.rem]="1.25 + permissionDepth(permission.name) * 2">
+            <span class="form-check form-check-custom form-check-solid">
+              <input type="checkbox" class="form-check-input" [id]="'permission_' + i"
+                [checked]="checkedPermissionsMap[permission.name]"
+                (change)="onPermissionChange(permission, $event)" />
+            </span>
+            <span class="d-flex flex-column flex-grow-1 min-w-0">
+              <span class="fw-semibold fs-6 text-gray-900">{{ permission.displayName }}</span>
+              @if (permission.description) {
+                <span class="text-gray-600 fs-7">{{ permission.description }}</span>
+              }
+            </span>
+            <code class="fs-8 text-gray-700 bg-gray-100 px-2 py-1 rounded d-none d-sm-inline">{{ permission.name }}</code>
+          </label>
+        }
+      </div>
+    </fieldset>
+  </div>
+
+  <abp-modal-footer
+    [showRequiredNote]="true"
+    [saveLabel]="'CreateRole' | localize"
+    [cancelDisabled]="saving"
+    [saveDisabled]="!createRoleForm.form.valid || saving"
+    (onCancelClick)="bsModalRef.hide()"
+  ></abp-modal-footer>
+</form>

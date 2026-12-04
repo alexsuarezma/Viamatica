@@ -1,0 +1,73 @@
+//
+// Formularios del backoffice (diálogos de usuarios y roles)
+//
+
+// Título de sección dentro de un formulario
+.form-section-title {
+    font-size: 0.85rem;
+    font-weight: $font-weight-semibold;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: $gray-600;
+    margin-bottom: 1rem;
+}
+
+// Opción seleccionable (checkbox dentro de una tarjeta); se resalta al marcarla
+.selectable-option {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    border: 1.5px solid $gray-200;
+    border-radius: 0.85rem;
+    cursor: pointer;
+    transition: border-color .15s ease, background-color .15s ease;
+
+    &:hover {
+        border-color: $gray-300;
+    }
+
+    &:has(.form-check-input:checked) {
+        border-color: $primary;
+        background-color: $primary-light;
+    }
+
+    &:has(.form-check-input:disabled) {
+        cursor: default;
+        opacity: .75;
+    }
+}
+
+// Lista de permisos: filas dentro de un mismo borde
+.permission-list {
+    border: 1px solid $gray-200;
+    border-radius: 0.85rem;
+    overflow: hidden;
+
+    .permission-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 0.9rem 1.25rem;
+        cursor: pointer;
+
+        & + .permission-item {
+            border-top: 1px solid $gray-200;
+        }
+
+        &:has(.form-check-input:checked) {
+            background-color: $primary-light;
+        }
+    }
+}
+
+// Tarjeta del interruptor "Activo"
+.switch-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid $gray-200;
+    border-radius: 0.85rem;
+}

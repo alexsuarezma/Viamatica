@@ -1,0 +1,72 @@
+<div [@routerTransition]>
+  <div class="card">
+    <div class="card-header border-0 pt-6">
+      <div class="card-title">
+        <div class="d-flex align-items-center position-relative my-1">
+          <i class="ki-outline ki-magnifier fs-3 position-absolute ms-5"></i>
+          <input
+            type="text"
+            class="form-control form-control-solid w-250px ps-13"
+            name="keyword"
+            [placeholder]="'SearchWithThreeDot' | localize"
+            [(ngModel)]="keyword"
+            (keyup.enter)="getDataPage(1)"
+          />
+        </div>
+      </div>
+      <div class="card-toolbar">
+        <button type="button" class="btn btn-primary" (click)="createRole()">
+          <i class="ki-outline ki-plus fs-2"></i> {{ "Create" | localize }}
+        </button>
+      </div>
+    </div>
+
+    <div class="card-body pt-0">
+      <div class="table-responsive">
+        <table class="table align-middle table-row-dashed fs-6 gy-4" [busy]="isTableLoading">
+          <thead>
+            <tr class="text-start text-muted fw-bold fs-7 text-uppercase gs-0">
+              <th>{{ "RoleName" | localize }}</th>
+              <th>{{ "DisplayName" | localize }}</th>
+              <th class="text-end">{{ "Actions" | localize }}</th>
+            </tr>
+          </thead>
+          <tbody class="text-gray-600 fw-semibold">
+            @for (
+              role of roles
+                | paginate
+                  : {
+                      id: 'server',
+                      itemsPerPage: pageSize,
+                      currentPage: pageNumber,
+                      totalItems: totalItems
+                    };
+              track role.id
+            ) {
+              <tr>
+                <td class="text-gray-800 fw-bold">{{ role.name }}</td>
+                <td>{{ role.displayName }}</td>
+                <td class="text-end text-nowrap">
+                  <button type="button" class="btn btn-sm btn-light btn-active-light-primary me-2" (click)="editRole(role)">
+                    <i class="ki-outline ki-pencil fs-5"></i> {{ "Edit" | localize }}
+                  </button>
+                  <button type="button" class="btn btn-sm btn-light-danger" (click)="delete(role)">
+                    <i class="ki-outline ki-trash fs-5"></i> {{ "Delete" | localize }}
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card-footer d-flex flex-column flex-sm-row align-items-center justify-content-between gap-3 py-4">
+      <button class="btn btn-sm btn-icon btn-light" (click)="refresh()">
+        <i class="ki-outline ki-arrows-circle fs-3"></i>
+      </button>
+      <span class="text-muted fw-semibold">{{ "TotalRecordsCount" | localize: totalItems }}</span>
+      <abp-pagination-controls id="server" (pageChange)="getDataPage($event)"></abp-pagination-controls>
+    </div>
+  </div>
+</div>

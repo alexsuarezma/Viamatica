@@ -1,0 +1,114 @@
+<div [@routerTransition]>
+  <div class="card">
+    <div class="card-header border-0 pt-6">
+      <div class="card-title">
+        <div class="d-flex align-items-center position-relative my-1">
+          <i class="ki-outline ki-magnifier fs-3 position-absolute ms-5"></i>
+          <input
+            type="text"
+            class="form-control form-control-solid w-250px ps-13"
+            name="keyword"
+            [placeholder]="'SearchWithThreeDot' | localize"
+            [(ngModel)]="keyword"
+            (keyup.enter)="getDataPage(1)"
+          />
+        </div>
+      </div>
+      <div class="card-toolbar">
+        <div class="d-flex justify-content-end gap-3">
+          <button type="button" class="btn btn-light-primary" (click)="advancedFiltersVisible = !advancedFiltersVisible">
+            <i class="ki-outline ki-filter fs-2"></i> {{ "Filter" | localize }}
+          </button>
+          <button type="button" class="btn btn-primary" (click)="createUser()">
+            <i class="ki-outline ki-plus fs-2"></i> {{ "Create" | localize }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    @if (advancedFiltersVisible) {
+      <div class="card-body border-top py-6">
+        <div class="d-flex flex-wrap align-items-center gap-5">
+          <span class="fw-semibold fs-6 text-gray-700">{{ "IsActive" | localize }}</span>
+          <div class="form-check form-check-custom form-check-solid">
+            <input type="radio" class="form-check-input" id="isActiveAll" name="isActive" [(ngModel)]="isActive" [value]="undefined" checked />
+            <label class="form-check-label" for="isActiveAll">{{ "All" | localize }}</label>
+          </div>
+          <div class="form-check form-check-custom form-check-solid">
+            <input type="radio" class="form-check-input" id="isActiveActive" name="isActive" [(ngModel)]="isActive" [value]="true" />
+            <label class="form-check-label" for="isActiveActive">{{ "Yes" | localize }}</label>
+          </div>
+          <div class="form-check form-check-custom form-check-solid">
+            <input type="radio" class="form-check-input" id="isActivePassive" name="isActive" [(ngModel)]="isActive" [value]="false" />
+            <label class="form-check-label" for="isActivePassive">{{ "No" | localize }}</label>
+          </div>
+          <div class="ms-auto d-flex gap-3">
+            <button type="button" class="btn btn-light" (click)="clearFilters()">{{ "Clear" | localize }}</button>
+            <button type="button" class="btn btn-primary" (click)="getDataPage(1)">{{ "Search" | localize }}</button>
+          </div>
+        </div>
+      </div>
+    }
+
+    <div class="card-body pt-0">
+      <div class="table-responsive">
+        <table class="table align-middle table-row-dashed fs-6 gy-4" [busy]="isTableLoading">
+          <thead>
+            <tr class="text-start text-muted fw-bold fs-7 text-uppercase gs-0">
+              <th>{{ "UserName" | localize }}</th>
+              <th>{{ "FullName" | localize }}</th>
+              <th>{{ "EmailAddress" | localize }}</th>
+              <th>{{ "IsActive" | localize }}</th>
+              <th class="text-end">{{ "Actions" | localize }}</th>
+            </tr>
+          </thead>
+          <tbody class="text-gray-600 fw-semibold">
+            @for (
+              user of users
+                | paginate
+                  : {
+                      id: 'server',
+                      itemsPerPage: pageSize,
+                      currentPage: pageNumber,
+                      totalItems: totalItems
+                    };
+              track user.id
+            ) {
+              <tr>
+                <td class="text-gray-800 fw-bold">{{ user.userName }}</td>
+                <td>{{ user.fullName }}</td>
+                <td>{{ user.emailAddress }}</td>
+                <td>
+                  @if (user.isActive) {
+                    <span class="badge badge-light-success">{{ "Yes" | localize }}</span>
+                  } @else {
+                    <span class="badge badge-light-danger">{{ "No" | localize }}</span>
+                  }
+                </td>
+                <td class="text-end text-nowrap">
+                  <button type="button" class="btn btn-sm btn-light btn-active-light-primary me-2" (click)="editUser(user)">
+                    <i class="ki-outline ki-pencil fs-5"></i> {{ "Edit" | localize }}
+                  </button>
+                  <button type="button" class="btn btn-sm btn-light btn-active-light-primary me-2" (click)="resetPassword(user)">
+                    <i class="ki-outline ki-lock fs-5"></i> {{ "ResetPassword" | localize }}
+                  </button>
+                  <button type="button" class="btn btn-sm btn-light-danger" (click)="delete(user)">
+                    <i class="ki-outline ki-trash fs-5"></i> {{ "Delete" | localize }}
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card-footer d-flex flex-column flex-sm-row align-items-center justify-content-between gap-3 py-4">
+      <button class="btn btn-sm btn-icon btn-light" (click)="refresh()">
+        <i class="ki-outline ki-arrows-circle fs-3"></i>
+      </button>
+      <span class="text-muted fw-semibold">{{ "TotalRecordsCount" | localize: totalItems }}</span>
+      <abp-pagination-controls id="server" (pageChange)="getDataPage($event)"></abp-pagination-controls>
+    </div>
+  </div>
+</div>
