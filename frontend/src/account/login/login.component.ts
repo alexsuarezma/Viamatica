@@ -35,8 +35,4 @@ export class LoginComponent extends AppComponentBase {
     this.submitting = true;
     this.authService.authenticate(() => (this.submitting = false));
   }
-
-  forgotPassword(): void {
-    this.message.info(this.l('ForgotPasswordInfo'), this.l('ForgotPassword'));
-  }
 }

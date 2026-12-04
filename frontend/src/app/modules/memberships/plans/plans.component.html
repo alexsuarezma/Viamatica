@@ -1,0 +1,73 @@
+<div class="card">
+  <div class="card-body pt-2">
+    <vm-page-toolbar [(search)]="search" [placeholder]="l('Plans.SearchPlaceholder')" (searchSubmit)="reload()">
+      <div filters class="w-175px">
+        <vm-select inputId="planStatusFilter" [options]="statusOptions" [placeholder]="l('All')" [formControl]="statusFilter"></vm-select>
+      </div>
+      <div actions>
+        @if (canCreate) {
+          <button type="button" class="btn btn-primary" (click)="create()">
+            <i class="ki-outline ki-plus fs-2"></i>{{ l('Plans.NewPlan') }}
+          </button>
+        }
+      </div>
+    </vm-page-toolbar>
+
+    <vm-data-grid
+      [columns]="columns"
+      [rows]="rows()"
+      [total]="total()"
+      [loading]="loading()"
+      [error]="error()"
+      [page]="page()"
+      [pageSize]="pageSize"
+      rowKey="id"
+      emptyIcon="ki-price-tag"
+      [emptyTitle]="l('Plans.Empty')"
+      (pageChange)="onPage($event)"
+      (retry)="load()"
+    >
+      <ng-template vmCell="name" let-row>
+        <div class="d-flex flex-column">
+          <span class="text-gray-900 fw-bold">{{ row.name }}</span>
+          @if (row.description) {
+            <span class="text-gray-600 fs-7">{{ row.description }}</span>
+          }
+        </div>
+      </ng-template>
+      <ng-template vmCell="durationMonths" let-row>{{ l('Plans.DurationValue', row.durationMonths) }}</ng-template>
+      <ng-template vmCell="price" let-row><span class="text-gray-900 fw-bold">{{ priceText(row) }}</span></ng-template>
+      <ng-template vmCell="benefits" let-row>
+        @if (row.benefits?.length) {
+          <div class="d-flex flex-wrap gap-2">
+            @for (benefit of row.benefits.slice(0, visibleBenefits); track benefit.id) {
+              <span class="badge badge-light fw-semibold">{{ benefit.name }}</span>
+            }
+            @if (row.benefits.length > visibleBenefits) {
+              <span class="badge badge-light-primary fw-semibold">+{{ row.benefits.length - visibleBenefits }}</span>
+            }
+          </div>
+        } @else {
+          <span class="text-gray-500 fs-7">{{ l('Plans.NoBenefits') }}</span>
+        }
+      </ng-template>
+      <ng-template vmCell="isActive" let-row>
+        <vm-status-badge [status]="row.isActive ? 'ACT' : 'INA'" [label]="l(row.isActive ? 'Active' : 'Inactive')"></vm-status-badge>
+      </ng-template>
+      <ng-template vmRowActions let-row>
+        <div class="d-flex justify-content-end gap-2">
+          @if (canEdit) {
+            <button type="button" class="btn btn-icon btn-sm btn-light btn-active-light-primary" [attr.aria-label]="l('Edit')" (click)="edit(row)">
+              <i class="ki-outline ki-pencil fs-4"></i>
+            </button>
+          }
+          @if (canDelete) {
+            <button type="button" class="btn btn-icon btn-sm btn-light btn-active-light-danger" [attr.aria-label]="l('Delete')" (click)="delete(row)">
+              <i class="ki-outline ki-trash fs-4"></i>
+            </button>
+          }
+        </div>
+      </ng-template>
+    </vm-data-grid>
+  </div>
+</div>

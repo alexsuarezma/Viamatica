@@ -1,0 +1,20 @@
+.vm-ticket-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
+
+  &--lg {
+    font-size: 72px;
+  }
+
+  &--md {
+    font-size: 28px;
+  }
+}
+
+@media (max-width: 768px) {
+  .vm-ticket-code--lg {
+    font-size: 56px;
+  }
+}

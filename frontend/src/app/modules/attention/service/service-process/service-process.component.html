@@ -1,0 +1,122 @@
+@let m = membership();
+<form autocomplete="off" novalidate (submit)="$event.preventDefault(); submit()" [vmBusy]="loading() || saving()">
+  @if (result(); as r) {
+    <div class="alert alert-success d-flex align-items-center gap-3 mb-0" role="status">
+      <i class="ki-outline ki-check-circle fs-2 text-success"></i>
+      <span class="fw-semibold">{{ r }}</span>
+    </div>
+  } @else {
+    <!-- Membresía vigente (todos menos inscripción) -->
+    @if (needsMembership() && !loading()) {
+      @if (m) {
+        <div class="notice d-flex bg-light-primary rounded border-primary border border-dashed p-4 mb-6">
+          <i class="ki-outline ki-badge fs-2 text-primary me-3"></i>
+          <span class="fw-semibold text-gray-800">
+            {{ l('Service.ActiveMembership', m.planName, (m.endDate | vmBusinessDate), m.paymentMethodDescription) }}
+          </span>
+        </div>
+      } @else {
+        <div class="alert alert-warning mb-6" role="alert">{{ l('MemberWithoutCurrentMembership') }}</div>
+      }
+    }
+
+    @switch (type()) {
+      @case ('INS') {
+        <fieldset class="mb-6">
+          <legend class="form-label fs-6 fw-semibold required">{{ l('Service.Plan') }}</legend>
+          <div class="row g-4">
+            @for (plan of plans(); track plan.id) {
+              <div class="col-md-6">
+                <vm-option-card name="enrollPlan" [value]="plan.id" [checked]="planId.value === plan.id" [title]="plan.name ?? ''"
+                  [description]="planDescription(plan)" [meta]="planMeta(plan)" icon="ki-medal-star" (selected)="selectPlan(plan.id)">
+                  @if (plan.benefits?.length) {
+                    <span class="d-flex flex-wrap gap-1 mt-2">
+                      @for (b of plan.benefits; track b.id) {
+                        <span class="badge badge-light fw-semibold fs-8">{{ b.name }}</span>
+                      }
+                    </span>
+                  }
+                </vm-option-card>
+              </div>
+            }
+          </div>
+          @if (planId.touched && planId.invalid) {
+            <div class="text-danger fs-7 mt-2" role="alert">{{ l('ThisFieldIsRequired') }}</div>
+          }
+        </fieldset>
+        <div class="row g-5">
+          <div class="col-md-6">
+            <vm-form-field label="Service.PaymentMethod" [required]="true" [control]="paymentMethodId" forId="enrollMethod">
+              <vm-select inputId="enrollMethod" [options]="methods()" [placeholder]="l('Service.PaymentMethod')" [formControl]="paymentMethodId"></vm-select>
+            </vm-form-field>
+          </div>
+          @if (selectedPlan(); as p) {
+            <div class="col-md-6 d-flex flex-column justify-content-center">
+              <span class="text-muted fs-7">{{ l('Service.InitialPayment') }}</span>
+              <span class="fw-bold fs-3 text-gray-900">{{ p.price | vmMoney }}</span>
+              <span class="text-muted fs-7">{{ l('Service.Validity') }}: {{ planDescription(p) }}</span>
+            </div>
+          }
+        </div>
+        <button type="submit" class="btn btn-primary mt-6" [disabled]="saving()">{{ l('Service.Enroll') }}</button>
+      }
+      @case ('PAG') {
+        <div class="row g-5">
+          <div class="col-md-6">
+            <vm-form-field label="Service.Amount" [required]="true" [control]="amount" forId="paymentAmount">
+              <vm-input inputId="paymentAmount" type="number" icon="ki-dollar" [formControl]="amount"></vm-input>
+            </vm-form-field>
+          </div>
+          <div class="col-md-6">
+            <vm-form-field label="Service.PaymentMethod" [control]="payMethodOptional" forId="paymentMethod">
+              <vm-select inputId="paymentMethod" [options]="methods()" [placeholder]="l('Service.PaymentMethod')" [formControl]="payMethodOptional"></vm-select>
+            </vm-form-field>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary mt-6" [disabled]="saving() || !m">{{ l('Service.RegisterPayment') }}</button>
+      }
+      @case ('CPL') {
+        @if (m) {
+          <div class="mb-4 fs-6"><span class="text-muted">{{ l('Service.CurrentPlan') }}:</span> <span class="fw-bold text-gray-900">{{ m.planName }}</span></div>
+        }
+        <fieldset class="mb-6">
+          <legend class="form-label fs-6 fw-semibold required">{{ l('Service.NewPlan') }}</legend>
+          <div class="row g-4">
+            @for (plan of otherPlans(); track plan.id) {
+              <div class="col-md-6">
+                <vm-option-card name="newPlan" [value]="plan.id" [checked]="planId.value === plan.id" [title]="plan.name ?? ''"
+                  [description]="planDescription(plan)" [meta]="planMeta(plan)" icon="ki-medal-star" (selected)="selectPlan(plan.id)"></vm-option-card>
+              </div>
+            }
+          </div>
+          @if (planId.touched && planId.invalid) {
+            <div class="text-danger fs-7 mt-2" role="alert">{{ l('ThisFieldIsRequired') }}</div>
+          }
+        </fieldset>
+        <div class="alert alert-warning fs-7" role="note">{{ l('Service.ChangePlanWarning') }}</div>
+        <button type="submit" class="btn btn-primary" [disabled]="saving() || !m">{{ l('Service.ChangePlan') }}</button>
+      }
+      @case ('CFP') {
+        <div class="row g-5">
+          <div class="col-md-6">
+            <span class="form-label fs-6 fw-semibold d-block">{{ l('Service.CurrentMethod') }}</span>
+            <span class="fw-bold text-gray-900">{{ m?.paymentMethodDescription ?? '—' }}</span>
+          </div>
+          <div class="col-md-6">
+            <vm-form-field label="Service.NewMethod" [required]="true" [control]="paymentMethodId" forId="newMethod" [hint]="l('Service.ChangeMethodHint')">
+              <vm-select inputId="newMethod" [options]="otherMethods()" [placeholder]="l('Service.NewMethod')" [formControl]="paymentMethodId"></vm-select>
+            </vm-form-field>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary mt-6" [disabled]="saving() || !m">{{ l('Service.SaveChange') }}</button>
+      }
+      @case ('CAN') {
+        <div class="alert alert-danger fs-7" role="note">{{ l('Service.CancelWarning', today) }}</div>
+        <vm-form-field label="Service.CancelReasonOptional" [control]="reason" forId="cancelReason" [hint]="reason.value.length + '/250'">
+          <textarea id="cancelReason" class="form-control form-control-solid" rows="3" maxlength="250" [formControl]="reason"></textarea>
+        </vm-form-field>
+        <button type="submit" class="btn btn-danger mt-6" [disabled]="saving() || !m">{{ l('Service.CancelMembership') }}</button>
+      }
+    }
+  }
+</form>

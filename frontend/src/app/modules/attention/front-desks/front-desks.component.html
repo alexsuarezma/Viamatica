@@ -1,0 +1,96 @@
+<div class="card">
+  <div class="card-body pt-0">
+    <vm-page-toolbar [(search)]="search" (searchSubmit)="applyFilters()">
+      <ng-container filters>
+        <div class="w-175px">
+          <vm-select
+            inputId="frontDesksStatusFilter"
+            [options]="statusOptions"
+            [placeholder]="l('FrontDesks.AllStatuses')"
+            [attr.aria-label]="l('FrontDesks.Status')"
+            [ngModel]="isActive()"
+            (ngModelChange)="onStatusFilter($event)"
+          ></vm-select>
+        </div>
+        @if (hasFilters()) {
+          <button type="button" class="btn btn-sm btn-light" (click)="clearFilters()">
+            <i class="ki-outline ki-filter-remove fs-4"></i> {{ l('Clear') }}
+          </button>
+        }
+      </ng-container>
+      <ng-container actions>
+        @if (canCreate) {
+          <button type="button" class="btn btn-primary" (click)="create()">
+            <i class="ki-outline ki-plus fs-2"></i> {{ l('FrontDesks.NewDesk') }}
+          </button>
+        }
+      </ng-container>
+    </vm-page-toolbar>
+
+    @if (isEmpty()) {
+      <vm-empty-state icon="ki-shop" tone="primary" [title]="l('FrontDesks.Empty')" [message]="l('FrontDesks.EmptyHint')">
+        @if (canCreate) {
+          <button type="button" class="btn btn-primary btn-sm" (click)="create()">
+            <i class="ki-outline ki-plus fs-3"></i> {{ l('FrontDesks.NewDesk') }}
+          </button>
+        }
+      </vm-empty-state>
+    } @else {
+      <vm-data-grid
+        [columns]="columns"
+        [rows]="rows()"
+        [total]="total()"
+        [loading]="loading()"
+        [error]="error()"
+        [page]="page()"
+        [pageSize]="pageSize"
+        rowKey="id"
+        emptyIcon="ki-shop"
+        (pageChange)="onPageChange($event)"
+        (retry)="load()"
+      >
+        <ng-template vmCell="name" let-row><span class="text-gray-800 fw-bold">{{ row.name }}</span></ng-template>
+        <ng-template vmCell="status" let-row>
+          <vm-status-badge
+            [status]="row.isActive ? 'ACT' : 'INA'"
+            [label]="row.isActive ? l('FrontDesks.StatusActive') : l('FrontDesks.StatusInactive')"
+          ></vm-status-badge>
+        </ng-template>
+        <ng-template vmCell="advisors" let-row>
+          <span class="fw-bold" [class.text-success]="row.assignedAdvisorsCount >= maxAdvisors">{{ row.assignedAdvisorsCount }} / {{ maxAdvisors }}</span>
+        </ng-template>
+        <ng-template vmCell="session" let-row>
+          <span class="d-inline-flex align-items-center gap-2">
+            <span class="bullet bullet-dot h-8px w-8px" [class.bg-success]="row.hasOpenSession" [class.bg-gray-400]="!row.hasOpenSession"></span>
+            {{ row.hasOpenSession ? l('FrontDesks.SessionOpen') : l('FrontDesks.Free') }}
+          </span>
+        </ng-template>
+        <ng-template vmRowActions let-row>
+          <div class="d-flex justify-content-end gap-2">
+            @if (canEdit) {
+              <button type="button" class="btn btn-sm btn-icon btn-light btn-active-light-primary" [attr.aria-label]="l('Edit')" [title]="l('Edit')" [disabled]="busyId() === row.id" (click)="edit(row)">
+                <i class="ki-outline ki-pencil fs-5"></i>
+              </button>
+            }
+            @if (canChangeStatus) {
+              @if (row.isActive) {
+                <button type="button" class="btn btn-sm btn-light-warning" [disabled]="busyId() === row.id" (click)="toggleStatus(row)">
+                  <i class="ki-outline ki-toggle-off-circle fs-5"></i> {{ l('FrontDesks.Deactivate') }}
+                </button>
+              } @else {
+                <button type="button" class="btn btn-sm btn-light-success" [disabled]="busyId() === row.id" (click)="toggleStatus(row)">
+                  <i class="ki-outline ki-toggle-on-circle fs-5"></i> {{ l('FrontDesks.Activate') }}
+                </button>
+              }
+            }
+            @if (canDelete) {
+              <button type="button" class="btn btn-sm btn-icon btn-light-danger" [attr.aria-label]="l('Delete')" [title]="l('Delete')" [disabled]="busyId() === row.id" (click)="remove(row)">
+                <i class="ki-outline ki-trash fs-5"></i>
+              </button>
+            }
+          </div>
+        </ng-template>
+      </vm-data-grid>
+    }
+  </div>
+</div>

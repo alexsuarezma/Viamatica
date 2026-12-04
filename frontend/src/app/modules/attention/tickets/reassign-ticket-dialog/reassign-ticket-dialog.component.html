@@ -1,0 +1,13 @@
+<form autocomplete="off" novalidate [formGroup]="form" (ngSubmit)="save()">
+  <vm-modal-header [title]="l('Tickets.Reassign')" [subtitle]="ticket.code + ' · ' + l('Tickets.ReassignKeepsCode')" icon="ki-arrows-loop"
+    (onCloseClick)="modalRef.hide()"></vm-modal-header>
+  <div class="modal-body pt-0">
+    <div class="d-flex justify-content-center mb-6">
+      <vm-ticket-code [code]="ticket.code" size="md" [desk]="ticket.deskName"></vm-ticket-code>
+    </div>
+    <vm-form-field label="Tickets.Desk" [required]="true" [control]="deskId" forId="reassignDesk" [hint]="l('Tickets.DeskHint')">
+      <vm-select inputId="reassignDesk" [options]="options()" [placeholder]="l('Tickets.Desk')" formControlName="deskId"></vm-select>
+    </vm-form-field>
+  </div>
+  <vm-modal-footer [saveLabel]="l('Tickets.Reassign')" [saving]="saving()" (onCancelClick)="modalRef.hide()"></vm-modal-footer>
+</form>

@@ -46,6 +46,6 @@ export class AppRouteGuard  {
             return '/account/login';
         }
 
-        return '/app/home';
+        return '/app/welcome';
     }
 }

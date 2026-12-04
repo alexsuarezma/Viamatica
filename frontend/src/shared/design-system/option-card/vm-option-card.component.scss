@@ -1,0 +1,33 @@
+:host {
+  display: block;
+}
+
+.vm-option-card {
+  cursor: pointer;
+  border: 1px solid var(--vm-border);
+  border-radius: var(--vm-radius-md);
+  background: #fff;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+  &:hover {
+    border-color: var(--vm-primary);
+  }
+
+  &:focus-within {
+    box-shadow: 0 0 0 3px var(--vm-primary-light);
+  }
+
+  &--checked {
+    border-color: var(--vm-primary);
+    background: var(--vm-primary-light);
+  }
+
+  &--disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+
+    &:hover {
+      border-color: var(--vm-border);
+    }
+  }
+}

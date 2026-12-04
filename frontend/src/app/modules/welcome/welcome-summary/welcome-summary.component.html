@@ -1,0 +1,184 @@
+<div class="welcome d-flex flex-column gap-7">
+  @if (loading() && !summary()) {
+    <div class="d-flex flex-column flex-lg-row gap-7" aria-hidden="true">
+      <div class="card welcome-main placeholder-glow">
+        <div class="card-body p-8 d-flex flex-column gap-4">
+          <span class="placeholder col-4 rounded"></span>
+          <span class="placeholder col-7 rounded fs-2hx"></span>
+          <span class="placeholder col-10 rounded"></span>
+          <span class="placeholder col-8 rounded"></span>
+        </div>
+      </div>
+      <div class="welcome-side">
+        <vm-stat-card [label]="l('Welcome.AttendedToday')" icon="ki-people" [loading]="true"></vm-stat-card>
+      </div>
+    </div>
+  } @else if (error()) {
+    <div class="alert alert-danger d-flex align-items-center gap-3 p-5 mb-0" role="alert">
+      <i class="ki-outline ki-information-5 fs-2 text-danger"></i>
+      <span class="flex-grow-1">{{ l('ErrorLoadingData') }}</span>
+      <button type="button" class="btn btn-sm btn-light-danger" (click)="load()">{{ l('Retry') }}</button>
+    </div>
+  } @else {
+  @if (summary(); as s) {
+    <!-- Saludo + datos del usuario · turnos atendidos hoy -->
+    <div class="d-flex flex-column flex-lg-row gap-7">
+      <div class="card welcome-main welcome-hero">
+        <div class="card-body p-8 d-flex flex-column gap-6">
+          <div class="d-flex flex-column gap-2">
+            <span class="welcome-hero__eyebrow fw-semibold fs-6">{{ greeting() }}</span>
+            <span class="text-white fw-bold fs-2hx lh-1">{{ l('Welcome.Greeting', user()?.name || user()?.userName) }}</span>
+            @if (summaryText()) {
+              <span class="text-white opacity-75 fw-semibold fs-6">{{ summaryText() }}</span>
+            }
+          </div>
+          @if (user(); as u) {
+            <dl class="row g-4 m-0 fs-6">
+              <div class="col-sm-6 col-xl-4">
+                <dt class="text-white opacity-50 fs-7">{{ l('FullName') }}</dt>
+                <dd class="text-white fw-semibold">{{ u.fullName }}</dd>
+              </div>
+              <div class="col-sm-6 col-xl-4">
+                <dt class="text-white opacity-50 fs-7">{{ l('UserName') }}</dt>
+                <dd class="text-white fw-semibold">{{ u.userName }}</dd>
+              </div>
+              <div class="col-sm-6 col-xl-4">
+                <dt class="text-white opacity-50 fs-7">{{ l('EmailAddress') }}</dt>
+                <dd class="text-white fw-semibold">{{ u.emailAddress || '—' }}</dd>
+              </div>
+              <div class="col-sm-6 col-xl-4">
+                <dt class="text-white opacity-50 fs-7">{{ l('Role') }}</dt>
+                <dd class="text-white fw-semibold">{{ u.roleName || '—' }}</dd>
+              </div>
+              <div class="col-sm-6 col-xl-4">
+                <dt class="text-white opacity-50 fs-7">{{ l('Status') }}</dt>
+                <!-- Sólo inician sesión usuarios ACT (el DTO trae la descripción, no el código) -->
+                <dd><vm-status-badge status="ACT" [label]="u.statusDescription || ''"></vm-status-badge></dd>
+              </div>
+              <div class="col-sm-6 col-xl-4">
+                <dt class="text-white opacity-50 fs-7">{{ l('LastLogin') }}</dt>
+                <dd class="text-white fw-semibold">{{ lastLogin() }}</dd>
+              </div>
+            </dl>
+          }
+        </div>
+      </div>
+
+      <div class="welcome-side welcome-kpi d-flex flex-column gap-2">
+        <div class="position-relative flex-grow-1">
+          <vm-stat-card [label]="l('Welcome.AttendedToday')" [value]="s.attendedTicketsToday" icon="ki-people" tone="primary"></vm-stat-card>
+          @if (scopeLabel()) {
+            <span class="welcome-kpi__chip badge badge-light-primary fw-semibold position-absolute">{{ scopeLabel() }}</span>
+          }
+        </div>
+        @if (s.attendedTicketsToday === 0) {
+          <span class="text-gray-600 fs-7 px-2">{{ l('Welcome.NoAttendedToday') }}</span>
+        }
+      </div>
+    </div>
+
+    <!-- Administrador: aviso de aprobaciones -->
+    @if (scope() === scopes.all && s.pendingApprovalsCount > 0) {
+      <div class="alert alert-warning d-flex align-items-center gap-3 p-5 mb-0" role="status">
+        <i class="ki-outline ki-information-2 fs-2 text-warning"></i>
+        <span class="flex-grow-1 fw-semibold">{{ l('Welcome.PendingApprovalsAdmin', s.pendingApprovalsCount) }}</span>
+        <a class="btn btn-sm btn-warning" routerLink="/app/security/users" [queryParams]="{ statusId: 'PEN' }">{{ l('Welcome.ReviewPending') }}</a>
+      </div>
+    }
+
+    <!-- Supervisor: pendientes y rechazos (sólo lectura) -->
+    @if (scope() === scopes.supervisor) {
+      <div class="card">
+        <div class="card-header border-0 pt-6">
+          <div class="card-title d-flex flex-column align-items-start">
+            <span class="fw-bold fs-4 text-gray-900">{{ l('Welcome.PendingUsers') }}</span>
+            <span class="text-gray-600 fw-semibold fs-7 mt-1">{{ l('Welcome.PendingUsersHint') }}</span>
+          </div>
+        </div>
+        <div class="card-body pt-0">
+          <vm-data-grid
+            [columns]="pendingColumns"
+            [rows]="pendingRows()"
+            [total]="pendingRows().length"
+            [showFooter]="false"
+            rowKey="id"
+            emptyIcon="ki-check-circle"
+            [emptyTitle]="l('Welcome.NoPendingUsers')"
+          >
+            <ng-template vmCell="user" let-row>
+              <div class="d-flex flex-column">
+                <span class="text-gray-900 fw-bold">{{ row.fullName }}</span>
+                <span class="text-gray-600 fs-7">{{ row.user }}</span>
+              </div>
+            </ng-template>
+            <ng-template vmCell="statusId" let-row>
+              <vm-status-badge [status]="row.statusId" [label]="row.statusLabel"></vm-status-badge>
+            </ng-template>
+          </vm-data-grid>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header border-0 pt-6">
+          <div class="card-title">
+            <span class="fw-bold fs-4 text-gray-900">{{ l('Welcome.RecentRejections') }}</span>
+          </div>
+        </div>
+        <div class="card-body pt-0">
+          <vm-data-grid
+            [columns]="rejectionColumns"
+            [rows]="rejectionRows()"
+            [total]="rejectionRows().length"
+            [showFooter]="false"
+            rowKey="id"
+            emptyIcon="ki-check-circle"
+            [emptyTitle]="l('Welcome.NoRecentRejections')"
+          >
+            <ng-template vmCell="user" let-row>
+              <div class="d-flex flex-column">
+                <span class="text-gray-900 fw-bold">{{ row.fullName }}</span>
+                <span class="text-gray-600 fs-7">{{ row.user }}</span>
+              </div>
+            </ng-template>
+            <ng-template vmCell="statusId" let-row>
+              <vm-status-badge [status]="row.statusId" [label]="row.statusLabel"></vm-status-badge>
+            </ng-template>
+          </vm-data-grid>
+        </div>
+      </div>
+    }
+
+    <!-- Asesor: punto asignado -->
+    @if (scope() === scopes.advisor) {
+      @if (s.assignedDesk; as desk) {
+        <div class="card">
+          <div class="card-body p-8 d-flex flex-column flex-md-row align-items-md-center gap-6">
+            <span class="symbol symbol-60px flex-shrink-0">
+              <span class="symbol-label bg-light-primary"><i class="ki-outline ki-shop fs-2x text-primary"></i></span>
+            </span>
+            <div class="d-flex flex-column flex-grow-1 gap-2">
+              <span class="text-gray-600 fw-semibold fs-7 text-uppercase">{{ l('Welcome.MyDesk') }}</span>
+              <span class="text-gray-900 fw-bold fs-3">{{ desk.deskName }}</span>
+              <div>
+                @if (deskSession.state() === 'active') {
+                  <vm-status-badge status="ACT" [label]="l('DeskSessionActive', desk.deskName)"></vm-status-badge>
+                } @else {
+                  <vm-status-badge status="INA" [label]="l('DeskSessionNone')"></vm-status-badge>
+                }
+              </div>
+            </div>
+            <a class="btn btn-primary" routerLink="/app/attention/service">
+              {{ l('Welcome.OpenSessionAndAttend') }}<i class="ki-outline ki-arrow-right fs-3 ms-2"></i>
+            </a>
+          </div>
+        </div>
+      } @else {
+        <div class="alert alert-warning d-flex align-items-center gap-3 p-5 mb-0" role="status">
+          <i class="ki-outline ki-information-2 fs-2 text-warning"></i>
+          <span class="fw-semibold">{{ l('Welcome.NoDeskAssigned') }}</span>
+        </div>
+      }
+    }
+  }
+  }
+</div>

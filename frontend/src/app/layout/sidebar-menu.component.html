@@ -1,12 +1,29 @@
 <div id="kt_app_sidebar_menu" class="menu menu-column menu-rounded menu-sub-indention menu-active-bg">
-  @for (item of menuItems; track item) {
-    <ng-container *ngTemplateOutlet="menuItemTemplate; context: { item: item }"></ng-container>
+  @switch (menu.state()) {
+    @case ("loading") {
+      <!-- Skeleton oscuro mientras llega el menú -->
+      @for (bar of [1, 2, 3]; track bar) {
+        <div class="menu-item px-3 py-2" aria-hidden="true">
+          <span class="d-block rounded bg-white bg-opacity-10 h-25px w-100"></span>
+        </div>
+      }
+    }
+    @case ("error") {
+      <div class="px-4 py-3 text-gray-500 fs-7" role="alert">
+        <p class="mb-3">{{ "Menu.LoadError" | localize }}</p>
+        <button type="button" class="btn btn-sm btn-light-primary" (click)="retry()">{{ "Retry" | localize }}</button>
+      </div>
+    }
+    @default {
+      @for (item of menuItems; track item.id) {
+        <ng-container *ngTemplateOutlet="menuItemTemplate; context: { item: item }"></ng-container>
+      }
+    }
   }
 </div>
 
 <ng-template #menuItemTemplate let-item="item">
-  @if (isMenuItemVisible(item)) {
-    @if (item.children) {
+  @if (item.children) {
       <!-- Grupo con submenú: el acordeón lo maneja Angular con la clase "show" -->
       <div class="menu-item menu-accordion" [class.show]="!item.isCollapsed" [class.here]="item.isActive">
         <span class="menu-link" (click)="item.isCollapsed = !item.isCollapsed">
@@ -29,7 +46,7 @@
       </div>
     } @else {
       <div class="menu-item">
-        <a class="menu-link" [routerLink]="item.route" [class.active]="item.isActive">
+        <a class="menu-link" [routerLink]="item.route" [class.active]="item.isActive" [attr.aria-current]="item.isActive ? 'page' : null">
           @if (item.parentId) {
             <span class="menu-bullet"><span class="bullet bullet-dot"></span></span>
           } @else {
@@ -39,5 +56,4 @@
         </a>
       </div>
     }
-  }
 </ng-template>

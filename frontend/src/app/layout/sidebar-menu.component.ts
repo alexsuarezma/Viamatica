@@ -1,67 +1,59 @@
-import { Component, Injector, OnInit } from '@angular/core';
-import { AppComponentBase } from '@shared/app-component-base';
-import {
-    Router,
-    RouterEvent,
-    NavigationEnd,
-    PRIMARY_OUTLET
-} from '@angular/router';
-import { BehaviorSubject } from 'rxjs';
+import { Component, Injector, OnInit, effect } from '@angular/core';
+import { NavigationEnd, PRIMARY_OUTLET, Router } from '@angular/router';
 import { filter } from 'rxjs/operators';
-import { MenuItem } from '@shared/layout/menu-item';
+import { AppComponentBase } from '@shared/app-component-base';
 import { LayoutStoreService } from '@shared/layout/layout-store.service';
+import { MenuItem } from '@shared/layout/menu-item';
+import { MenuService } from '@shared/layout/menu.service';
 
+/** Menú lateral desde la BD (`Menu/GetMyMenu`, handoff shell-menu): ya viene filtrado por rol y permiso. */
 @Component({
     selector: 'sidebar-menu',
     templateUrl: './sidebar-menu.component.html'
 })
 export class SidebarMenuComponent extends AppComponentBase implements OnInit {
-    menuItems: MenuItem[];
+    readonly menu = this._menuService;
     menuItemsMap: { [key: number]: MenuItem } = {};
     activatedMenuItems: MenuItem[] = [];
-    routerEvents: BehaviorSubject<RouterEvent> = new BehaviorSubject(undefined);
-    homeRoute = '/app/home';
+    homeRoute = '/app/welcome';
+    private _currentUrl = '';
 
     constructor(
         injector: Injector,
         private router: Router,
-        private _layoutStore: LayoutStoreService
+        private _layoutStore: LayoutStoreService,
+        private _menuService: MenuService
     ) {
         super(injector);
+
+        // Al llegar el menú: numera los ítems y marca el activo según la URL actual.
+        effect(() => {
+            const items = this._menuService.items();
+            this.menuItemsMap = {};
+            this.patchMenuItems(items);
+            this.activateByUrl(this._currentUrl || this.router.url);
+        }, { allowSignalWrites: true });
+    }
+
+    get menuItems(): MenuItem[] {
+        return this._menuService.items();
     }
 
     ngOnInit(): void {
-        this.menuItems = this.getMenuItems();
-        this.patchMenuItems(this.menuItems);
-
-        this.activateByUrl(this.router.url);
+        this._menuService.load();
         this.router.events
             .pipe(filter((event) => event instanceof NavigationEnd))
             .subscribe((event: NavigationEnd) => this.activateByUrl(event.urlAfterRedirects));
     }
 
-    getMenuItems(): MenuItem[] {
-        return [
-            new MenuItem(this.l('HomePage'), '/app/home', 'ki-outline ki-home-2'),
-            new MenuItem(
-                this.l('Roles'),
-                '/app/roles',
-                'ki-outline ki-shield-tick',
-                'Pages.Security.Roles'
-            ),
-            new MenuItem(
-                this.l('Users'),
-                '/app/users',
-                'ki-outline ki-people',
-                'Pages.Security.Users'
-            )
-        ];
+    retry(): void {
+        this._menuService.load();
     }
 
     private activateByUrl(url: string): void {
+        this._currentUrl = url;
         const currentUrl = url !== '/' ? url : this.homeRoute;
-        const primaryUrlSegmentGroup = this.router.parseUrl(currentUrl).root
-            .children[PRIMARY_OUTLET];
+        const primaryUrlSegmentGroup = this.router.parseUrl(currentUrl).root.children[PRIMARY_OUTLET];
         if (primaryUrlSegmentGroup) {
             this.activateMenuItems('/' + primaryUrlSegmentGroup.toString());
         }
@@ -76,9 +68,7 @@ export class SidebarMenuComponent extends AppComponentBase implements OnInit {
             if (parentId) {
                 item.parentId = parentId;
             }
-            if (parentId || item.children) {
-                this.menuItemsMap[item.id] = item;
-            }
+            this.menuItemsMap[item.id] = item;
             if (item.children) {
                 this.patchMenuItems(item.children, item.id);
             }
@@ -88,10 +78,7 @@ export class SidebarMenuComponent extends AppComponentBase implements OnInit {
     activateMenuItems(url: string): void {
         this.deactivateMenuItems(this.menuItems);
         this.activatedMenuItems = [];
-        const foundedItems = this.findMenuItemsByUrl(url, this.menuItems);
-        foundedItems.forEach((item) => {
-            this.activateMenuItem(item);
-        });
+        this.findMenuItemsByUrl(url, this.menuItems).forEach((item) => this.activateMenuItem(item));
     }
 
     deactivateMenuItems(items: MenuItem[]): void {
@@ -104,13 +91,9 @@ export class SidebarMenuComponent extends AppComponentBase implements OnInit {
         });
     }
 
-    findMenuItemsByUrl(
-        url: string,
-        items: MenuItem[],
-        foundedItems: MenuItem[] = []
-    ): MenuItem[] {
+    findMenuItemsByUrl(url: string, items: MenuItem[], foundedItems: MenuItem[] = []): MenuItem[] {
         items.forEach((item: MenuItem) => {
-            // Coincide la ruta exacta o una ruta hija (p. ej. /app/customers/123 activa /app/customers)
+            // Coincide la ruta exacta o una ruta hija (p. ej. /app/members/12 activa /app/members)
             if (item.route && (url === item.route || url.startsWith(item.route + '/'))) {
                 foundedItems.push(item);
             } else if (item.children) {
@@ -129,12 +112,5 @@ export class SidebarMenuComponent extends AppComponentBase implements OnInit {
         if (item.parentId) {
             this.activateMenuItem(this.menuItemsMap[item.parentId]);
         }
-    }
-
-    isMenuItemVisible(item: MenuItem): boolean {
-        if (!item.permissionName) {
-            return true;
-        }
-        return this.permission.isGranted(item.permissionName);
     }
 }

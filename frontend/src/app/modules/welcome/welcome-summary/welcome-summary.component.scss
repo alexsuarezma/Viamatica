@@ -1,0 +1,31 @@
+.welcome {
+  max-width: 1200px;
+}
+
+// Fila superior: saludo (2/3) · KPI (1/3)
+.welcome-main {
+  flex: 2 1 0;
+}
+
+.welcome-side {
+  flex: 1 1 0;
+}
+
+.welcome-hero {
+  background: var(--vm-sidebar);
+  border: 0;
+
+  .welcome-hero__eyebrow {
+    color: var(--vm-accent);
+  }
+
+  dd {
+    margin-bottom: 0;
+    word-break: break-word;
+  }
+}
+
+.welcome-kpi__chip {
+  top: 1rem;
+  right: 1rem;
+}

@@ -1,0 +1,11 @@
+<form autocomplete="off" novalidate [formGroup]="group" (ngSubmit)="submit()">
+  <vm-modal-header [title]="options.title" [subtitle]="options.subtitle" [icon]="options.icon ?? 'ki-information-5'"
+    [iconColor]="options.danger ? 'danger' : 'primary'" (onCloseClick)="cancel()"></vm-modal-header>
+  <div class="modal-body pt-0">
+    <vm-form-field [label]="options.label ?? i18n.l('Tickets.AnnulReason')" [required]="options.required ?? true" [control]="reason" forId="vmReason"
+      [hint]="(options.hint ? options.hint + ' · ' : '') + length() + '/' + maxLength">
+      <textarea id="vmReason" class="form-control form-control-solid" rows="3" [attr.maxlength]="maxLength" [formControl]="reason"></textarea>
+    </vm-form-field>
+  </div>
+  <vm-modal-footer [saveLabel]="options.confirmLabel ?? i18n.l('Confirm')" (onCancelClick)="cancel()"></vm-modal-footer>
+</form>
