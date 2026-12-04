@@ -1,0 +1,16 @@
+<form autocomplete="off" novalidate (submit)="$event.preventDefault(); confirm()">
+  <vm-modal-header [title]="l('Service.AddProcess')" [subtitle]="ticketCode + ' · ' + l('Service.AddProcessHint')" icon="ki-plus-circle"
+    (onCloseClick)="modalRef.hide()"></vm-modal-header>
+  <div class="modal-body pt-0">
+    <fieldset>
+      <legend class="form-label fs-6 fw-semibold required">{{ l('Tickets.AttentionType') }}</legend>
+      <div class="d-flex flex-column gap-3">
+        @for (type of types; track type.id) {
+          <vm-option-card name="addProcessType" [value]="type.id" [checked]="selected() === type.id" [title]="type.displayName ?? ''"
+            [icon]="icons[type.id ?? ''] ?? 'ki-element-11'" (selected)="selected.set(type.id ?? null)"></vm-option-card>
+        }
+      </div>
+    </fieldset>
+  </div>
+  <vm-modal-footer [saveLabel]="l('Service.AddProcess')" [saveDisabled]="!selected()" (onCancelClick)="modalRef.hide()"></vm-modal-footer>
+</form>

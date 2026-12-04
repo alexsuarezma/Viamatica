@@ -1,0 +1,51 @@
+@let f = form();
+<div class="row g-5" [formGroup]="f">
+  <div class="col-md-6">
+    <vm-form-field label="Member.Identification" [required]="!lockIdentification()" [control]="f.controls.identification" [forId]="id('identification')"
+      [hint]="lockIdentification() ? (identificationHint() || l('Members.IdentificationReadonly')) : ''">
+      <vm-input [inputId]="id('identification')" formControlName="identification" [readonly]="lockIdentification()"
+        [icon]="lockIdentification() ? 'ki-lock' : ''" [maxlength]="limits.identificationMax"></vm-input>
+    </vm-form-field>
+  </div>
+  <div class="col-md-6">
+    <vm-form-field label="Member.BirthDate" [required]="true" [control]="f.controls.birthDate" [forId]="id('birthDate')">
+      <vm-date [inputId]="id('birthDate')" formControlName="birthDate" [max]="maxBirthDate"></vm-date>
+    </vm-form-field>
+  </div>
+  <div class="col-md-6">
+    <vm-form-field label="Name" [required]="true" [control]="f.controls.firstName" [forId]="id('firstName')">
+      <vm-input [inputId]="id('firstName')" formControlName="firstName" [maxlength]="limits.nameMax"></vm-input>
+    </vm-form-field>
+  </div>
+  <div class="col-md-6">
+    <vm-form-field label="Surname" [required]="true" [control]="f.controls.lastName" [forId]="id('lastName')">
+      <vm-input [inputId]="id('lastName')" formControlName="lastName" [maxlength]="limits.nameMax"></vm-input>
+    </vm-form-field>
+  </div>
+  <div class="col-md-6">
+    <vm-form-field label="EmailAddress" [required]="true" [control]="f.controls.email" [forId]="id('email')">
+      <vm-input [inputId]="id('email')" type="email" formControlName="email" [maxlength]="limits.emailMax"></vm-input>
+    </vm-form-field>
+  </div>
+  <div class="col-md-6">
+    <vm-form-field label="Member.Phone" [required]="true" [control]="f.controls.phone" [forId]="id('phone')">
+      <vm-input [inputId]="id('phone')" type="tel" formControlName="phone" placeholder="09XXXXXXXX" [maxlength]="10"></vm-input>
+    </vm-form-field>
+  </div>
+  <div class="col-12">
+    <vm-form-field label="Member.Address" [required]="true" [control]="f.controls.address" [forId]="id('address')"
+      [hint]="addressLength() + '/' + limits.addressMax">
+      <vm-input [inputId]="id('address')" formControlName="address" [maxlength]="limits.addressMax"></vm-input>
+    </vm-form-field>
+  </div>
+  <div class="col-md-6">
+    <vm-form-field label="Member.EmergencyContactName" [required]="true" [control]="f.controls.emergencyContactName" [forId]="id('emergencyContactName')">
+      <vm-input [inputId]="id('emergencyContactName')" formControlName="emergencyContactName" [maxlength]="limits.emergencyNameMax"></vm-input>
+    </vm-form-field>
+  </div>
+  <div class="col-md-6">
+    <vm-form-field label="Member.EmergencyContactPhone" [required]="true" [control]="f.controls.emergencyContactPhone" [forId]="id('emergencyContactPhone')">
+      <vm-input [inputId]="id('emergencyContactPhone')" type="tel" formControlName="emergencyContactPhone" placeholder="09XXXXXXXX" [maxlength]="10"></vm-input>
+    </vm-form-field>
+  </div>
+</div>

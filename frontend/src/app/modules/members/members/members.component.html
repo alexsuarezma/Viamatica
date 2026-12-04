@@ -1,0 +1,77 @@
+<div class="card">
+  <div class="card-body pt-0">
+    <vm-page-toolbar [(search)]="search" [placeholder]="l('Members.SearchPlaceholder')" (searchSubmit)="applyFilters()">
+      <div filters class="w-175px">
+        <vm-select inputId="membersStatus" [options]="statusOptions" [placeholder]="l('All')" [formControl]="statusFilter"
+          [attr.aria-label]="l('Members.Status')"></vm-select>
+      </div>
+      <div actions class="d-flex gap-3">
+        <!-- F5-02: botón "Carga masiva" (Pages.Members.Members.Import) con vm-file-upload + vm-import-result -->
+        @if (canCreate) {
+          <button type="button" class="btn btn-primary" (click)="create()">
+            <i class="ki-outline ki-plus fs-2"></i>{{ l('Members.NewMember') }}
+          </button>
+        }
+      </div>
+    </vm-page-toolbar>
+
+    <vm-data-grid [columns]="columns" [rows]="rows()" [total]="total()" [loading]="loading()" [error]="error()" [page]="page()"
+      [pageSize]="pageSize" rowKey="id" [emptyTitle]="l('Members.Empty')" [emptyMessage]="l('Members.EmptyHint')" emptyIcon="ki-people"
+      (pageChange)="changePage($event)" (retry)="load()">
+      <ng-template vmCell="fullName" let-row>
+        <div class="d-flex flex-column">
+          <span class="text-gray-900 fw-bold">{{ row.fullName }}</span>
+          <span class="text-muted fs-7">{{ row.identification }}</span>
+        </div>
+      </ng-template>
+      <ng-template vmCell="contact" let-row>
+        <div class="d-flex flex-column">
+          <span class="text-gray-800">{{ row.email }}</span>
+          <span class="text-muted fs-7">{{ row.phone }}</span>
+        </div>
+      </ng-template>
+      <ng-template vmCell="membership" let-row>
+        @if (row.currentMembershipStatusId) {
+          <div class="d-flex flex-column gap-1">
+            <span class="d-flex align-items-center gap-2">
+              <vm-status-badge [status]="row.currentMembershipStatusId" [label]="l('MembershipStatus.' + row.currentMembershipStatusId)"></vm-status-badge>
+              <span class="text-gray-800">{{ row.currentPlanName }}</span>
+            </span>
+            <span class="text-muted fs-7">{{ row.currentMembershipEndDate | vmBusinessDate }}</span>
+          </div>
+        } @else {
+          <span class="text-muted">{{ l('Members.NoCurrentMembership') }}</span>
+        }
+      </ng-template>
+      <ng-template vmCell="isActive" let-row>
+        <vm-status-badge [status]="row.isActive ? 'ACT' : 'INA'" [label]="l(row.isActive ? 'Members.Active' : 'Members.Inactive')"></vm-status-badge>
+      </ng-template>
+      <ng-template vmRowActions let-row>
+        <div class="d-flex justify-content-end gap-1">
+          <button type="button" class="btn btn-icon btn-sm btn-light btn-active-light-primary" [title]="l('Members.History')"
+            [attr.aria-label]="l('Members.History')" (click)="history(row)">
+            <i class="ki-outline ki-time fs-4"></i>
+          </button>
+          @if (canEdit) {
+            <button type="button" class="btn btn-icon btn-sm btn-light btn-active-light-primary" [title]="l('Edit')"
+              [attr.aria-label]="l('Edit')" (click)="edit(row)">
+              <i class="ki-outline ki-pencil fs-4"></i>
+            </button>
+          }
+          @if (canChangeStatus) {
+            <button type="button" class="btn btn-sm btn-light" [class.btn-active-light-danger]="row.isActive" [class.btn-active-light-success]="!row.isActive"
+              (click)="toggleStatus(row)">
+              {{ l(row.isActive ? 'Members.Deactivate' : 'Members.Reactivate') }}
+            </button>
+          }
+          @if (canDelete) {
+            <button type="button" class="btn btn-icon btn-sm btn-light btn-active-light-danger" [title]="l('Delete')"
+              [attr.aria-label]="l('Delete')" (click)="remove(row)">
+              <i class="ki-outline ki-trash fs-4"></i>
+            </button>
+          }
+        </div>
+      </ng-template>
+    </vm-data-grid>
+  </div>
+</div>

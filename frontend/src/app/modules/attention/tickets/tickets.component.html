@@ -1,0 +1,128 @@
+<div class="d-flex flex-column flex-xl-row gap-7">
+  <!-- Emitir turno -->
+  @if (canIssue) {
+    <div class="tickets__issue flex-shrink-0 w-100 d-flex flex-column gap-7">
+      @if (issued(); as t) {
+        <div class="card">
+          <div class="card-body d-flex flex-column align-items-center text-center gap-5 py-10">
+            <span class="badge badge-light-success fs-7 fw-semibold"><i class="ki-outline ki-check-circle fs-6 text-success me-1"></i>{{ l('Tickets.Issued') }}</span>
+            <vm-ticket-code [code]="t.code" size="lg" [desk]="t.deskName" [time]="l('Tickets.IssuedAt', time(t))" [announce]="true"></vm-ticket-code>
+            <span class="text-gray-700 fw-semibold">{{ t.attentionTypeDescription }}</span>
+            <button type="button" class="btn btn-light-primary w-100" (click)="issueAnother()">
+              <i class="ki-outline ki-plus fs-3"></i>{{ l('Tickets.IssueAnother') }}
+            </button>
+          </div>
+        </div>
+      } @else {
+        <form class="card" autocomplete="off" novalidate [formGroup]="issueForm" (ngSubmit)="issue()" [vmBusy]="lookupsLoading()">
+          <div class="card-header border-0 pt-6">
+            <h3 class="card-title fw-bold fs-4 m-0">{{ l('Tickets.Issue') }}</h3>
+          </div>
+          <div class="card-body pt-2 d-flex flex-column gap-6">
+            <fieldset>
+              <legend class="form-label fs-6 fw-semibold required">{{ l('Tickets.AttentionType') }}</legend>
+              <div class="d-flex flex-column gap-3">
+                @for (type of attentionTypes(); track type.id) {
+                  <vm-option-card name="ticketAttentionType" [value]="type.id" [checked]="selectedType() === type.id" [title]="type.displayName ?? ''"
+                    [description]="type.id ?? ''" [icon]="typeIcons[type.id ?? ''] ?? 'ki-element-11'" (selected)="selectType(type.id ?? '')"></vm-option-card>
+                }
+              </div>
+              @if (issueForm.controls.attentionTypeId.touched && issueForm.controls.attentionTypeId.invalid) {
+                <div class="text-danger fs-7 mt-2" role="alert">{{ l('ThisFieldIsRequired') }}</div>
+              }
+            </fieldset>
+            <vm-form-field label="Tickets.Desk" [required]="true" [control]="issueForm.controls.deskId" forId="ticketDesk" [hint]="l('Tickets.DeskHint')">
+              <vm-select inputId="ticketDesk" [options]="desks()" [placeholder]="l('Tickets.Desk')" formControlName="deskId"></vm-select>
+            </vm-form-field>
+            <button type="submit" class="btn btn-primary w-100" [disabled]="issuing()">
+              @if (issuing()) {
+                <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+              } @else {
+                <i class="ki-outline ki-tag fs-3"></i>
+              }
+              {{ l('Tickets.Issue') }}
+            </button>
+          </div>
+        </form>
+      }
+    </div>
+  }
+
+  <!-- Tablero del día -->
+  <div class="flex-grow-1 min-w-0 d-flex flex-column gap-7">
+    <div class="row g-5">
+      @for (s of statusOrder; track s) {
+        <div class="col-6 col-lg-3">
+          <vm-stat-card [label]="l(statuses[s].label)" [value]="counters()[s]" [icon]="statuses[s].icon" [tone]="statuses[s].tone"
+            [loading]="boardLoading() && board().length === 0"></vm-stat-card>
+        </div>
+      }
+    </div>
+
+    <div class="card">
+      <div class="card-header border-0 pt-6">
+        <h3 class="card-title fw-bold fs-4 m-0">{{ l('Tickets.TodayBoard') }}</h3>
+        <div class="card-toolbar">
+          <button type="button" class="btn btn-sm btn-icon btn-light" [title]="l('Refresh')" [attr.aria-label]="l('Refresh')" (click)="loadBoard()">
+            <i class="ki-outline ki-arrows-circle fs-3"></i>
+          </button>
+        </div>
+      </div>
+      <div class="card-body pt-0">
+        <vm-page-toolbar [showSearch]="false">
+          <div filters class="d-flex flex-wrap align-items-center gap-3">
+            <div class="w-175px">
+              <vm-select inputId="boardDesk" [options]="desks()" [placeholder]="l('Tickets.AllDesks')" [formControl]="deskFilter"
+                [attr.aria-label]="l('Tickets.Desk')"></vm-select>
+            </div>
+            <div class="w-175px">
+              <vm-select inputId="boardStatus" [options]="statusOptions" [placeholder]="l('All')" [formControl]="statusFilter"
+                [attr.aria-label]="l('Members.Status')"></vm-select>
+            </div>
+            <label class="form-check form-check-custom form-check-solid form-check-sm">
+              <input class="form-check-input" type="checkbox" [formControl]="onlyMine" />
+              <span class="form-check-label fw-semibold text-gray-700">{{ l('Tickets.OnlyMine') }}</span>
+            </label>
+          </div>
+        </vm-page-toolbar>
+
+        <vm-data-grid [columns]="columns" [rows]="pageRows()" [total]="filtered().length" [loading]="boardLoading()" [error]="boardError()"
+          [page]="page()" [pageSize]="pageSize" rowKey="id" [emptyTitle]="l('Tickets.Empty')" [emptyMessage]="canIssue ? l('Tickets.EmptyHint') : ''"
+          emptyIcon="ki-tag" (pageChange)="changePage($event)" (retry)="loadBoard()">
+          <ng-template vmCell="code" let-row>
+            <span class="text-gray-900 fw-bold font-monospace">{{ row.code }}</span>
+          </ng-template>
+          <ng-template vmCell="attentionTypeDescription" let-row>
+            <span class="d-flex align-items-center gap-2">
+              <i class="ki-outline {{ typeIcons[row.attentionTypeId] ?? 'ki-element-11' }} fs-4 text-gray-500"></i>{{ row.attentionTypeDescription }}
+            </span>
+          </ng-template>
+          <ng-template vmCell="issuedTime" let-row>{{ time(row) }}</ng-template>
+          <ng-template vmCell="status" let-row>
+            <vm-status-badge [status]="statusInfo(row.status).badge" [label]="l(statusInfo(row.status).label)"></vm-status-badge>
+          </ng-template>
+          <ng-template vmCell="advisorName" let-row>
+            <div class="d-flex flex-column">
+              <span class="text-gray-800">{{ row.advisorName || '—' }}</span>
+              @if (row.memberFullName) {
+                <span class="text-muted fs-7">{{ row.memberFullName }}</span>
+              }
+            </div>
+          </ng-template>
+          <ng-template vmRowActions let-row>
+            @if (row.status === 'PENDING') {
+              <div class="d-flex justify-content-end gap-1">
+                @if (canReassign) {
+                  <button type="button" class="btn btn-sm btn-light btn-active-light-primary" (click)="reassign(row)">{{ l('Tickets.Reassign') }}</button>
+                }
+                @if (canAnnul) {
+                  <button type="button" class="btn btn-sm btn-light btn-active-light-danger" (click)="annul(row)">{{ l('Tickets.AnnulShort') }}</button>
+                }
+              </div>
+            }
+          </ng-template>
+        </vm-data-grid>
+      </div>
+    </div>
+  </div>
+</div>

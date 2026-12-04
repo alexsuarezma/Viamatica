@@ -16,5 +16,19 @@ export const ATTENTION_ROUTES: Routes = [
     canMatch: [permissionGuard],
     canActivate: [permissionGuard],
     data: { permission: 'Pages.Attention.DeskAssignments' }
+  },
+  {
+    path: 'tickets',
+    canMatch: [permissionGuard],
+    canActivate: [permissionGuard],
+    data: { permission: 'Pages.Attention.Tickets' },
+    loadComponent: () => import('./tickets/tickets.component').then((m) => m.TicketsComponent)
+  },
+  {
+    path: 'service',
+    canMatch: [permissionGuard],
+    canActivate: [permissionGuard],
+    data: { permission: 'Pages.Attention.Attentions' },
+    loadComponent: () => import('./service/attention-service.component').then((m) => m.AttentionServiceComponent)
   }
 ];
