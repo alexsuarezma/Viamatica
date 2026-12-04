@@ -1,0 +1,43 @@
+<form novalidate autocomplete="off" [formGroup]="form" (ngSubmit)="save()">
+  <vm-modal-header
+    [title]="i18n.l(isEdit ? 'Edit' : (config?.newLabel ?? ''))"
+    [subtitle]="i18n.l(config?.title ?? '')"
+    icon="ki-element-11"
+    (onCloseClick)="bsModalRef.hide()"
+  ></vm-modal-header>
+
+  <div class="modal-body px-8 py-7 d-flex flex-column gap-6 border-top border-gray-200" [vmBusy]="loading()">
+    @if (showCodeInput) {
+      <vm-form-field label="Catalog.Code" [required]="true" forId="catalogCode" [control]="form.controls.code">
+        <vm-input inputId="catalogCode" icon="ki-barcode" [maxlength]="3" formControlName="code"></vm-input>
+      </vm-form-field>
+    } @else if (isEdit && hasCodeField) {
+      <div class="d-flex flex-column gap-2">
+        <span class="form-label fw-semibold fs-6 mb-0">{{ i18n.l('Catalog.Code') }}</span>
+        <div class="d-flex align-items-center gap-2">
+          <i class="ki-outline ki-lock fs-4 text-gray-500" aria-hidden="true"></i>
+          <code class="fs-6 text-gray-800 bg-gray-100 px-3 py-1 rounded">{{ currentCode() }}</code>
+        </div>
+        <div class="form-text text-gray-600 fs-7 mt-0">{{ i18n.l('Catalog.CodeHint') }}</div>
+      </div>
+    }
+
+    <vm-form-field label="Catalog.Description" [required]="true" forId="catalogDescription" [control]="form.controls.description">
+      <vm-input inputId="catalogDescription" [maxlength]="config?.descriptionMaxLength ?? null" formControlName="description"></vm-input>
+    </vm-form-field>
+
+    @if (config?.hasActive) {
+      <div>
+        <vm-switch inputId="catalogActive" [label]="i18n.l('Active')" formControlName="isActive"></vm-switch>
+        <div class="form-text text-gray-600 fs-7 mt-2">{{ i18n.l('Catalog.ActiveHint') }}</div>
+      </div>
+    }
+  </div>
+
+  <vm-modal-footer
+    [showRequiredNote]="true"
+    [saving]="saving()"
+    [saveDisabled]="loading()"
+    (onCancelClick)="bsModalRef.hide()"
+  ></vm-modal-footer>
+</form>

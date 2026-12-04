@@ -1,0 +1,86 @@
+<form novalidate autocomplete="off" [formGroup]="form" (ngSubmit)="save()">
+  <vm-modal-header
+    [title]="l(isEdit ? 'Plans.EditPlan' : 'Plans.NewPlan')"
+    [subtitle]="isEdit ? form.controls.name.value : ''"
+    icon="ki-price-tag"
+    (onCloseClick)="bsModalRef.hide()"
+  ></vm-modal-header>
+
+  <div class="modal-body px-8 py-7 d-flex flex-column gap-7 border-top border-gray-200" [vmBusy]="loading()">
+    <div class="row g-5">
+      <div class="col-12">
+        <vm-form-field label="Plans.Name" [required]="true" forId="planName" [control]="form.controls.name">
+          <vm-input inputId="planName" [maxlength]="limits.nameMaxLength" formControlName="name"></vm-input>
+        </vm-form-field>
+      </div>
+      <div class="col-12">
+        <vm-form-field
+          label="Plans.Description"
+          forId="planDescription"
+          [hint]="description().length + ' / ' + limits.descriptionMaxLength"
+          [control]="form.controls.description"
+        >
+          <vm-input inputId="planDescription" [maxlength]="limits.descriptionMaxLength" formControlName="description"></vm-input>
+        </vm-form-field>
+      </div>
+      <div class="col-sm-6">
+        <vm-form-field label="Plans.Duration" [required]="true" forId="planDuration" [control]="form.controls.durationMonths">
+          <vm-input inputId="planDuration" type="number" icon="ki-calendar" formControlName="durationMonths"></vm-input>
+        </vm-form-field>
+      </div>
+      <div class="col-sm-6">
+        <vm-form-field label="Plans.Price" [required]="true" forId="planPrice" [control]="form.controls.price">
+          <vm-input inputId="planPrice" type="number" icon="ki-dollar" formControlName="price"></vm-input>
+        </vm-form-field>
+      </div>
+      <div class="col-12">
+        <vm-switch inputId="planActive" [label]="l('Active')" formControlName="isActive"></vm-switch>
+        <div class="form-text text-gray-600 fs-7 mt-2">{{ l('Plans.ActiveHint') }}</div>
+      </div>
+    </div>
+
+    <fieldset>
+      <div class="d-flex flex-stack mb-4">
+        <legend class="form-section-title float-none w-auto m-0">{{ l('Plans.Benefits') }} · {{ benefits.length }}</legend>
+        <button type="button" class="btn btn-sm btn-light-primary" (click)="addBenefit()">
+          <i class="ki-outline ki-plus fs-4"></i>{{ l('Plans.AddBenefit') }}
+        </button>
+      </div>
+
+      @if (benefits.length === 0) {
+        <div class="text-gray-600 fw-semibold fs-7 py-3">{{ l('Plans.NoBenefits') }}</div>
+      }
+
+      <div class="d-flex flex-column gap-3" formArrayName="benefits">
+        @for (group of benefits.controls; track group; let i = $index) {
+          <div class="d-flex align-items-start gap-3" [formGroupName]="i">
+            <vm-form-field class="flex-grow-1" [forId]="'planBenefit' + i" [control]="group.controls.name">
+              <vm-input
+                [inputId]="'planBenefit' + i"
+                icon="ki-check-circle"
+                [maxlength]="limits.benefitNameMaxLength"
+                formControlName="name"
+              ></vm-input>
+            </vm-form-field>
+            <button
+              type="button"
+              class="btn btn-icon btn-light btn-active-light-danger flex-shrink-0"
+              [attr.aria-label]="l('Plans.RemoveBenefit')"
+              (click)="removeBenefit(i)"
+            >
+              <i class="ki-outline ki-trash fs-3"></i>
+            </button>
+          </div>
+        }
+      </div>
+    </fieldset>
+  </div>
+
+  <vm-modal-footer
+    [showRequiredNote]="true"
+    [saveLabel]="l('Save')"
+    [saving]="saving()"
+    [saveDisabled]="loading()"
+    (onCancelClick)="bsModalRef.hide()"
+  ></vm-modal-footer>
+</form>

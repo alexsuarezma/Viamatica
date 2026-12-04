@@ -1,0 +1,80 @@
+<div class="card">
+  <div class="card-body pt-2">
+    <vm-page-toolbar [(search)]="search" (searchSubmit)="reload()">
+      @if (config().hasActive) {
+        <div filters class="w-175px">
+          <vm-select inputId="catalogStatusFilter" [options]="statusOptions" [placeholder]="i18n.l('All')" [formControl]="statusFilter"></vm-select>
+        </div>
+      }
+      <div actions>
+        @if (canCreate()) {
+          <button type="button" class="btn btn-primary" (click)="create()">
+            <i class="ki-outline ki-plus fs-2"></i>{{ i18n.l(config().newLabel) }}
+          </button>
+        }
+      </div>
+    </vm-page-toolbar>
+
+    <vm-data-grid
+      [columns]="columns()"
+      [rows]="rows()"
+      [total]="total()"
+      [loading]="loading()"
+      [error]="error()"
+      [page]="page()"
+      [pageSize]="pageSize()"
+      [sortField]="sort().field"
+      [sortDirection]="sort().direction"
+      rowKey="id"
+      emptyIcon="ki-element-11"
+      (pageChange)="onPage($event)"
+      (sortChange)="onSort($event)"
+      (retry)="load()"
+    >
+      <ng-template vmCell="id" let-row>
+        @if (config().keyType === 'text3') {
+          <code class="fs-7 text-gray-800 bg-gray-100 px-2 py-1 rounded">{{ row.id }}</code>
+        } @else {
+          <span class="text-gray-800 fw-semibold">{{ row.id }}</span>
+        }
+      </ng-template>
+      <ng-template vmCell="code" let-row>
+        <code class="fs-7 text-gray-800 bg-gray-100 px-2 py-1 rounded">{{ row.code }}</code>
+      </ng-template>
+      <ng-template vmCell="description" let-row>
+        <span class="text-gray-900 fw-semibold">{{ row.description }}</span>
+      </ng-template>
+      <ng-template vmCell="isSystem" let-row>
+        @if (row.isSystem) {
+          <span class="badge badge-light-info fw-semibold"><i class="ki-outline ki-lock fs-7 text-info me-1"></i>{{ i18n.l('Catalog.System') }}</span>
+        } @else {
+          <span class="badge badge-light fw-semibold">{{ i18n.l('Catalog.Custom') }}</span>
+        }
+      </ng-template>
+      <ng-template vmCell="isActive" let-row>
+        <vm-status-badge [status]="row.isActive ? 'ACT' : 'INA'" [label]="i18n.l(row.isActive ? 'Active' : 'Inactive')"></vm-status-badge>
+      </ng-template>
+      <ng-template vmRowActions let-row>
+        <div class="d-flex justify-content-end gap-2">
+          @if (canEdit()) {
+            <button type="button" class="btn btn-icon btn-sm btn-light btn-active-light-primary" [attr.aria-label]="i18n.l('Edit')" (click)="edit(row)">
+              <i class="ki-outline ki-pencil fs-4"></i>
+            </button>
+          }
+          @if (canDelete()) {
+            <button
+              type="button"
+              class="btn btn-icon btn-sm btn-light btn-active-light-danger"
+              [disabled]="row.isSystem"
+              [attr.aria-label]="i18n.l(row.isSystem ? 'SystemCatalogItemCannotBeDeleted' : 'Delete')"
+              [attr.title]="row.isSystem ? i18n.l('SystemCatalogItemCannotBeDeleted') : null"
+              (click)="delete(row)"
+            >
+              <i class="ki-outline ki-trash fs-4"></i>
+            </button>
+          }
+        </div>
+      </ng-template>
+    </vm-data-grid>
+  </div>
+</div>

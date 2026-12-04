@@ -42,6 +42,8 @@ import { VmModalHeaderComponent } from './modal/vm-modal-header.component';
 import { VmModalFooterComponent } from './modal/vm-modal-footer.component';
 import { VmPasswordRequirementsComponent } from './password-requirements/vm-password-requirements.component';
 import { VmDeskSessionBadgeComponent } from './desk-session-badge/vm-desk-session-badge.component';
+import { VmCatalogPageComponent } from './catalog-page/vm-catalog-page.component';
+import { VmCatalogEditModalComponent } from './catalog-edit-modal/vm-catalog-edit-modal.component';
 
 /** Todos los componentes y directivas standalone, para `imports: [...VM_DESIGN_SYSTEM]` o `SharedModule`. */
 export const VM_DESIGN_SYSTEM = [
@@ -63,5 +65,12 @@ export const VM_DESIGN_SYSTEM = [
   VmModalHeaderComponent,
   VmModalFooterComponent,
   VmPasswordRequirementsComponent,
-  VmDeskSessionBadgeComponent
+  VmDeskSessionBadgeComponent,
+  VmCatalogPageComponent,
+  VmCatalogEditModalComponent
 ] as const;
+
+// F4-09: catálogo genérico
+export * from './catalog-page/vm-catalog-page.models';
+export * from './catalog-page/vm-catalog-page.component';
+export * from './catalog-edit-modal/vm-catalog-edit-modal.component';
