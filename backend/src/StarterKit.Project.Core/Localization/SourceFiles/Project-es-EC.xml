@@ -475,6 +475,12 @@
     <text name="ImportFileTooLarge">El archivo supera el tamaño máximo de {0} MB.</text>
     <text name="ImportTooManyRows">El archivo supera el máximo de {0} filas.</text>
     <text name="ImportInvalidExtension">Formato de archivo no permitido. Usa .xlsx o .csv.</text>
+    <!-- F3 -->
+    <text name="CatalogCodeAlreadyExists">Ya existe un registro con ese código.</text>
+    <text name="StaticRoleCannotBeRenamed">Los roles del sistema no se pueden renombrar.</text>
+    <text name="EnrollMemberRequired">Indica un socio existente o los datos de un socio nuevo, no ambos.</text>
+    <text name="PasswordResetEmailSubject">Restablecer tu contraseña</text>
+    <text name="PasswordResetEmailBody">Hola {0}:&#10;&#10;Para restablecer tu contraseña abre este enlace: {1}&#10;&#10;El enlace vence en {2} minutos y sirve una sola vez. Si no lo pediste, ignora este correo.</text>
     <!-- DesignSystem -->
     <text name="NoRecordsFound">No se encontraron registros</text>
     <text name="ErrorLoadingData">No se pudieron cargar los datos.</text>

@@ -10,6 +10,8 @@
     <GenerateAssemblyProductAttribute>false</GenerateAssemblyProductAttribute>
     <RootNamespace>StarterKit.Project</RootNamespace>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- El XML sólo alimenta los resúmenes de Swagger: no se exige comentario en cada miembro público. -->
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\StarterKit.Project.Core\StarterKit.Project.Core.csproj" />
