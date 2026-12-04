@@ -28,6 +28,16 @@ import { AppComponent } from './app.component';
                         canActivate: [AppRouteGuard]
                     },
                     {
+                        // Catálogo del design system para el chequeo de fidelidad (sólo quien administra roles)
+                        path: 'design-system',
+                        loadComponent: () =>
+                            import('@shared/design-system/showcase/design-system-showcase.component').then(
+                                (m) => m.DesignSystemShowcaseComponent
+                            ),
+                        data: { permission: 'Pages.Roles' },
+                        canActivate: [AppRouteGuard]
+                    },
+                    {
                         path: 'update-password',
                         loadChildren: () => import('./users/change-password/change-password.module').then((m) => m.ChangePasswordModule),
                         canActivate: [AppRouteGuard]

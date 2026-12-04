@@ -1,0 +1,14 @@
+<select
+  class="form-select form-select-solid"
+  [attr.id]="inputId() || null"
+  [disabled]="disabled()"
+  [attr.aria-invalid]="ariaInvalid()"
+  [attr.aria-describedby]="ariaDescribedBy()"
+  (change)="onSelect($event)"
+  (blur)="onBlur()"
+>
+  <option value="" [selected]="value() === null || value() === undefined">{{ placeholder() }}</option>
+  @for (option of options(); track $index) {
+    <option [selected]="isSelected(option)" [disabled]="option.disabled">{{ option.label }}</option>
+  }
+</select>

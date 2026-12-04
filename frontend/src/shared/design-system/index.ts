@@ -1,0 +1,64 @@
+// Design system vm-* — punto de entrada único
+export * from './core/vm-localizer';
+export * from './core/vm-field-context';
+export * from './core/vm-value-accessor';
+export * from './validators/vm-validators';
+export * from './services/vm-confirm.service';
+export * from './services/vm-notify.service';
+export * from './loading/vm-loading-bar.component';
+export * from './loading/vm-busy.directive';
+export * from './pagination/vm-pagination.component';
+export * from './page-toolbar/vm-page-toolbar.component';
+export * from './data-grid/vm-data-grid.models';
+export * from './data-grid/vm-data-grid.component';
+export * from './form-field/vm-form-field.component';
+export * from './input/vm-input.component';
+export * from './select/vm-select.component';
+export * from './date/vm-date.component';
+export * from './switch/vm-switch.component';
+export * from './status-badge/vm-status-badge.component';
+export * from './stat-card/vm-stat-card.component';
+export * from './empty-state/vm-empty-state.component';
+export * from './modal/vm-modal-header.component';
+export * from './modal/vm-modal-footer.component';
+export * from './password-requirements/vm-password-requirements.component';
+
+import { VmBusyDirective } from './loading/vm-busy.directive';
+import { VmLoadingBarComponent } from './loading/vm-loading-bar.component';
+import { VmPaginationComponent } from './pagination/vm-pagination.component';
+import { VmPageToolbarComponent } from './page-toolbar/vm-page-toolbar.component';
+import { VmCellDirective, VmRowActionsDirective } from './data-grid/vm-data-grid.models';
+import { VmDataGridComponent } from './data-grid/vm-data-grid.component';
+import { VmFormFieldComponent } from './form-field/vm-form-field.component';
+import { VmInputComponent } from './input/vm-input.component';
+import { VmSelectComponent } from './select/vm-select.component';
+import { VmDateComponent } from './date/vm-date.component';
+import { VmSwitchComponent } from './switch/vm-switch.component';
+import { VmStatusBadgeComponent } from './status-badge/vm-status-badge.component';
+import { VmStatCardComponent } from './stat-card/vm-stat-card.component';
+import { VmEmptyStateComponent } from './empty-state/vm-empty-state.component';
+import { VmModalHeaderComponent } from './modal/vm-modal-header.component';
+import { VmModalFooterComponent } from './modal/vm-modal-footer.component';
+import { VmPasswordRequirementsComponent } from './password-requirements/vm-password-requirements.component';
+
+/** Todos los componentes y directivas standalone, para `imports: [...VM_DESIGN_SYSTEM]` o `SharedModule`. */
+export const VM_DESIGN_SYSTEM = [
+  VmBusyDirective,
+  VmLoadingBarComponent,
+  VmPaginationComponent,
+  VmPageToolbarComponent,
+  VmCellDirective,
+  VmRowActionsDirective,
+  VmDataGridComponent,
+  VmFormFieldComponent,
+  VmInputComponent,
+  VmSelectComponent,
+  VmDateComponent,
+  VmSwitchComponent,
+  VmStatusBadgeComponent,
+  VmStatCardComponent,
+  VmEmptyStateComponent,
+  VmModalHeaderComponent,
+  VmModalFooterComponent,
+  VmPasswordRequirementsComponent
+] as const;

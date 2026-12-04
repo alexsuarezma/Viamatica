@@ -3,7 +3,6 @@ import { NgModule } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ModalModule } from 'ngx-bootstrap/modal';
 import { AccountRoutingModule } from './account-routing.module';
-import { ServiceProxyModule } from '@shared/service-proxies/service-proxy.module';
 import { SharedModule } from '@shared/shared.module';
 import { AccountComponent } from './account.component';
 import { LoginComponent } from './login/login.component';
@@ -16,7 +15,6 @@ import { AccountFooterComponent } from './layout/account-footer.component';
         CommonModule,
         FormsModule,
         SharedModule,
-        ServiceProxyModule,
         AccountRoutingModule,
         ModalModule.forChild()
     ],

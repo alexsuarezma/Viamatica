@@ -64,15 +64,7 @@
           </thead>
           <tbody class="text-gray-600 fw-semibold">
             @for (
-              user of users
-                | paginate
-                  : {
-                      id: 'server',
-                      itemsPerPage: pageSize,
-                      currentPage: pageNumber,
-                      totalItems: totalItems
-                    };
-              track user.id
+              user of users; track user.id
             ) {
               <tr>
                 <td class="text-gray-800 fw-bold">{{ user.userName }}</td>
@@ -108,7 +100,7 @@
         <i class="ki-outline ki-arrows-circle fs-3"></i>
       </button>
       <span class="text-muted fw-semibold">{{ "TotalRecordsCount" | localize: totalItems }}</span>
-      <abp-pagination-controls id="server" (pageChange)="getDataPage($event)"></abp-pagination-controls>
+      <vm-pagination [page]="pageNumber" [pageSize]="pageSize" [total]="totalItems" (pageChange)="getDataPage($event)"></vm-pagination>
     </div>
   </div>
 </div>

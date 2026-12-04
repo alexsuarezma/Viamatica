@@ -170,5 +170,18 @@
     <text name="CreateRole">Crear rol</text>
     <text name="SelectAll">Seleccionar todos</text>
     <text name="UnselectAll">Quitar todos</text>
+    <!-- DesignSystem -->
+    <text name="NoRecordsFound">No se encontraron registros</text>
+    <text name="ErrorLoadingData">No se pudieron cargar los datos.</text>
+    <text name="Retry">Reintentar</text>
+    <text name="Pagination">Paginación</text>
+    <text name="Previous">Anterior</text>
+    <text name="Next">Siguiente</text>
+    <text name="Confirm">Confirmar</text>
+    <text name="AccessDeniedMessage">No tiene permisos para realizar esta operación.</text>
+    <text name="InvalidIdentification">La identificación debe tener entre 10 y 13 dígitos.</text>
+    <text name="InvalidMobilePhone">El celular debe tener 10 dígitos y empezar con 09.</text>
+    <text name="MinAgeRequired">Debe tener al menos {0} años.</text>
+    <text name="ValuesMustBeDifferent">El valor debe ser distinto al del otro campo.</text>
   </texts>
 </localizationDictionary>

@@ -5,11 +5,9 @@ import { ModalModule } from 'ngx-bootstrap/modal';
 import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
 import { CollapseModule } from 'ngx-bootstrap/collapse';
 import { TabsModule } from 'ngx-bootstrap/tabs';
-import { NgxPaginationModule } from 'ngx-pagination';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { SharedModule } from '@shared/shared.module';
-import { ServiceProxyModule } from '@shared/service-proxies/service-proxy.module';
 // layout
 import { HeaderComponent } from './layout/header.component';
 import { FooterComponent } from './layout/footer.component';
@@ -34,8 +32,6 @@ import { SidebarMenuComponent } from './layout/sidebar-menu.component';
         BsDropdownModule,
         CollapseModule,
         TabsModule,
-        ServiceProxyModule,
-        NgxPaginationModule,
         SharedModule
     ],
     providers: []

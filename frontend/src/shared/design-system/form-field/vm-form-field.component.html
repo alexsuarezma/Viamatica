@@ -1,0 +1,11 @@
+<div class="vm-form-field" [class.vm-form-field--invalid]="errorMessage()">
+  @if (labelText()) {
+    <label class="form-label fw-semibold fs-6" [class.required]="required()" [attr.for]="forId() || null">{{ labelText() }}</label>
+  }
+  <ng-content></ng-content>
+  @if (errorMessage()) {
+    <div class="text-danger fs-7 fw-semibold mt-1" role="alert" [attr.id]="errorId()">{{ errorMessage() }}</div>
+  } @else if (hint()) {
+    <div class="form-text text-gray-600 fs-7">{{ hint() }}</div>
+  }
+</div>
