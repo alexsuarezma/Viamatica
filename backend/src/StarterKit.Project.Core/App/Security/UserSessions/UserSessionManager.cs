@@ -34,9 +34,8 @@ namespace StarterKit.Project.App.Security.UserSessions
             long userId, int? tenantId, string jti, DateTime expirationTime, string clientIp, string userAgent)
         {
             var session = UserSession.Start(userId, tenantId, jti, Clock.Now, expirationTime, clientIp, userAgent);
-            using var uow = UnitOfWorkManager.Begin(TransactionScopeOption.RequiresNew);
+            // Usa la UoW del llamador: la sesión es atómica con el login.
             await _sessionRepository.InsertAsync(session);
-            await uow.CompleteAsync();
             return session;
         }
 

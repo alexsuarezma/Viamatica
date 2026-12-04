@@ -84,10 +84,8 @@ namespace StarterKit.Project.Tests.App.Security
             var result = await ValidateAsync(token);
 
             // El handler lo da por válido; AuthConfigurer lo rechaza con IsEncrypted == false.
-            if (result.IsValid)
-            {
-                JwtTokenValidation.IsEncrypted(result.SecurityToken).ShouldBeFalse();
-            }
+            result.IsValid.ShouldBeTrue();
+            JwtTokenValidation.IsEncrypted(result.SecurityToken).ShouldBeFalse();
         }
 
         [Fact]

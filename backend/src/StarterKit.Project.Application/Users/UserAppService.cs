@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -190,6 +190,7 @@ namespace StarterKit.Project.Users
 
         protected override IQueryable<User> ApplySorting(IQueryable<User> query, PagedUserResultRequestDto input)
         {
+            // Orden fijo por nombre de usuario: el DTO no recibe Sorting y EmailAddress (cifrado) nunca se ordena.
             return query.OrderBy(r => r.UserName);
         }
 

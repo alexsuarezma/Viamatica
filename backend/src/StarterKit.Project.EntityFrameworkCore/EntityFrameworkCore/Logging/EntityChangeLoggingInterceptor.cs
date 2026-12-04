@@ -130,7 +130,7 @@ namespace StarterKit.Project.EntityFrameworkCore.Logging
         /// <summary>
         /// SavedChanges ocurre antes del commit de la unidad de trabajo de ABP. Con UoW activa los eventos
         /// (con el Id ya resuelto) se difieren a <c>Completed</c> y se descartan si falla o se revierte;
-        /// sin UoW se escriben de inmediato.
+        /// sin UoW, o con UoW no transaccional (no hay commit que esperar), se escriben de inmediato.
         /// </summary>
         private void Flush(DbContext context)
         {
@@ -145,7 +145,7 @@ namespace StarterKit.Project.EntityFrameworkCore.Logging
             {
                 var events = entries.Select(ToAuditEvent).ToList();
                 var uow = _uowProvider?.Current;
-                if (uow == null)
+                if (uow == null || uow.Options?.IsTransactional == false)
                 {
                     Write(events);
                 }
