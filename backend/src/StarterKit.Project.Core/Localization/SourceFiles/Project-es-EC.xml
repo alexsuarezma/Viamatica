@@ -321,7 +321,6 @@
     <text name="Permission:UserSessions.ChangeStatus">Revocar sesiones de usuario</text>
     <text name="CannotRevokeOwnSession">No puedes revocar tu propia sesión; usa cerrar sesión.</text>
     <text name="SessionRevoked">Tu sesión fue cerrada o revocada. Inicia sesión nuevamente.</text>
-<<<<<<< HEAD
     <!-- DesignSystem -->
     <text name="NoRecordsFound">No se encontraron registros</text>
     <text name="ErrorLoadingData">No se pudieron cargar los datos.</text>
@@ -336,10 +335,4 @@
     <text name="MinAgeRequired">Debe tener al menos {0} años.</text>
     <text name="ValuesMustBeDifferent">El valor debe ser distinto al del otro campo.</text>
   </texts>
-</localizationDictionary>
-=======
-  </texts>
-
 </localizationDictionary>
-
->>>>>>> worktree-agent-a092e19a692a6430f

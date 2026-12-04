@@ -335,8 +335,4 @@
     <text name="MinAgeRequired">Must be at least {0} years old.</text>
     <text name="ValuesMustBeDifferent">The value must be different from the other field.</text>
   </texts>
-</localizationDictionary>
-  </texts>
-
 </localizationDictionary>
-
