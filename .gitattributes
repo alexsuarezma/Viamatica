@@ -1,2 +1,6 @@
 **/wwwroot/lib/** linguist-vendored
 **/wwwroot/css/** linguist-vendored
+*.sh text eol=lf
+Dockerfile* text eol=lf
+*.conf text eol=lf
+docker-compose*.yml text eol=lf
