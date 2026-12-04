@@ -13,7 +13,6 @@ namespace StarterKit.Project.EntityFrameworkCore
     {
         /* Define a DbSet for each entity of the application */
 
-        // TODO(database-engineer): F1-03 lo agrega temporalmente; la configuración y la migración de UserSessions son suyas.
         public DbSet<UserSession> UserSessions { get; set; }
 
         public ProjectDbContext(DbContextOptions<ProjectDbContext> options)
@@ -26,6 +25,7 @@ namespace StarterKit.Project.EntityFrameworkCore
             base.OnModelCreating(modelBuilder);
 
             modelBuilder.ChangeAbpTablePrefix<Tenant, Role, User>("");
+            modelBuilder.ApplyConfigurationsFromAssembly(typeof(ProjectDbContext).Assembly);
 
             // Datos sensibles cifrados (AES-256 determinístico, varchar(512)). Sólo búsquedas por igualdad. ADR-002.
             // User.Identification se agrega aquí cuando exista (F2-01): .Property(u => u.Identification).IsEncrypted().
