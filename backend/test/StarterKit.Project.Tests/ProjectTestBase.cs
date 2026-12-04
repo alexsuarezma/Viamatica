@@ -11,6 +11,7 @@ using Abp.Runtime.Session;
 using Abp.TestBase;
 using StarterKit.Project.Authorization.Users;
 using StarterKit.Project.EntityFrameworkCore;
+using StarterKit.Project.EntityFrameworkCore.Seed.Catalogs;
 using StarterKit.Project.EntityFrameworkCore.Seed.Host;
 using StarterKit.Project.EntityFrameworkCore.Seed.Tenants;
 using StarterKit.Project.MultiTenancy;
@@ -36,6 +37,7 @@ namespace StarterKit.Project.Tests
             UsingDbContext(context =>
             {
                 NormalizeDbContext(context);
+                new CatalogCreator(context).Create();
                 new InitialHostDbBuilder(context).Create();
                 new DefaultTenantBuilder(context).Create();
             });

@@ -12,6 +12,8 @@ x-common-env: &common-env
   Encryption__Key: ${Encryption__Key:?Defina Encryption__Key en .env}
   App__PassPhrase: ${App__PassPhrase:?Defina App__PassPhrase en .env}
   App__AdminPassword: ${App__AdminPassword:?Defina App__AdminPassword en .env}
+  App__SeedDemoData: ${App__SeedDemoData:-false}
+  App__DemoUserPassword: ${App__DemoUserPassword:-}
 
 services:
   postgres:
