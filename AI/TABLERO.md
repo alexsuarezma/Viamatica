@@ -17,22 +17,22 @@ Plan completo: [PLAN-DESARROLLO.md](PLAN-DESARROLLO.md) · Flujo: [ORQUESTACION.
 | F0-06 | BE | Quitar LangVersion, arreglar `CreateUser_Test`, tests `UserValidationRules`, borrar restos, desactivar auto-registro, quitar `EmailAddress.Contains` | Hecho | compilación por proyecto OK, dotnet test 46/0/1 (omitido: multi-tenant) |
 | F0-07 | FE | Interceptor único, guard, ruta update-password, ESLint, `test:ci`, borrar protractor/IIS/yarn, quitar `/account/register` | Hecho | lint 0 errores (57 warnings), test:ci 4/4 zoneless, build OK |
 | F0-08 | DB | Seed: `administrador01` con contraseña desde `App__AdminPassword` (reemplaza admin/123qwe) | Hecho | tests 47/0/1; Migrator ×2 OK; `administrador01` tenant 1 rol Admin; admin host desactivado; 5 settings de complejidad |
-| G0 | TL | Gate: build/test/lint + CR + aprobación del usuario | Esperando aprobación del usuario | CR 2ª pasada APROBADO; dotnet test 55/0/0; lint 0 errores; build OK; test:ci 4/4 |
+| G0 | TL | Gate: build/test/lint + CR + aprobación del usuario | Hecho | CR 2ª pasada APROBADO; dotnet test 55/0/0; lint 0 errores; build OK; test:ci 4/4 |
 | F0-08b | DB | Correcciones G0: tests del seed (idempotencia, renombre, contraseña inválida, admin host), contraseña inyectada desde la config del proceso, SecurityStamp al renombrar, `CopyToPublishDirectory=Never` | Hecho | tests 55/0/0; publish sin appsettings.Development.json; TL: Web.Host arranca (swagger 200) y login administrador01 OK, admin/123qwe rechazado |
 
 ## Fase 1 — Transversales
 
 | ID | Resp. | Tarea | Estado | Evidencia |
 |---|---|---|---|---|
-| F1-01 | BE | Serilog + correlation id | Pendiente | |
-| F1-02 | BE | Interceptor CUD + logs de login | Pendiente | |
-| F1-03 | BE | JWE + `UserSession` + Logout + bearer en Swagger | Pendiente | |
-| F1-04 | DB | Cifrado de campos + migración + re-cifrado | Pendiente | |
-| F1-05 | DB | Ejecutor de SP + `StoredProcedureCreator` + README SP | Pendiente | |
-| F1-06 | BE | `IBusinessClock`, `/health`, SMTP, CORS por env | Pendiente | |
-| F1-07 | DO | Dockerfiles + compose + nginx (exigir `DOTNET_ENVIRONMENT`/`ASPNETCORE_ENVIRONMENT` explícitos: el Migrator asume Development si faltan) | Pendiente | |
-| F1-08 | FE | Base design system + interceptores + `LoadingService` | Pendiente | |
-| F1-09 | UX | Diseños de todas las pantallas + handoffs (aprobación del usuario) | Pendiente | |
+| F1-01 | BE | Serilog + correlation id | En curso | |
+| F1-02 | BE | Interceptor CUD + logs de login | En curso | |
+| F1-03 | BE | JWE + `UserSession` + Logout + bearer en Swagger | En curso | |
+| F1-04 | DB | Cifrado de campos + migración + re-cifrado | En curso | |
+| F1-05 | DB | Ejecutor de SP + `StoredProcedureCreator` + README SP | En curso | |
+| F1-06 | BE | `IBusinessClock`, `/health`, SMTP, CORS por env + `[DisableAuditing]` en DTOs sensibles | Pendiente | |
+| F1-07 | DO | Dockerfiles + compose + nginx (exigir `DOTNET_ENVIRONMENT`/`ASPNETCORE_ENVIRONMENT` explícitos: el Migrator asume Development si faltan) | En curso | |
+| F1-08 | FE | Base design system + interceptores + `LoadingService` | En curso | |
+| F1-09 | UX | Diseños de todas las pantallas + handoffs (aprobación del usuario) | En curso | |
 | G1 | TL | Gate | Pendiente | |
 
 ## Fase 2 — Dominio, migraciones, semillas
@@ -111,3 +111,16 @@ Plan completo: [PLAN-DESARROLLO.md](PLAN-DESARROLLO.md) · Flujo: [ORQUESTACION.
 - 2026-12-04 — G0: code-reviewer CAMBIOS REQUERIDOS. TL corrigió: (1) `SecurityKey` placeholder → vacío (la API no arranca sin clave), (2) registro de prompts sin notificaciones de subagentes + `redact()` ampliado (JSON y hex), (3) `backend/.dockerignore` excluye `appsettings.Development.json`/`.env`; menores: `frontend/Properties` borrado, `prefer-standalone` en warn, `.npmrc` documentado, coma final en appsettings, `ui-designer` con herramientas acotadas, F0-08 agregado al plan. Pendiente usuario: rotar credenciales y passphrase del commit `0af74fa` y también los valores locales de `appsettings.Development.json`.
 - 2026-12-04 — F0-04 (AR) se cortó por límite de uso tras escribir requisitos, supuestos, trazabilidad y modelo de dominio; reanudado para arquitectura, ADRs y contrato API.
 - 2026-12-04 — F0-04 (AR) DONE: 89 REQ, 56 supuestos, 7 ADR, contrato API v0. Usuario resolvió P-01, P-02, P-04, P-06, P-07 (ver `docs/requisitos/supuestos.md`). CR 2ª pasada: APROBADO.
+- 2026-12-04 — G0 aprobado por el usuario: commit `c032033` en `feat/F0-fundaciones`, merge `b3e0286` en `developer` (sin push). Inicia Fase 1 en worktrees paralelos: BE-A (F1-01+F1-02), BE-B (F1-03), DB (F1-04+F1-05), DO (F1-07), FE (F1-08), UX (F1-09). F1-06 después de integrar BE-A (mismo Startup).
+- 2026-12-04 — F1-01/02 (BE): CR CAMBIOS REQUERIDOS (auditoría antes del commit de la UoW; `Setting.Value` sensible) → en corrección. F1-03 (BE) DONE → en revisión; requiere migración `UserSessions` (DB, tras integrar F1-04). F1-04/05 (DB) DONE → en revisión; la BD local quedó cifrada con la clave del worktree del DBA (el TL la copiará a la config local al integrar). Pendiente BE: `[DisableAuditing]` en `AuthenticateModel.UserNameOrEmailAddress`, `UserDto/CreateUserDto.EmailAddress` (se suma a F1-06).
+- 2026-12-04 — F1-08 (FE) DONE → en revisión. Claves faltantes para F1-06: NoRecordsFound, ErrorLoadingData, Retry, Pagination, Previous, Next, Confirm, AccessDeniedMessage, InvalidIdentification, InvalidMobilePhone, MinAgeRequired ({0}=años), ValuesMustBeDifferent.
+- 2026-12-04 — F1-03: CR CAMBIOS REQUERIDOS (JWS plano aceptado; invalidación de caché antes de persistir + caché deslizante; DbSet sin migración; regla CannotRevokeOwnSession en el AppService) → en corrección. Integrar sólo junto con la migración `UserSessions` del DBA. Pendientes: contrato §3.5 a `Guid` y ADR-003 `Jti/LoginTime` (AR); Logout cierra DeskSession (F3-03); RevokeAllAsync al cambiar estado/eliminar/restablecer contraseña (F3-02).
+- 2026-12-04 — F1-04/05 (DB): CR CAMBIOS REQUERIDOS (Encrypt acepta entradas con prefijo → filas ilegibles/DoS del seed; Decrypt sin autenticación y migrador sin verificar clave; faltan `[DisableAuditing]` incl. contraseñas en ChangePassword/ResetPassword; falta test de login por correo) → en corrección (se le autorizó tocar esos DTOs). F1-07 (DO) DONE → en revisión. Pendientes F1-07: `/health` (F1-06) para quitar `API_HEALTH_PATH`; regenerar `package-lock.json` con binarios linux (FE); `UseForwardedHeaders` (va en corrección de F1-01).
+- 2026-12-04 — F1-08 (FE): CR CAMBIOS REQUERIDOS (12 claves de localización faltantes → las agrega el FE en ambos XML por excepción; 401 doble con AbpHttpInterceptor y returnUrl sin usar) → en corrección; también regenera package-lock con binarios linux para Docker.
+- 2026-12-04 — F1-07 (DO): CR CAMBIOS REQUERIDOS (ASPNETCORE_FORWARDEDHEADERS_ENABLED en api; cabeceras de seguridad en nginx) → en corrección. Integrar junto con F1-06 (/health). Sesión pausada por límite de uso: ningún worktree de F1 está integrado aún.
+- 2026-12-04 — F1-09 (UX) DONE: 13 diseños **aprobados por el usuario**; UserForm alineado (un rol + identificación), `vm-catalog-page` al DS, Welcome reemplaza Backoffice.
+- 2026-12-04 — F1-01/02 APROBADA (2.ª revisión) e **integrada** en `feat/F1-transversales` (commit 73591fc, merge bad4097; build OK, 69/69). Integración por rama de fase local aprobada por el usuario; `developer` se toca en G1.
+- 2026-12-04 — **Modo ahorro** (pedido del usuario: gastar la mitad): máx. 2 ejecutores en paralelo, todo en Sonnet salvo TL y revisión de seguridad final, una revisión por tarea, QA en el gate. Se canceló la 2.ª revisión de F1-07 (la verifica el TL). Ver skill `equipo-agentes` § Modo ahorro.
+- 2026-12-04 — Integradas en `feat/F1-transversales`: F1-04/05 (verificado por TL: testigo de clave, prefijo falso cifrado, 84/84) y F1-03 (CR 2.ª revisión APROBADO); build OK y 126/126 tras los merges. F1-07 verificado por TL e integrado: se reemplazó `ASPNETCORE_FORWARDEDHEADERS_ENABLED` por `App__ForwardedHeaders__KnownNetworks` con subred fija de compose (evita doble procesamiento de X-Forwarded-*). En curso: F1-06 (BE, incluye pendientes menores de las revisiones) y F1-08 (FE). Pendiente: migración `UserSessions` (DB) — sin ella el login falla en PostgreSQL.
+- 2026-12-04 — F1-08 (FE) verificado por TL e integrado. F1-06 (BE) integrado (verificado por TL: /health 200, CORS, 139/139). El merge de F1-06 dejó marcas de conflicto en los XML de localización; corregido en el commit siguiente. Sólo falta F1-03b (migración UserSessions, DB) para el gate G1.
+- 2026-12-04 — F1-03b (DB) integrada. Smoke del API integrado por TL: /health 200; login administrador01 200 con JWE de 5 partes; UserSession/GetAll 200 con X-Correlation-Id; Logout 200 y el mismo token 401; JWS falso 401; audit-*.json sin correos/enc:v1/hashes; login en log Security. Claves nuevas copiadas a los appsettings.Development.json locales (ignorados). Build OK, 139/139. **G1: esperando aprobación del usuario.**
