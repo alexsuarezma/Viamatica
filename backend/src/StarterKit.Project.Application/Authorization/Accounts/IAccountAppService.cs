@@ -1,11 +1,13 @@
+using System.Threading.Tasks;
 using Abp.Application.Services;
+using StarterKit.Project.Authorization.Accounts.Dto;
 
 namespace StarterKit.Project.Authorization.Accounts
 {
-    /// <summary>
-    /// Sin auto-registro: los usuarios los crean Admin y Supervisor. Aquí irá la recuperación de contraseña (F3-02).
-    /// </summary>
+    /// <summary>Recuperación de contraseña (S-18). Sin auto-registro: los usuarios los crean Admin y Supervisor.</summary>
     public interface IAccountAppService : IApplicationService
     {
+        Task SendPasswordResetCode(SendPasswordResetCodeInput input);
+        Task<ResetPasswordOutput> ResetPassword(ResetPasswordInput input);
     }
 }

@@ -67,6 +67,11 @@ namespace StarterKit.Project.Roles
             CheckUpdatePermission();
 
             var role = await _roleManager.GetRoleByIdAsync(input.Id);
+            if (role.IsStatic && !string.Equals(role.Name, input.Name, System.StringComparison.Ordinal))
+            {
+                // S-19: los roles estáticos (Admin, Supervisor, Asesor) no se renombran; el seed los identifica por nombre.
+                throw new StarterKit.Project.App.Shared.Domain.BusinessRuleException("StaticRoleCannotBeRenamed");
+            }
 
             ObjectMapper.Map(input, role);
 

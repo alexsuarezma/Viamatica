@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Text;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
@@ -55,6 +55,10 @@ namespace StarterKit.Project
                 Castle.MicroKernel.Registration.Component.For<SmtpSettingOverrides>()
                     .Instance(SmtpSettingOverrides.FromConfiguration(_appConfiguration)));
             Configuration.ReplaceService<Abp.Configuration.ISettingStore, ConfigurationSettingStore>(Abp.Dependency.DependencyLifeStyle.Transient);
+
+            // Reglas de negocio → HTTP 400 (contrato v1).
+            Configuration.ReplaceService<Abp.AspNetCore.Mvc.ExceptionHandling.AbpExceptionFilter, StarterKit.Project.Web.ExceptionHandling.ProjectExceptionFilter>(
+                Abp.Dependency.DependencyLifeStyle.Transient);
         }
 
         private void ConfigureTokenAuth()

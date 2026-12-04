@@ -31,6 +31,8 @@ namespace StarterKit.Project.Controllers
         private readonly UserSessionManager _userSessionManager;
         private readonly ILogger _securityLog;
 
+        private readonly StarterKit.Project.App.Attention.DeskSessions.DeskSessionManager _deskSessionManager;
+
         public TokenAuthController(
             LogInManager logInManager,
             ITenantCache tenantCache,
@@ -38,8 +40,10 @@ namespace StarterKit.Project.Controllers
             TokenAuthConfiguration configuration,
             AccessTokenFactory accessTokenFactory,
             UserSessionManager userSessionManager,
+            StarterKit.Project.App.Attention.DeskSessions.DeskSessionManager deskSessionManager,
             ILoggerFactory loggerFactory)
         {
+            _deskSessionManager = deskSessionManager;
             _logInManager = logInManager;
             _tenantCache = tenantCache;
             _abpLoginResultTypeHelper = abpLoginResultTypeHelper;
@@ -79,13 +83,18 @@ namespace StarterKit.Project.Controllers
             };
         }
 
-        /// <summary>Cierra la sesión del token actual: la marca con logout y revoca su jti.</summary>
+        /// <summary>Cierra la sesión del token actual (logout y revocación del jti) y la sesión de punto del usuario (S-26).</summary>
         [HttpPost]
         [AbpMvcAuthorize]
         public async Task Logout()
         {
             var jti = User.FindFirst(JwtRegisteredClaimNames.Jti)?.Value;
             var closed = !string.IsNullOrEmpty(jti) && await _userSessionManager.EndAsync(jti);
+            if (AbpSession.UserId.HasValue)
+            {
+                await _deskSessionManager.CloseForUserAsync(AbpSession.UserId.Value,
+                    StarterKit.Project.App.Attention.DeskSessions.DeskSessionEndReasons.Logout);
+            }
 
             _securityLog.LogInformation(
                 "Logout del usuario {UserId} (sesión {SessionJti}, cerrada: {Closed})", AbpSession.UserId, jti, closed);

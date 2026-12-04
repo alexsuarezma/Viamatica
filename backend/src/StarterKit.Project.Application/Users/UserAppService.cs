@@ -26,7 +26,11 @@ using Microsoft.EntityFrameworkCore;
 
 namespace StarterKit.Project.Users
 {
-    [AbpAuthorize(PermissionNames.Pages_Security_Users)]
+    /// <summary>
+    /// CRUD de la plantilla que aún usa el front actual: sólo para el Admin hasta que F4-04 lo reemplace por
+    /// <c>UserAdministration</c> (S-20). <c>ChangePassword</c> y <c>ChangeLanguage</c> quedan para cualquier autenticado.
+    /// </summary>
+    [AbpAuthorize]
     public class UserAppService : AsyncCrudAppService<User, UserDto, long, PagedUserResultRequestDto, CreateUserDto, UserDto>, IUserAppService
     {
         private readonly UserManager _userManager;
@@ -54,9 +58,16 @@ namespace StarterKit.Project.Users
             _logInManager = logInManager;
 
             LocalizationSourceName = ProjectConsts.LocalizationSourceName;
+
+            // El alta sin aprobación ni reglas de rol queda sólo para quien puede aprobar (Admin).
+            GetPermissionName = PermissionNames.Pages_Security_Users_Approve;
+            GetAllPermissionName = PermissionNames.Pages_Security_Users_Approve;
+            CreatePermissionName = PermissionNames.Pages_Security_Users_Approve;
+            UpdatePermissionName = PermissionNames.Pages_Security_Users_Edit;
+            DeletePermissionName = PermissionNames.Pages_Security_Users_Delete;
         }
 
-        [AbpAuthorize(PermissionNames.Pages_Security_Users_Create)]
+        [AbpAuthorize(PermissionNames.Pages_Security_Users_Approve)]
         public override async Task<UserDto> CreateAsync(CreateUserDto input)
         {
             CheckCreatePermission();
@@ -133,6 +144,7 @@ namespace StarterKit.Project.Users
             });
         }
 
+        [AbpAuthorize(PermissionNames.Pages_Security_Users_Approve)]
         public async Task<ListResultDto<RoleDto>> GetRoles()
         {
             var roles = await _roleRepository.GetAllListAsync();
