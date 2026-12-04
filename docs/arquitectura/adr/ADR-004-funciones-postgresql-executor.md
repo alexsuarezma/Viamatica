@@ -23,7 +23,7 @@ Npgsql 7+ traduce `CommandType.StoredProcedure` en `CALL nombre(...)`. Eso falla
    - `STABLE` para lecturas;
    - sólo parámetros, nunca SQL dinámico concatenado.
    - Catálogo: `01_fn_ticket_next_code`, `02_fn_menu_by_user`, `03_fn_welcome_summary`, `04_fn_dashboard_user_indicators`, `05_fn_dashboard_desk_indicators`, `06_fn_dashboard_staff_indicators`, `07_sp_close_stale_desk_sessions`. Se documentan en `backend/db/StoreProcedure/README.md`.
-2. **Puerto agnóstico en Core:** `IStoredProcedureExecutor` (`QueryAsync<T>`, `ScalarAsync<T>`, `QueryTableAsync`, `ExecuteProcedureAsync`, `ExecuteScriptAsync`) + `DbParam` + constantes `StoredProcedureNames`. El dominio consume **puertos de negocio** (`ITicketCodeGenerator`, `IMenuQueries`, `IWelcomeQueries`, `IDashboardQueries`), nunca el ejecutor directamente.
+2. **Puerto agnóstico en Core:** `IStoredProcedureExecutor` (`QueryAsync<T>`, `ScalarAsync<T>`, `QueryTableAsync`, `ExecuteProcedureAsync`) + `DbParam` + constantes `StoredProcedureNames`. El dominio consume **puertos de negocio** (`ITicketCodeGenerator`, `IMenuQueries`, `IWelcomeQueries`, `IDashboardQueries`), nunca el ejecutor directamente.
 3. **Implementación** `StoredProcedureExecutor` (EntityFrameworkCore):
    - Arma `SELECT * FROM fn_x(p_a => @p_a, …)` para funciones y `CALL sp_x(…)` para procedimientos. **Nunca** usa `CommandType.StoredProcedure`.
    - Se une a la **conexión y transacción de la UoW** (`IDbContextProvider` + `Database.CurrentTransaction`), así que el SQL y los `SaveChanges` del caso de uso son atómicos.

@@ -213,7 +213,7 @@ Ruta base: `/api/services/app/UserSession`.
 | GetAll | GET | `GetUserSessionsInput { userId?: long, onlyActive: bool } : PagedAndSorted` | `PagedResultDto<UserSessionDto>` | `Pages.Security.UserSessions` | Admin |
 | Revoke | POST | `EntityDto<int>` | — | `.ChangeStatus` | Admin |
 
-- `UserSessionDto : EntityDto<int> { userId, userName, issuedTime, expirationTime, logoutTime?, revokedTime?, revokedByUserName?, clientIpAddress?, isActive }`
+- `UserSessionDto : EntityDto<Guid> { userId, userName, issuedTime, expirationTime, logoutTime?, revokedTime?, revokedByUserName?, clientIpAddress?, isActive }`
 - No se puede revocar la propia sesión actual (para eso está `Logout`).
 
 ### 3.6 `WelcomeAppService`

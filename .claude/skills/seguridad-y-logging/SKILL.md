@@ -14,7 +14,7 @@ description: Reglas de seguridad y logging del backend de Viamatica — hash vs 
 | Identificación (usuario y socio) | AES-256 determinístico | sólo igualdad |
 | Tokens, códigos de reset | No se persisten en claro más de lo necesario; nunca se loguean | — |
 
-- Columnas cifradas: `varchar(512)`. Prohibido `Contains`/`StartsWith`/`LIKE`/orden alfabético sobre ellas.
+- Columnas cifradas: `varchar(1100)`. Prohibido `Contains`/`StartsWith`/`LIKE`/orden alfabético sobre ellas.
 - La clave (`Encryption__Key`, 32 bytes base64) es la misma en Migrator y API. **Perderla = perder los datos.**
 - DTOs: `[DisableAuditing]` en `Password`, `EmailAddress`, `Identification`, `ResetCode`; ABP no los guarda en `AuditLogs`.
 - Logs: propiedades marcadas `[SensitiveData]` se enmascaran por la política de destructuring de Serilog.
