@@ -212,15 +212,28 @@ namespace StarterKit.Project.Web.Host.Startup
                 });
                 options.DocInclusionPredicate((docName, description) => true);
 
-                // Define the BearerAuth scheme that's in use
-                options.AddSecurityDefinition("bearerAuth", new OpenApiSecurityScheme()
+                // Esquema Bearer: pegar el token (JWE) en "Authorize"
+                options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
                 {
-                    Description =
-                        "JWT Authorization header using the Bearer scheme. Example: \"Authorization: Bearer {token}\"",
+                    Description = "Token de acceso (JWE) devuelto por TokenAuth/Authenticate. Se envía como \"Authorization: Bearer {token}\".",
                     Name = "Authorization",
                     In = ParameterLocation.Header,
-                    Type = SecuritySchemeType.ApiKey
+                    Type = SecuritySchemeType.Http,
+                    Scheme = "bearer"
                 });
+                options.AddSecurityRequirement(new OpenApiSecurityRequirement
+                {
+                    {
+                        new OpenApiSecurityScheme
+                        {
+                            Reference = new OpenApiReference { Type = ReferenceType.SecurityScheme, Id = "Bearer" }
+                        },
+                        Array.Empty<string>()
+                    }
+                });
+
+                // Tags por módulo: App/{Modulo} del namespace; la plantilla (Users, Roles...) y los controllers, por nombre.
+                options.TagActionsBy(SwaggerTagResolver.Resolve);
 
                 //add summaries to swagger
                 bool canShowSummaries = _appConfiguration.GetValue<bool>("Swagger:ShowSummaries");
