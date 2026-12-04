@@ -2,7 +2,9 @@
 using Microsoft.Extensions.Configuration;
 using Abp.Modules;
 using Abp.Reflection.Extensions;
+using StarterKit.Project.App.Shared.Security;
 using StarterKit.Project.Configuration;
+using StarterKit.Project.EntityFrameworkCore.Repositories;
 using StarterKit.Project.EntityFrameworkCore;
 using StarterKit.Project.EntityFrameworkCore.Seed;
 
@@ -22,6 +24,8 @@ namespace StarterKit.Project.Web.Host.Startup
 
             // El seed usa la configuración de ESTE proceso (misma que el resto del host), no otro archivo.
             entityFrameworkModule.AdminPassword = _appConfiguration[AdminSeedSettings.ConfigurationKey];
+            entityFrameworkModule.EncryptionKey = _appConfiguration[FieldEncryptionConsts.ConfigurationKey];
+            entityFrameworkModule.CommandTimeout = _appConfiguration[StoredProcedureOptions.ConfigurationKey];
         }
 
         public override void PreInitialize()

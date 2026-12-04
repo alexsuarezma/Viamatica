@@ -25,6 +25,7 @@ namespace StarterKit.Project.Users.Dto
         [Required]
         [EmailAddress]
         [StringLength(AbpUserBase.MaxEmailAddressLength)]
+        [DisableAuditing]
         public string EmailAddress { get; set; }
 
         public bool IsActive { get; set; }
