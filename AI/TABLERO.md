@@ -66,16 +66,16 @@ Plan completo: [PLAN-DESARROLLO.md](PLAN-DESARROLLO.md) · Flujo: [ORQUESTACION.
 
 | ID | Resp. | Pantalla | Estado | Evidencia |
 |---|---|---|---|---|
-| F4-01 | FE | Shell (menú BD, guards, logout API, badge sesión de punto) | Pendiente | |
-| F4-02 | FE | Account (login, forgot, reset) | Pendiente | |
-| F4-03 | FE | Bienvenida | Pendiente | |
-| F4-04 | FE | Usuarios | Pendiente | |
-| F4-05 | FE | Puntos + asignación de asesores | Pendiente | |
-| F4-06 | FE | Turnos | Pendiente | |
-| F4-07 | FE | Atención al socio | Pendiente | |
-| F4-08 | FE | Socios | Pendiente | |
-| F4-09 | FE | Planes y catálogos | Pendiente | |
-| G4 | TL | Gate (QA por rol + fidelidad UX + CR) | Pendiente | |
+| F4-01 | FE | Shell (menú BD, guards, logout API, badge sesión de punto) | Hecho | `530f105`: menú desde la BD con estados, `permissionGuard`, logout por API, `vm-desk-session-badge`, rutas por módulo; bienvenida reemplaza a home |
+| F4-02 | FE | Account (login, forgot, reset) | Hecho | olvidé/restablecer contraseña (ejecutor A, worktree) |
+| F4-03 | FE | Bienvenida | Hecho | bienvenida por rol (ejecutor A) |
+| F4-04 | FE | Usuarios | Hecho | usuarios con filtros, alta/edición/consulta, aprobar/rechazar, estado y desbloqueo; módulo viejo `app/users` retirado (ejecutor B) |
+| F4-05 | FE | Puntos + asignación de asesores | Hecho | puntos y tablero de asignación, DS `vm-desk-card` (ejecutor B) |
+| F4-06 | FE | Turnos | Hecho | emisión y tablero del día con refresco 15 s (ejecutor C) |
+| F4-07 | FE | Atención al socio | Hecho | atención con stepper, sesión de punto y heartbeat 60 s, procesos INS/PAG/CPL/CFP/CAN (ejecutor C) |
+| F4-08 | FE | Socios | Hecho | socios con historial; formulario reutilizado en atención (ejecutor C) |
+| F4-09 | FE | Planes y catálogos | Hecho | planes con beneficios y pantalla genérica de 5 catálogos, DS `vm-catalog-page`/`vm-catalog-edit-modal` (ejecutor A) |
+| G4 | TL | Gate (QA por rol + fidelidad UX + CR) | En curso | `ng build` OK, eslint 0 errores; sin prueba en navegador (la hace el usuario o QA si lo pide) |
 
 ## Fase 5 — Carga masiva y dashboard
 
@@ -130,3 +130,4 @@ Plan completo: [PLAN-DESARROLLO.md](PLAN-DESARROLLO.md) · Flujo: [ORQUESTACION.
 - 2026-12-04 — F2 completa en `feat/F2-dominio`: F2-05 y F2-04 los hizo un subagente con rol DB, cada uno en su worktree (las llamadas a subagentes bloquean al TL, así que no hubo paralelismo real con F2-02); F2-02 y F2-06 los hizo el TL. Una revisión conjunta de F2-02/04/05 encontró que `Clock.Now` era hora local (faltaba `Clock.Provider = Utc`, S-03): corregido y cubierto por un test de integración. Documentación alineada (pendientes del arquitecto). Herramienta: `dotnet-ef` 8.0.8 en `E:\tools\ef`. **G2: esperando decisiones del contrato v1 y aprobación del usuario.**
 - 2026-12-04 — **G2 aprobado.** El usuario pide **pruebas mínimas**: sólo los tests necesarios dentro de cada tarea (reglas nuevas que no cubra el dominio), sin pruebas de integración ni revisiones extensas por tarea; la verificación completa o de integración se hace al cerrar la fase **sólo si el usuario lo indica**. Inicia F3.
 - 2026-12-04 — F3 completa en `feat/F3-appservices` con pruebas mínimas (pedido del usuario). Smoke real del API y newman 76/76. Se cortó la luz a mitad de F3-08; no se perdió trabajo. `newman` 6 instalado en `E:\tools\newman`. **G3: esperando aprobación del usuario.**
+- 2026-12-04 — F4 en `feat/F4-pantallas`: el TL hizo el shell (F4-01) y lanzó **3 ejecutores frontend en paralelo** (llamadas simultáneas, cada uno en su worktree): A account/bienvenida/planes/catálogos, B usuarios/puntos/asignación, C turnos/atención/socios. Integración con conflictos sólo en `index.ts` del DS y `attention.routes.ts`; XML sin claves duplicadas (647 en cada uno). Pendientes para el pulido de G4: el API no trae fin de bloqueo (`UserListDto`), nombres de asesores y quién ocupa el punto (`FrontDeskDto`, `DeskOccupied`), ni si un punto tiene asesores en `FrontDesk.GetLookup`; los errores de negocio se ven dos veces (diálogo de ABP + alerta en línea); faltan pantallas de Menús y Sesiones de usuario (están en el menú del Admin pero no tienen handoff); documentar los `vm-*` nuevos en el skill `design-system`.
