@@ -9,7 +9,11 @@ using Microsoft.Extensions.Logging;
 using Castle.Facilities.Logging;
 using Abp.AspNetCore;
 using Abp.AspNetCore.Mvc.Antiforgery;
-using Abp.Castle.Logging.Log4Net;
+using Castle.Services.Logging.SerilogIntegration;
+using Serilog;
+using StarterKit.Project.Logging;
+using Abp.Runtime.Session;
+using Microsoft.AspNetCore.Http;
 using Abp.Extensions;
 using StarterKit.Project.Configuration;
 using StarterKit.Project.Identity;
@@ -17,6 +21,8 @@ using Abp.AspNetCore.SignalR.Hubs;
 using Microsoft.Extensions.Hosting;
 using Microsoft.OpenApi.Models;
 using System.IO;
+using System.Net;
+using Microsoft.AspNetCore.HttpOverrides;
 
 namespace StarterKit.Project.Web.Host.Startup
 {
@@ -48,6 +54,8 @@ namespace StarterKit.Project.Web.Host.Startup
 
             services.AddSignalR();
 
+            ConfigureForwardedHeaders(services);
+
             // Configure CORS for angular2 UI
             services.AddCors(
                 options => options.AddPolicy(
@@ -63,6 +71,7 @@ namespace StarterKit.Project.Web.Host.Startup
                         .AllowAnyHeader()
                         .AllowAnyMethod()
                         .AllowCredentials()
+                        .WithExposedHeaders(CorrelationIdMiddleware.HeaderName)
                 )
             );
 
@@ -71,18 +80,39 @@ namespace StarterKit.Project.Web.Host.Startup
 
             // Configure Abp and Dependency Injection
             services.AddAbpWithoutCreatingServiceProvider<ProjectWebHostModule>(
-                // Configure Log4Net logging
+                // El ILogger de ABP/Castle escribe en Serilog
                 options => options.IocManager.IocContainer.AddFacility<LoggingFacility>(
-                    f => f.UseAbpLog4Net().WithConfig(_hostingEnvironment.IsDevelopment()
-                        ? "log4net.config"
-                        : "log4net.Production.config"
-                    )
+                    f => f.LogUsing(new SerilogFactory(Log.Logger))
                 )
             );
         }
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env, ILoggerFactory loggerFactory)
         {
+            app.UseForwardedHeaders(); // IP/esquema reales detrás de nginx (antes de todo lo que lee RemoteIpAddress)
+
+            app.UseMiddleware<CorrelationIdMiddleware>(); // X-Correlation-Id + LogContext
+
+            // Un log por request (sin cuerpos), enriquecido con usuario, tenant e IP.
+            app.UseSerilogRequestLogging(options =>
+            {
+                options.GetLevel = (httpContext, elapsed, ex) =>
+                    ex != null || httpContext.Response.StatusCode >= 500
+                        ? Serilog.Events.LogEventLevel.Error
+                        : IsNoisyPath(httpContext.Request.Path)
+                            ? Serilog.Events.LogEventLevel.Debug
+                            : Serilog.Events.LogEventLevel.Information;
+
+                options.EnrichDiagnosticContext = (diagnosticContext, httpContext) =>
+                {
+                    var session = httpContext.RequestServices.GetService<IAbpSession>();
+                    diagnosticContext.Set("CorrelationId", httpContext.Items[CorrelationIdMiddleware.ItemKey]);
+                    diagnosticContext.Set("UserId", session?.UserId);
+                    diagnosticContext.Set("TenantId", session?.TenantId);
+                    diagnosticContext.Set("ClientIp", httpContext.Connection.RemoteIpAddress?.ToString());
+                };
+            });
+
             app.UseAbp(options => { options.UseAbpRequestLocalization = false; }); // Initializes ABP framework.
 
             app.UseCors(_defaultCorsPolicyName); // Enable CORS!
@@ -116,6 +146,47 @@ namespace StarterKit.Project.Web.Host.Startup
                 options.DisplayRequestDuration(); // Controls the display of the request duration (in milliseconds) for "Try it out" requests.
             }); // URL: /swagger
         }
+
+        /// <summary>
+        /// Honra X-Forwarded-For / X-Forwarded-Proto sólo de proxies de confianza.
+        /// <c>App:ForwardedHeaders:KnownProxies</c> (IPs) y <c>App:ForwardedHeaders:KnownNetworks</c> (CIDR) separados por coma;
+        /// si ambos están vacíos se confía en loopback y rangos privados (red de Docker: 172.16/12, 10/8, 192.168/16).
+        /// </summary>
+        private void ConfigureForwardedHeaders(IServiceCollection services)
+        {
+            services.Configure<ForwardedHeadersOptions>(options =>
+            {
+                options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+                options.KnownProxies.Clear();
+                options.KnownNetworks.Clear();
+
+                var proxies = SplitList(_appConfiguration["App:ForwardedHeaders:KnownProxies"]);
+                var networks = SplitList(_appConfiguration["App:ForwardedHeaders:KnownNetworks"]);
+
+                if (proxies.Length == 0 && networks.Length == 0)
+                {
+                    proxies = new[] { "127.0.0.1", "::1" };
+                    networks = new[] { "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16" };
+                }
+
+                foreach (var proxy in proxies)
+                {
+                    options.KnownProxies.Add(IPAddress.Parse(proxy));
+                }
+
+                foreach (var network in networks)
+                {
+                    var parts = network.Split('/');
+                    options.KnownNetworks.Add(new Microsoft.AspNetCore.HttpOverrides.IPNetwork(IPAddress.Parse(parts[0]), int.Parse(parts[1])));
+                }
+            });
+        }
+
+        private static string[] SplitList(string value) =>
+            (value ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+        private static bool IsNoisyPath(PathString path) =>
+            path.StartsWithSegments("/swagger") || path.StartsWithSegments("/health") || path.StartsWithSegments("/signalr");
 
         private void ConfigureSwagger(IServiceCollection services)
         {

@@ -16,6 +16,7 @@
   <ItemGroup>
     <PackageReference Include="Abp.AutoMapper" Version="9.4.1" />
     <PackageReference Include="Abp.ZeroCore.EntityFrameworkCore" Version="9.4.1" />
+    <PackageReference Include="Serilog" Version="3.1.1" />
     <PackageReference Include="Castle.Windsor.MsDependencyInjection" Version="4.1.0" />
   </ItemGroup>
 </Project>

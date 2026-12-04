@@ -13,6 +13,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\StarterKit.Project.Application\StarterKit.Project.Application.csproj" />
     <ProjectReference Include="..\..\src\StarterKit.Project.EntityFrameworkCore\StarterKit.Project.EntityFrameworkCore.csproj" />
+    <ProjectReference Include="..\..\src\StarterKit.Project.Web.Core\StarterKit.Project.Web.Core.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
