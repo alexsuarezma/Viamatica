@@ -1,0 +1,163 @@
+@if (canApprove && pendingCount() > 0) {
+  <div class="alert alert-dismissible bg-light-warning border border-warning border-dashed d-flex align-items-center gap-4 p-5 mb-6" role="status">
+    <i class="ki-outline ki-information-5 fs-2hx text-warning"></i>
+    <span class="fw-semibold text-gray-800 flex-grow-1">{{ l('Users.PendingBanner', pendingCount()) }}</span>
+    <button type="button" class="btn btn-sm btn-warning" (click)="showPending()">{{ l('Users.ShowPending') }}</button>
+  </div>
+}
+@if (!isAdminView) {
+  <div class="alert bg-light-primary border border-primary border-dashed d-flex align-items-center gap-4 p-5 mb-6" role="note">
+    <i class="ki-outline ki-information-2 fs-2hx text-primary"></i>
+    <span class="fw-semibold text-gray-800">{{ l('Users.SupervisorBanner') }}</span>
+  </div>
+}
+
+<div class="card">
+  <div class="card-body pt-0">
+    <vm-page-toolbar [(search)]="search" [placeholder]="l('Users.SearchPlaceholder')" (searchSubmit)="applyFilters()">
+      <ng-container filters>
+        <div class="w-175px">
+          <vm-select
+            inputId="usersStatusFilter"
+            [options]="statusOptions()"
+            [placeholder]="l('Users.AllStatuses')"
+            [attr.aria-label]="l('Users.Status')"
+            [ngModel]="statusId()"
+            (ngModelChange)="onStatusFilter($event)"
+          ></vm-select>
+        </div>
+        @if (roleOptions().length) {
+          <div class="w-175px">
+            <vm-select
+              inputId="usersRoleFilter"
+              [options]="roleOptions()"
+              [placeholder]="l('Users.AllRoles')"
+              [attr.aria-label]="l('Users.Role')"
+              [ngModel]="roleName()"
+              (ngModelChange)="onRoleFilter($event)"
+            ></vm-select>
+          </div>
+        }
+        @if (isAdminView) {
+          <div class="form-check form-check-custom form-check-solid">
+            <input
+              class="form-check-input"
+              type="checkbox"
+              id="usersLockedFilter"
+              [checked]="lockedOnly()"
+              (change)="onLockedFilter($any($event.target).checked)"
+            />
+            <label class="form-check-label fw-semibold text-gray-700" for="usersLockedFilter">{{ l('Users.WithTemporaryLock') }}</label>
+          </div>
+        }
+        @if (hasFilters()) {
+          <button type="button" class="btn btn-sm btn-light" (click)="clearFilters()">
+            <i class="ki-outline ki-filter-remove fs-4"></i> {{ l('Users.ClearFilters') }}
+          </button>
+        }
+      </ng-container>
+      <ng-container actions>
+        @if (canCreate) {
+          <button type="button" class="btn btn-primary" (click)="create()">
+            <i class="ki-outline ki-plus fs-2"></i> {{ l('Users.NewUser') }}
+          </button>
+        }
+      </ng-container>
+    </vm-page-toolbar>
+
+    <vm-data-grid
+      [columns]="columns"
+      [rows]="rows()"
+      [total]="total()"
+      [loading]="loading()"
+      [error]="error()"
+      [page]="page()"
+      [pageSize]="pageSize"
+      rowKey="id"
+      emptyIcon="ki-people"
+      [emptyTitle]="l('Users.NoResults')"
+      (pageChange)="onPageChange($event)"
+      (retry)="load()"
+    >
+      <ng-template vmCell="user" let-row>
+        <div class="d-flex flex-column">
+          <span class="text-gray-800 fw-bold">{{ row.userName }}</span>
+          <span class="text-muted fs-7">{{ row.fullName }}</span>
+        </div>
+      </ng-template>
+      <ng-template vmCell="roleName" let-row>{{ roleLabel(row.roleName) }}</ng-template>
+      <ng-template vmCell="status" let-row>
+        <div class="d-flex flex-column align-items-start gap-1">
+          <vm-status-badge [status]="row.statusId" [label]="row.statusDescription"></vm-status-badge>
+          @if (row.isLockedOut) {
+            <span class="text-danger fs-8 fw-semibold"><i class="ki-outline ki-lock fs-7 text-danger"></i> {{ l('Users.TemporaryLock') }}</span>
+          }
+        </div>
+      </ng-template>
+      <ng-template vmCell="session" let-row>
+        <span class="d-inline-flex align-items-center gap-2">
+          <span class="bullet bullet-dot h-8px w-8px" [class.bg-success]="row.hasActiveSession" [class.bg-gray-400]="!row.hasActiveSession"></span>
+          {{ row.hasActiveSession ? l('Users.SessionActive') : l('Users.NoSession') }}
+        </span>
+      </ng-template>
+      <ng-template vmCell="creatorUserName" let-row>{{ row.creatorUserName || '—' }}</ng-template>
+      <ng-template vmCell="creationTime" let-row>{{ formatDate(row.creationTime) }}</ng-template>
+      <ng-template vmCell="approval" let-row>
+        @if (row.statusId === status.rejected) {
+          <span class="text-danger fs-7">{{ row.rejectionReason }}</span>
+        } @else if (row.approverUserName) {
+          <span class="fs-7">{{ l('Users.ApprovedBy', row.approverUserName, formatDate(row.approvalTime)) }}</span>
+        } @else {
+          <span class="text-muted">—</span>
+        }
+      </ng-template>
+
+      <ng-template vmRowActions let-row>
+        <div class="d-flex justify-content-end flex-wrap gap-2">
+          @if (!isAdminView || row.statusId === status.rejected) {
+            <button type="button" class="btn btn-sm btn-icon btn-light btn-active-light-primary" [attr.aria-label]="l('Users.View')" [title]="l('Users.View')" (click)="view(row)">
+              <i class="ki-outline ki-eye fs-5"></i>
+            </button>
+          } @else if (isSelf(row)) {
+            <span class="text-muted fs-7" [title]="l('CannotModifyProtectedUser')"><i class="ki-outline ki-shield-tick fs-4"></i></span>
+          } @else {
+            @if (row.statusId === status.pending && canApprove) {
+              <button type="button" class="btn btn-sm btn-primary" [disabled]="busyId() === row.id" (click)="approve(row)">{{ l('Users.Approve') }}</button>
+              <button type="button" class="btn btn-sm btn-light-danger" [disabled]="busyId() === row.id" (click)="reject(row)">{{ l('Users.Reject') }}</button>
+            }
+            @if ((row.statusId === status.active || row.statusId === status.inactive) && canEdit) {
+              <button type="button" class="btn btn-sm btn-icon btn-light btn-active-light-primary" [attr.aria-label]="l('Edit')" [title]="l('Edit')" [disabled]="busyId() === row.id" (click)="edit(row)">
+                <i class="ki-outline ki-pencil fs-5"></i>
+              </button>
+            }
+            @if (canChangeStatus) {
+              @if (row.statusId === status.blocked || row.isLockedOut) {
+                <button type="button" class="btn btn-sm btn-light-warning" [disabled]="busyId() === row.id" (click)="unlock(row)">
+                  <i class="ki-outline ki-lock-2 fs-5"></i> {{ l('Users.Unlock') }}
+                </button>
+              }
+              @if (row.statusId === status.active) {
+                <button type="button" class="btn btn-sm btn-icon btn-light btn-active-light-warning" [attr.aria-label]="l('Users.Deactivate')" [title]="l('Users.Deactivate')" [disabled]="busyId() === row.id" (click)="deactivate(row)">
+                  <i class="ki-outline ki-toggle-off-circle fs-5"></i>
+                </button>
+                <button type="button" class="btn btn-sm btn-icon btn-light btn-active-light-danger" [attr.aria-label]="l('Users.Block')" [title]="l('Users.Block')" [disabled]="busyId() === row.id" (click)="block(row)">
+                  <i class="ki-outline ki-lock fs-5"></i>
+                </button>
+              }
+              @if (row.statusId === status.inactive) {
+                <button type="button" class="btn btn-sm btn-light-success" [disabled]="busyId() === row.id" (click)="activate(row)">
+                  <i class="ki-outline ki-toggle-on-circle fs-5"></i> {{ l('Users.Activate') }}
+                </button>
+              }
+            }
+            @if (row.statusId === status.active && canDelete) {
+              <button type="button" class="btn btn-sm btn-icon btn-light-danger" [attr.aria-label]="l('Delete')" [title]="l('Delete')" [disabled]="busyId() === row.id" (click)="remove(row)">
+                <i class="ki-outline ki-trash fs-5"></i>
+              </button>
+            }
+          }
+        </div>
+      </ng-template>
+    </vm-data-grid>
+  </div>
+</div>

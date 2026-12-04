@@ -1,0 +1,29 @@
+<form autocomplete="off" [formGroup]="form" (ngSubmit)="save()" novalidate>
+  <vm-modal-header
+    [title]="l('DeskAssignments.AssignAdvisor')"
+    [subtitle]="deskName"
+    icon="ki-user-tick"
+    (onCloseClick)="bsModalRef.hide()"
+  ></vm-modal-header>
+
+  <div class="modal-body px-8 py-7 d-flex flex-column gap-5 border-top border-gray-200">
+    @if (options().length === 0) {
+      <vm-empty-state icon="ki-people" [title]="l('DeskAssignments.NoAvailableAdvisors')" [message]="l('DeskAssignments.AvailableHint')"></vm-empty-state>
+    } @else {
+      <vm-form-field label="DeskAssignments.Advisor" [required]="true" forId="assignAdvisorUser" [control]="form.controls.userId">
+        <vm-select inputId="assignAdvisorUser" formControlName="userId" [options]="options()" [placeholder]="l('DeskAssignments.SelectAdvisor')"></vm-select>
+      </vm-form-field>
+    }
+    <div class="d-flex gap-2 text-gray-600 fs-7">
+      <i class="ki-outline ki-information-2 fs-5"></i>
+      <span>{{ l('DeskAssignments.OneDeskHint') }}</span>
+    </div>
+  </div>
+
+  <vm-modal-footer
+    [saveLabel]="l('DeskAssignments.Assign')"
+    [saving]="saving()"
+    [saveDisabled]="options().length === 0"
+    (onCancelClick)="bsModalRef.hide()"
+  ></vm-modal-footer>
+</form>

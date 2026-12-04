@@ -1,0 +1,26 @@
+<form autocomplete="off" [formGroup]="form" (ngSubmit)="save()" novalidate>
+  <vm-modal-header
+    [title]="isEdit ? l('FrontDesks.EditDesk') : l('FrontDesks.NewDesk')"
+    icon="ki-shop"
+    (onCloseClick)="bsModalRef.hide()"
+  ></vm-modal-header>
+
+  <div class="modal-body px-8 py-7 d-flex flex-column gap-6 border-top border-gray-200" [vmBusy]="loading()">
+    <vm-form-field label="FrontDesks.Name" [required]="true" forId="frontDeskName" [hint]="l('FrontDesks.NameHint')" [control]="form.controls.name">
+      <vm-input inputId="frontDeskName" formControlName="name" [maxlength]="nameMax"></vm-input>
+    </vm-form-field>
+
+    <div>
+      <vm-switch inputId="frontDeskActive" formControlName="isActive" [label]="l('FrontDesks.Active')"></vm-switch>
+      <div class="form-text text-gray-600 fs-7 mt-2">{{ l('FrontDesks.ActiveHint') }}</div>
+    </div>
+  </div>
+
+  <vm-modal-footer
+    [saveLabel]="isEdit ? l('SaveChanges') : l('Create')"
+    [showRequiredNote]="true"
+    [saving]="saving()"
+    [saveDisabled]="loading()"
+    (onCancelClick)="bsModalRef.hide()"
+  ></vm-modal-footer>
+</form>

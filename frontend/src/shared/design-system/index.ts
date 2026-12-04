@@ -23,6 +23,7 @@ export * from './modal/vm-modal-header.component';
 export * from './modal/vm-modal-footer.component';
 export * from './password-requirements/vm-password-requirements.component';
 export * from './desk-session-badge/vm-desk-session-badge.component';
+export * from './desk-card/vm-desk-card.component';
 
 import { VmBusyDirective } from './loading/vm-busy.directive';
 import { VmLoadingBarComponent } from './loading/vm-loading-bar.component';
@@ -44,6 +45,7 @@ import { VmPasswordRequirementsComponent } from './password-requirements/vm-pass
 import { VmDeskSessionBadgeComponent } from './desk-session-badge/vm-desk-session-badge.component';
 import { VmCatalogPageComponent } from './catalog-page/vm-catalog-page.component';
 import { VmCatalogEditModalComponent } from './catalog-edit-modal/vm-catalog-edit-modal.component';
+import { VmDeskCardComponent } from './desk-card/vm-desk-card.component';
 
 /** Todos los componentes y directivas standalone, para `imports: [...VM_DESIGN_SYSTEM]` o `SharedModule`. */
 export const VM_DESIGN_SYSTEM = [
@@ -67,7 +69,8 @@ export const VM_DESIGN_SYSTEM = [
   VmPasswordRequirementsComponent,
   VmDeskSessionBadgeComponent,
   VmCatalogPageComponent,
-  VmCatalogEditModalComponent
+  VmCatalogEditModalComponent,
+  VmDeskCardComponent
 ] as const;
 
 // F4-09: catálogo genérico
