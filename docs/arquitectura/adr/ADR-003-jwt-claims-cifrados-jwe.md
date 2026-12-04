@@ -24,7 +24,7 @@ Además, el dashboard pide indicadores de "sesión activa o inactiva". También 
    - `MapInboundClaims = false` (conserva los nombres de claims que ABP espera);
    - `UseSecurityTokenValidators = false` (usa `JsonWebTokenHandler`).
 3. **Sesiones (`UserSession`).**
-   - `Authenticate` crea una fila con `TokenId = jti`, `IssuedTime`, `ExpirationTime` e IP.
+   - `Authenticate` crea una fila `UserSession` (PK `Guid`) con `Jti`, `LoginTime`, `ExpirationTime`, IP y user agent.
    - `JwtBearerEvents.OnTokenValidated` rechaza el token (401) si su `jti` está revocado o tiene logout. Usa una caché corta en memoria para no consultar la BD en cada request.
    - Eventos que revocan:
      - `TokenAuth/Logout`, que además cierra la `DeskSession` del usuario;

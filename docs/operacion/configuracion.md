@@ -19,6 +19,8 @@ Los `appsettings*.json` versionados **no contienen credenciales**: los secretos 
 | `Encryption__Key` | Sí (API, Migrator, con cifrado de campos) | AES-256 de correo e identificación; igual en ambos, perderla = perder datos |
 | `App__PassPhrase` | Sí (API, Migrator) | Frase de paso de ABP (settings cifrados). Si falta, el proceso no arranca |
 | `App__AdminPassword` | Sí (seed, sólo al crear o renombrar el admin) | Contraseña inicial de `administrador01`. Debe cumplir la regla de contraseña (10–30, mayúscula, minúscula, dígito y especial). Si `administrador01` ya existe no se usa ni se cambia. Si el seed necesita crear/renombrar el admin y falta o es inválida, el Migrator/API falla con un mensaje claro |
+| `App__SeedDemoData` | No | `true` siembra datos demo (`supervisor01`, `asesor0001`, `asesor0002`, 3 puntos con un asesor en el 1 y otro en el 2, 3 planes con beneficios, 5 socios). Cualquier otro valor o ausente = sin demo. Idempotente |
+| `App__DemoUserPassword` | No (sólo con demo) | Contraseña de los 3 usuarios demo; misma regla que `App__AdminPassword`. Si falta, la demo se crea sin usuarios (advertencia en el log); si es inválida, el seed falla con un mensaje claro. Nunca en código |
 | `App__ServerRootAddress` | No | URL pública de la API |
 | `App__ClientRootAddress` | No | URL del front (enlaces de correo) |
 | `App__CorsOrigins` | No | Orígenes CORS separados por coma |

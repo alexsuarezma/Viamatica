@@ -129,9 +129,10 @@ namespace StarterKit.Project.Tests.Users
 
             UsingDbContext(null, context =>
             {
-                context.Users.IgnoreQueryFilters()
-                    .Single(u => u.TenantId == null && u.UserName == StaticUserNames.LegacyAdmin)
-                    .IsActive.ShouldBeFalse();
+                var hostAdmin = context.Users.IgnoreQueryFilters()
+                    .Single(u => u.TenantId == null && u.UserName == StaticUserNames.LegacyAdmin);
+                hostAdmin.IsActive.ShouldBeFalse();
+                hostAdmin.StatusId.ShouldBe(StarterKit.Project.App.Security.UserStatuses.UserStatusIds.Inactive);
             });
         }
 

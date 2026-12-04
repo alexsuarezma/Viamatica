@@ -19,6 +19,10 @@ namespace StarterKit.Project
         {
             Configuration.Auditing.IsEnabledForAnonymousUsers = true;
 
+            // S-03: los instantes (*Time) se guardan en UTC. Sin esto Clock.Now es la hora local del servidor y las funciones
+            // SQL (que comparan con now() AT TIME ZONE 'UTC') verían sesiones de punto con 5 h de atraso.
+            Clock.Provider = ClockProviders.Utc;
+
             // Declare entity types
             Configuration.Modules.Zero().EntityTypes.Tenant = typeof(Tenant);
             Configuration.Modules.Zero().EntityTypes.Role = typeof(Role);

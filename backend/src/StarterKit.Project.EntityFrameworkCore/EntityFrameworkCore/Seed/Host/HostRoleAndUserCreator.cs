@@ -4,6 +4,7 @@ using Abp.Authorization;
 using Abp.Authorization.Roles;
 using Abp.Authorization.Users;
 using Abp.MultiTenancy;
+using StarterKit.Project.App.Security.UserStatuses;
 using StarterKit.Project.Authorization;
 using StarterKit.Project.Authorization.Roles;
 using StarterKit.Project.Authorization.Users;
@@ -64,12 +65,13 @@ namespace StarterKit.Project.EntityFrameworkCore.Seed.Host
             }
 
             // Sin multi-tenancy no se necesita un administrador host: todo corre en el tenant Default.
-            // Si una instalación previa dejó el "admin" host de la plantilla (clave conocida), se desactiva.
+            // Si una instalación previa dejó el "admin" host de la plantilla (clave conocida), se pasa a INA
+            // (IsActive se deriva del estado; no se toca directamente).
             var legacyHostAdmin = _context.Users.IgnoreQueryFilters()
-                .FirstOrDefault(u => u.TenantId == null && u.UserName == StaticUserNames.LegacyAdmin && u.IsActive);
+                .FirstOrDefault(u => u.TenantId == null && u.UserName == StaticUserNames.LegacyAdmin && u.StatusId == UserStatusIds.Active);
             if (legacyHostAdmin != null)
             {
-                legacyHostAdmin.IsActive = false;
+                legacyHostAdmin.ChangeStatus(UserStatusIds.Inactive);
                 _context.SaveChanges();
             }
         }

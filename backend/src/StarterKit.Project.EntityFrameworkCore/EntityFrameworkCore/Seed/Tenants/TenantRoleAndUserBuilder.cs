@@ -1,13 +1,10 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
-using Abp.Authorization;
-using Abp.Authorization.Roles;
 using Abp.Authorization.Users;
-using Abp.MultiTenancy;
-using StarterKit.Project.Authorization;
 using StarterKit.Project.Authorization.Roles;
 using StarterKit.Project.Authorization.Users;
 
@@ -33,42 +30,11 @@ namespace StarterKit.Project.EntityFrameworkCore.Seed.Tenants
 
         private void CreateRolesAndUsers()
         {
-            // Admin role
+            // Roles estáticos (Admin, Supervisor, Asesor) y sus permisos según RolePermissionMatrix (sin "grant all").
+            var roles = EnsureStaticRoles();
+            new RolePermissionSyncBuilder(_context, _tenantId).Sync();
 
-            var adminRole = _context.Roles.IgnoreQueryFilters().FirstOrDefault(r => r.TenantId == _tenantId && r.Name == StaticRoleNames.Tenants.Admin);
-            if (adminRole == null)
-            {
-                adminRole = _context.Roles.Add(new Role(_tenantId, StaticRoleNames.Tenants.Admin, StaticRoleNames.Tenants.Admin) { IsStatic = true }).Entity;
-                _context.SaveChanges();
-            }
-
-            // Grant all permissions to admin role
-
-            var grantedPermissions = _context.Permissions.IgnoreQueryFilters()
-                .OfType<RolePermissionSetting>()
-                .Where(p => p.TenantId == _tenantId && p.RoleId == adminRole.Id)
-                .Select(p => p.Name)
-                .ToList();
-
-            var permissions = PermissionFinder
-                .GetAllPermissions(new ProjectAuthorizationProvider())
-                .Where(p => p.MultiTenancySides.HasFlag(MultiTenancySides.Tenant) &&
-                            !grantedPermissions.Contains(p.Name))
-                .ToList();
-
-            if (permissions.Any())
-            {
-                _context.Permissions.AddRange(
-                    permissions.Select(permission => new RolePermissionSetting
-                    {
-                        TenantId = _tenantId,
-                        Name = permission.Name,
-                        IsGranted = true,
-                        RoleId = adminRole.Id
-                    })
-                );
-                _context.SaveChanges();
-            }
+            var adminRole = roles[StaticRoleNames.Tenants.Admin];
 
             // Admin user: administrador01 (renombra el "admin" de la plantilla si aún existe)
 
@@ -103,11 +69,55 @@ namespace StarterKit.Project.EntityFrameworkCore.Seed.Tenants
             adminUser.Password = hasher.HashPassword(adminUser, GetValidAdminPassword());
             adminUser.IsEmailConfirmed = true;
             adminUser.IsActive = true;
+            adminUser.IsLockoutEnabled = true;
 
             _context.Users.Add(adminUser);
             _context.SaveChanges();
 
             EnsureAdminRole(adminUser, adminRole);
+        }
+
+        private Dictionary<string, Role> EnsureStaticRoles()
+        {
+            var definitions = new[]
+            {
+                (Name: StaticRoleNames.Tenants.Admin, DisplayName: StaticRoleNames.Tenants.AdminDisplayName),
+                (Name: StaticRoleNames.Tenants.Supervisor, DisplayName: StaticRoleNames.Tenants.SupervisorDisplayName),
+                (Name: StaticRoleNames.Tenants.Advisor, DisplayName: StaticRoleNames.Tenants.AdvisorDisplayName)
+            };
+
+            var roles = new Dictionary<string, Role>(StringComparer.Ordinal);
+            foreach (var (name, displayName) in definitions)
+            {
+                var role = _context.Roles.IgnoreQueryFilters().FirstOrDefault(r => r.TenantId == _tenantId && r.Name == name);
+                if (role == null)
+                {
+                    // Ningún rol nuevo es "por defecto": el rol de cada usuario se asigna explícitamente (S-07).
+                    role = _context.Roles.Add(new Role(_tenantId, name, displayName) { IsStatic = true }).Entity;
+                    role.SetNormalizedName();
+                }
+                else
+                {
+                    role.IsStatic = true;
+                    if (role.IsDeleted)
+                    {
+                        role.IsDeleted = false;
+                        role.DeletionTime = null;
+                        role.DeleterUserId = null;
+                    }
+
+                    // Sólo se corrige el nombre para mostrar heredado de la plantilla (igual al Name), no uno editado.
+                    if (role.DisplayName == role.Name && role.DisplayName != displayName)
+                    {
+                        role.DisplayName = displayName;
+                    }
+                }
+
+                roles[name] = role;
+            }
+
+            _context.SaveChanges();
+            return roles;
         }
 
         private void EnsureAdminRole(User user, Role adminRole)

@@ -24,6 +24,8 @@ namespace StarterKit.Project.Web.Host.Startup
 
             // El seed usa la configuración de ESTE proceso (misma que el resto del host), no otro archivo.
             entityFrameworkModule.AdminPassword = _appConfiguration[AdminSeedSettings.ConfigurationKey];
+            entityFrameworkModule.SeedDemoData = _appConfiguration[DemoSeedSettings.SeedDemoDataKey];
+            entityFrameworkModule.DemoUserPassword = _appConfiguration[DemoSeedSettings.DemoUserPasswordKey];
             entityFrameworkModule.EncryptionKey = _appConfiguration[FieldEncryptionConsts.ConfigurationKey];
             entityFrameworkModule.CommandTimeout = _appConfiguration[StoredProcedureOptions.ConfigurationKey];
         }

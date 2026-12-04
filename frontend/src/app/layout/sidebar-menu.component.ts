@@ -47,13 +47,13 @@ export class SidebarMenuComponent extends AppComponentBase implements OnInit {
                 this.l('Roles'),
                 '/app/roles',
                 'ki-outline ki-shield-tick',
-                'Pages.Roles'
+                'Pages.Security.Roles'
             ),
             new MenuItem(
                 this.l('Users'),
                 '/app/users',
                 'ki-outline ki-people',
-                'Pages.Users'
+                'Pages.Security.Users'
             )
         ];
     }

@@ -18,13 +18,13 @@ import { AppComponent } from './app.component';
                     {
                         path: 'users',
                         loadChildren: () => import('./users/users.module').then((m) => m.UsersModule),
-                        data: { permission: 'Pages.Users' },
+                        data: { permission: 'Pages.Security.Users' },
                         canActivate: [AppRouteGuard]
                     },
                     {
                         path: 'roles',
                         loadChildren: () => import('./roles/roles.module').then((m) => m.RolesModule),
-                        data: { permission: 'Pages.Roles' },
+                        data: { permission: 'Pages.Security.Roles' },
                         canActivate: [AppRouteGuard]
                     },
                     {
@@ -34,7 +34,7 @@ import { AppComponent } from './app.component';
                             import('@shared/design-system/showcase/design-system-showcase.component').then(
                                 (m) => m.DesignSystemShowcaseComponent
                             ),
-                        data: { permission: 'Pages.Roles' },
+                        data: { permission: 'Pages.Security.Roles' },
                         canActivate: [AppRouteGuard]
                     },
                     {

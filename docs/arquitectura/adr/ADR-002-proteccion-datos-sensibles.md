@@ -22,7 +22,7 @@ El enunciado exige: "La contraseña, identificación y correo de los usuarios de
      - salida `enc:v1:` + Base64(IV ‖ cifrado).
    - El mismo texto plano siempre produce el mismo cifrado. Por eso funcionan la **igualdad**, los **índices únicos** y el login por correo normalizado.
    - `EncryptedStringConverter` (EF `ValueConverter`) cifra al escribir y descifra al leer. El dominio y los DTOs ven el valor claro.
-   - Columnas `varchar(512)`.
+   - Columnas `varchar(1100)` (el formato SIV autenticado con prefijo `enc:v1:` ocupa más que el texto plano; F1-04).
    - Se aplica a `Users.EmailAddress`, `Users.NormalizedEmailAddress`, `Users.Identification`, `UserAccounts.EmailAddress` y `UserLoginAttempts.UserNameOrEmailAddress`. Si se confirma S-39, también a `Members.Identification` y `Members.Email`.
    - Para el VO `Identification` se compone un solo converter: VO ↔ string cifrado.
 3. **Clave.**
@@ -42,7 +42,7 @@ El enunciado exige: "La contraseña, identificación y correo de los usuarios de
 - **−** Sólo se puede buscar por **igualdad**: nada de `Contains`, `LIKE`, `StartsWith` ni orden alfabético sobre esas columnas. Hay que quitar `EmailAddress.Contains` del filtro de usuarios de la plantilla. Los filtros de texto buscan por nombre y apellido.
 - **−** El cifrado determinístico revela cuándo dos filas tienen el mismo valor (análisis de frecuencia). Se acepta porque esa igualdad es justamente lo que se necesita para la unicidad.
 - **−** **Perder `Encryption__Key` es perder los datos.** Hay que respaldarla fuera del repositorio. Rotarla exige una migración de re-cifrado.
-- **−** Las columnas crecen a 512 y no se pueden usar índices de rango.
+- **−** Las columnas crecen a 1100 y no se pueden usar índices de rango.
 
 ## Alternativas consideradas
 

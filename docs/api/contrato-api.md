@@ -1,6 +1,6 @@
-# Contrato de API — v0
+# Contrato de API — v1
 
-> Versión **v0** — F0-04 (solution-architect) · 2026-12-04. Es una propuesta para las fases F2/F3: los backend-developers la implementan y la ajustan, y la versión **v1** se congela en el gate G2.
+> Versión **v1** — congelada en el gate G2 (2026-12-04) sobre la v0 de F0-04. Las decisiones de §9 quedaron cerradas; los cambios posteriores se anotan en este documento.
 > Relacionado: [criterios de aceptación](../requisitos/criterios-aceptacion.md) · [supuestos](../requisitos/supuestos.md) · [modelo de dominio](../arquitectura/modelo-dominio.md) · ADR-003 (JWE).
 
 ## 1. Convenciones
@@ -28,11 +28,11 @@
     - sin token o token inválido → **401**;
     - sin permiso → **403**;
     - entidad no encontrada → **404**;
-    - `UserFriendlyException` (regla de negocio) → **500** con `error.message` localizado.
-  - ⚠ Postman/QA deben asertar `success=false` y el mensaje, no sólo el status. Si se quiere 400 para las reglas de negocio, hace falta un filtro de excepciones propio (decisión de F3-01).
+    - `UserFriendlyException` / `BusinessRuleException` (regla de negocio) → **400** con `error.message` localizado (filtro propio, decisión G2).
+  - Postman/QA asertan status **400**, `success=false` y el mensaje.
 - **Paginación:** `SkipCount`, `MaxResultCount` (máx. 1000), `Sorting` → `PagedResultDto<T> { totalCount, items }`.
 - **Tipos:**
-  - fechas de negocio `date` como `"yyyy-MM-dd"` (`DateOnly`, o `DateTime` sólo fecha si NSwag lo requiere);
+  - fechas de negocio `date` como texto `"yyyy-MM-dd"` (`DateOnly`; en el front, `string`) — decisión G2;
   - instantes en ISO-8601 UTC (`"2026-12-04T15:30:00Z"`); la UI los muestra en hora de Guayaquil;
   - montos `decimal` con 2 decimales.
 - **DTOs:** heredan `EntityDto<int?>` (`EntityDto<long?>` para usuarios). `CreateOrEdit` decide por `Id.HasValue`.
@@ -213,7 +213,7 @@ Ruta base: `/api/services/app/UserSession`.
 | GetAll | GET | `GetUserSessionsInput { userId?: long, onlyActive: bool } : PagedAndSorted` | `PagedResultDto<UserSessionDto>` | `Pages.Security.UserSessions` | Admin |
 | Revoke | POST | `EntityDto<int>` | — | `.ChangeStatus` | Admin |
 
-- `UserSessionDto : EntityDto<int> { userId, userName, issuedTime, expirationTime, logoutTime?, revokedTime?, revokedByUserName?, clientIpAddress?, isActive }`
+- `UserSessionDto : EntityDto<Guid> { userId, userName, issuedTime, expirationTime, logoutTime?, revokedTime?, revokedByUserName?, clientIpAddress?, isActive }`
 - No se puede revocar la propia sesión actual (para eso está `Logout`).
 
 ### 3.6 `WelcomeAppService`
@@ -594,9 +594,9 @@ Notas:
 
 ---
 
-## 9. Pendiente para v1 (gate G2)
+## 9. Decisiones de v1 (gate G2)
 
-- Confirmar las preguntas P-01 a P-07 (`supuestos.md`) y ajustar la matriz y los DTOs.
-- Decidir el código HTTP de `UserFriendlyException` (500 por defecto de ABP vs 400 con un filtro propio).
-- Confirmar cómo serializa NSwag `DateOnly` (o usar `DateTime` sólo fecha).
-- Eventos SignalR, si se agregan (p. ej. refrescar la cola del asesor al emitir un turno). No forman parte de v0: la cola se refresca por consulta.
+- P-01 a P-07: resueltas por el usuario (ver `supuestos.md`).
+- Reglas de negocio → HTTP **400** (filtro propio sobre `UserFriendlyException`).
+- `DateOnly` se expone como texto `yyyy-MM-dd`; NSwag lo genera como `string`.
+- Sin SignalR en v1: la cola del asesor y el tablero de turnos se refrescan por consulta periódica.

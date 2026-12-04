@@ -6,6 +6,12 @@ namespace StarterKit.Project.Tests.App.Shared
     /// <summary>Reloj de negocio controlable para pruebas de reglas "del día". <see cref="Now"/> es hora de negocio.</summary>
     public class FakeBusinessClock : IBusinessClock
     {
+        /// <summary>Hora de negocio actual (UTC-5, Ecuador no tiene horario de verano). La usa el contenedor de pruebas.</summary>
+        public FakeBusinessClock()
+            : this(DateTime.UtcNow.AddHours(-5))
+        {
+        }
+
         public FakeBusinessClock(DateTime now)
         {
             Now = now;

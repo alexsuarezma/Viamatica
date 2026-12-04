@@ -27,6 +27,8 @@ namespace StarterKit.Project.Migrator
             );
 
             abpProjectNameEntityFrameworkModule.AdminPassword = _appConfiguration[AdminSeedSettings.ConfigurationKey];
+            abpProjectNameEntityFrameworkModule.SeedDemoData = _appConfiguration[DemoSeedSettings.SeedDemoDataKey];
+            abpProjectNameEntityFrameworkModule.DemoUserPassword = _appConfiguration[DemoSeedSettings.DemoUserPasswordKey];
             abpProjectNameEntityFrameworkModule.EncryptionKey = _appConfiguration[FieldEncryptionConsts.ConfigurationKey];
             abpProjectNameEntityFrameworkModule.CommandTimeout = _appConfiguration[StoredProcedureOptions.ConfigurationKey];
         }

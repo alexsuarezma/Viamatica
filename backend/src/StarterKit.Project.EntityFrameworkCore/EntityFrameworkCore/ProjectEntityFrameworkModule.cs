@@ -48,6 +48,12 @@ namespace StarterKit.Project.EntityFrameworkCore
         /// </summary>
         public string AdminPassword { get; set; }
 
+        /// <summary>Valor crudo de App:SeedDemoData leído por el host ("true" activa los datos demo).</summary>
+        public string SeedDemoData { get; set; }
+
+        /// <summary>Contraseña de los usuarios demo (App:DemoUserPassword) leída por el host. Nunca se muestra.</summary>
+        public string DemoUserPassword { get; set; }
+
         /// <summary>Clave maestra de cifrado (Encryption:Key, 32 bytes Base64) leída por el host. Nunca se muestra.</summary>
         public string EncryptionKey { get; set; }
 
@@ -63,7 +69,8 @@ namespace StarterKit.Project.EntityFrameworkCore
             IocManager.IocContainer.Register(
                 Component.For<IFieldEncryptor>().Instance(encryptor),
                 Component.For<StoredProcedureOptions>().Instance(StoredProcedureOptions.FromConfiguration(CommandTimeout)),
-                Component.For<AdminSeedSettings>().Instance(new AdminSeedSettings(AdminPassword)));
+                Component.For<AdminSeedSettings>().Instance(new AdminSeedSettings(AdminPassword)),
+                Component.For<DemoSeedSettings>().Instance(DemoSeedSettings.FromConfiguration(SeedDemoData, DemoUserPassword)));
 
             IocManager.RegisterAssemblyByConvention(typeof(ProjectEntityFrameworkModule).GetAssembly());
         }

@@ -6,6 +6,7 @@ using Abp.MultiTenancy;
 using Abp.Net.Mail;
 using Abp.Zero.Configuration;
 using PasswordComplexity = Abp.Zero.Configuration.AbpZeroSettingNames.UserManagement.PasswordComplexity;
+using UserLockOut = Abp.Zero.Configuration.AbpZeroSettingNames.UserManagement.UserLockOut;
 using StarterKit.Project.Authorization.Users;
 
 namespace StarterKit.Project.EntityFrameworkCore.Seed.Host
@@ -43,6 +44,11 @@ namespace StarterKit.Project.EntityFrameworkCore.Seed.Host
             AddSettingIfNotExists(PasswordComplexity.RequireLowercase, "true", tenantId);
             AddSettingIfNotExists(PasswordComplexity.RequireNonAlphanumeric, "true", tenantId);
             AddSettingIfNotExists(PasswordComplexity.RequireUppercase, "true", tenantId);
+
+            // Lockout temporal de ABP (S-11): 5 intentos fallidos bloquean 900 s; no cambia el estado del usuario.
+            AddSettingIfNotExists(UserLockOut.IsEnabled, "true", tenantId);
+            AddSettingIfNotExists(UserLockOut.MaxFailedAccessAttemptsBeforeLockout, "5", tenantId);
+            AddSettingIfNotExists(UserLockOut.DefaultAccountLockoutSeconds, "900", tenantId);
 
             // Si la plantilla dejó valores más débiles, se endurecen (nunca se relajan los más estrictos)
             UpgradeSetting(PasswordComplexity.RequiredLength, minLength, v => !int.TryParse(v, out var n) || n < UserValidationRules.PasswordMinLength);

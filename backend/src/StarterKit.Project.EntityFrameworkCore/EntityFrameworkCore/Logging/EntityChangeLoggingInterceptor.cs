@@ -283,6 +283,12 @@ namespace StarterKit.Project.EntityFrameworkCore.Logging
                 return true;
             }
 
+            // Tipos owned con datos personales (p. ej. EmergencyContact de Member: nombre y teléfono de un tercero).
+            if (entry.Metadata.IsOwned() && SensitiveDataRules.IsSensitiveName(entry.Metadata.ClrType.Name))
+            {
+                return true;
+            }
+
             // Columnas cifradas (correo, identificación): nunca se registra su valor.
             if (metadata.GetValueConverter()?.GetType().Name == "EncryptedStringConverter")
             {

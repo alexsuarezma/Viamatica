@@ -394,7 +394,7 @@ Contraseña con hash PBKDF2; correo e identificación con AES-256 determinístic
 
 - **CA1.** **Dado** un turno tomado (`ATE`), **cuando** el asesor identifica al socio (`IdentifyMember`), **entonces** la atención queda con `MemberId`.
 - **CA2.** **Dado** una atención `ATE` con socio, **cuando** el asesor la finaliza (`Complete`), **entonces** queda `FIN` con `EndTime`. Sin socio, la API rechaza con `MemberRequiredToComplete` (S-33).
-- **CA3.** **Dado** un turno en atención, **cuando** el asesor agrega un proceso `PAG` (`AddProcess`), **entonces** se crea otra atención `ATE` del mismo turno y socio.
+- **CA3.** **Dado** un turno cuya atención el asesor ya finalizó con el socio identificado, y sin otras atenciones `PEN` ni `ATE`, **cuando** el asesor agrega un proceso `PAG` (`AddProcess`), **entonces** se crea otra atención `ATE` del mismo turno y socio. Si no se cumple, la API rechaza con `AttentionProcessNotAllowed`. El front llama `Complete` y después `AddProcess`, para respetar "un asesor con una sola atención `ATE`" (ajuste de F2-01).
 - **CA4.** **Dado** un turno cuyo socio no se presentó, **cuando** el asesor anula la atención con motivo, **entonces** queda `ANU` y, si todas están `ANU`, el turno se ve como *Anulado*.
 - **CA5.** **Dado** una atención `FIN` o `ANU`, **cuando** se intenta finalizar o anular otra vez, **entonces** la API rechaza con `AttentionNotInProgress`.
 

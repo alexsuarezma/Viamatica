@@ -18,7 +18,7 @@
 - **Persistencia.**
   - Tablas físicas en plural, PascalCase y sin prefijo `Abp` (`modelBuilder.ChangeAbpTablePrefix("")`); columnas en PascalCase.
   - Configuración sólo en `EntityFrameworkCore/Configurations/{Modulo}/*Configuration.cs`, nunca con atributos en Core.
-- **Columnas cifradas** (ADR-002): `varchar(512)` con prefijo `enc:v1:`; sólo admiten igualdad.
+- **Columnas cifradas** (ADR-002): `varchar(1100)` con prefijo `enc:v1:`; sólo admiten igualdad.
 - **Tiempo** (S-03): instantes `*Time` en UTC (`timestamp`); fechas de negocio `*Date` como `date`, calculadas con `IBusinessClock` (America/Guayaquil).
 
 ## 2. Diagrama de entidades
@@ -77,10 +77,10 @@ erDiagram
         varchar(256) UserName UK "10-24, regla del enunciado"
         varchar(64) Name
         varchar(64) Surname
-        varchar(512) EmailAddress UK "cifrado enc:v1"
-        varchar(512) NormalizedEmailAddress "cifrado"
+        varchar(1100) EmailAddress UK "cifrado enc:v1"
+        varchar(1100) NormalizedEmailAddress "cifrado"
         varchar(128) Password "hash PBKDF2"
-        varchar(512) Identification UK "cifrado"
+        varchar(1100) Identification UK "cifrado"
         varchar(3) StatusId FK
         bool IsActive "derivado de StatusId"
         bigint CreatorUserId "usercreate"
@@ -145,9 +145,9 @@ erDiagram
         int Id PK
         varchar(50) FirstName
         varchar(50) LastName
-        varchar(512) Identification UK "cifrado, unico incl. borrados"
+        varchar(1100) Identification UK "cifrado, unico incl. borrados"
         date BirthDate
-        varchar(512) Email "cifrado"
+        varchar(1100) Email "cifrado"
         varchar(10) Phone "09 + 8 digitos"
         varchar(120) Address "15-120"
         varchar(100) EmergencyContactName
@@ -208,15 +208,16 @@ erDiagram
         timestamp ChangeTime
     }
     UserSessions {
-        int Id PK
+        uuid Id PK
         bigint UserId FK
-        varchar(64) TokenId UK "jti"
-        timestamp IssuedTime
+        varchar(64) Jti UK "jti"
+        timestamp LoginTime
         timestamp ExpirationTime
         timestamp LogoutTime
         timestamp RevokedTime
         bigint RevokedByUserId
-        varchar(64) ClientIpAddress
+        varchar(64) ClientIp
+        varchar(256) UserAgent
     }
     DeskSessions {
         int Id PK
@@ -277,9 +278,9 @@ erDiagram
 | userstatus.statusid / description | `UserStatus.Id` / `Description` | varchar(3) / varchar(50) | |
 | user.userid | `User.Id` | bigint | |
 | user.username | `User.UserName` (+ `NormalizedUserName`) | varchar(256) | REQ-B03..B05; único incluidos borrados |
-| user.email | `User.EmailAddress` (+ `NormalizedEmailAddress`) | varchar(512) **cifrado** | único incluidos borrados; búsqueda sólo por igualdad |
+| user.email | `User.EmailAddress` (+ `NormalizedEmailAddress`) | varchar(1100) **cifrado** | único incluidos borrados; búsqueda sólo por igualdad |
 | user.password | `User.Password` | varchar(128) **hash** | PBKDF2 (Identity) |
-| user.identification | `User.Identification` | varchar(512) **cifrado** | VO `Identification`; único incluidos borrados (S-13, S-14) |
+| user.identification | `User.Identification` | varchar(1100) **cifrado** | VO `Identification`; único incluidos borrados (S-13, S-14) |
 | user.rolid | `UserRoles(UserId, RoleId)` | — | 1 por usuario |
 | user.creationdate / usercreate | `CreationTime` / `CreatorUserId` | timestamp / bigint | auditoría ABP |
 | user.userapproval / dateapproval | `ApproverUserId` / `ApprovalTime` | bigint FK / timestamp | se llenan al aprobar |
@@ -298,9 +299,9 @@ erDiagram
 | attention.attentionid / ticketid / memberid / typeid / statusid | `Attention.Id` / `TicketId` / `MemberId?` / `AttentionTypeId` / `StatusId` | int / int / int? / varchar(3) / int | |
 | *(nuevo)* | `AdvisorUserId?`, `StartTime?`, `EndTime?`, `AnnulmentReason?` | bigint / timestamp / timestamp / varchar(250) | |
 | member.memberid / name / lastname | `Member.Id` / `FirstName` / `LastName` | int / varchar(50) / varchar(50) | obligatorios |
-| member.identification | `Identification` (VO) | varchar(512) **cifrado** (S-39) | `^\d{10,13}$`; único **sin** filtro de borrado |
+| member.identification | `Identification` (VO) | varchar(1100) **cifrado** (S-39) | `^\d{10,13}$`; único **sin** filtro de borrado |
 | member.birthdate | `BirthDate` | date | edad ≥ 16 a `RegistrationDate` |
-| member.email | `Email` | varchar(512) **cifrado** (S-39) | obligatorio, no único (S-38) |
+| member.email | `Email` | varchar(1100) **cifrado** (S-39) | obligatorio, no único (S-38) |
 | member.phonenumber | `Phone` (VO `MobilePhone`) | varchar(10) | `^09\d{8}$` |
 | member.address | `Address` | varchar(120) | check `char_length(trim) >= 15` |
 | member.emergencycontact / emergencyphone | `EmergencyContact.Name` / `.Phone` (owned) | varchar(100) / varchar(10) | `Phone ≠ Member.Phone` |
@@ -537,7 +538,7 @@ stateDiagram-v2
 |---|---|---|---|---|
 | `IBusinessClock` | `Core/App/Shared/Timing/` | `DateTime UtcNow`, `DateOnly Today` (Guayaquil), `DateTime ToBusinessTime(DateTime utc)` | `BusinessClock` (Core, `TimeZoneInfo` "America/Guayaquil"; configurable con `App:BusinessTimeZone`) | `FakeBusinessClock` |
 | `IFieldEncryptor` | `Core/App/Shared/Security/` | `Encrypt`, `Decrypt`, `IsEncrypted` | `DeterministicAesFieldEncryptor` (ADR-002) | clave de prueba |
-| `IStoredProcedureExecutor` + `DbParam` + `StoredProcedureNames` | `Core/App/Shared/Data/` | `QueryAsync<T>`, `ScalarAsync<T>`, `QueryTableAsync`, `ExecuteProcedureAsync`, `ExecuteScriptAsync` | `StoredProcedureExecutor` (ADR-004) | — |
+| `IStoredProcedureExecutor` + `DbParam` + `StoredProcedureNames` | `Core/App/Shared/Data/` | `QueryAsync<T>`, `ScalarAsync<T>`, `QueryTableAsync`, `ExecuteProcedureAsync` | `StoredProcedureExecutor` (ADR-004) | — |
 | `ITicketCodeGenerator` | `Core/App/Attention/Tickets/` | `Task<string> NextAsync(string attentionTypeId, DateOnly businessDate)` | `SqlTicketCodeGenerator` → `fn_ticket_next_code` | `FakeTicketCodeGenerator` (contador en memoria) |
 | `IMenuQueries` | `Core/App/Security/Menus/` | `GetByUserAsync(long userId)` | `SqlMenuQueries` → `fn_menu_by_user` | `FakeMenuQueries` |
 | `IWelcomeQueries` | `Core/App/Security/Welcome/` | `GetSummaryAsync(long userId, DateOnly businessDate)` | `SqlWelcomeQueries` → `fn_welcome_summary` | `FakeWelcomeQueries` |
@@ -561,7 +562,7 @@ El cierre periódico de sesiones abandonadas lo hace un `PeriodicBackgroundWorke
 
 | Tabla | Índice / restricción |
 |---|---|
-| `Users` | Únicos **sin filtro** de borrado en `NormalizedUserName`, `NormalizedEmailAddress` e `Identification`. FK `StatusId`, `ApproverUserId`. |
+| `Users` | Únicos **sin filtro** de borrado en `(TenantId, NormalizedUserName)`, `(TenantId, NormalizedEmailAddress)` y `(TenantId, Identification)` (amplían los índices de ABP; en el tenant Default equivalen a únicos por columna). FK `StatusId`, `ApproverUserId`. |
 | `UserDesks` | Únicos parciales `(UserId) WHERE NOT "IsDeleted"` y `(DeskId, UserId) WHERE NOT "IsDeleted"`. |
 | `FrontDesks` | Único parcial `(Name) WHERE NOT "IsDeleted"`. `xmin` como `IsRowVersion()`. |
 | `DeskSessions` | Únicos parciales `(DeskId) WHERE "EndTime" IS NULL` y `(UserId) WHERE "EndTime" IS NULL`. Índice `(LastHeartbeatTime) WHERE "EndTime" IS NULL`. |
@@ -574,7 +575,7 @@ El cierre periódico de sesiones abandonadas lo hace un `PeriodicBackgroundWorke
 | `Memberships` | Único parcial `(MemberId) WHERE "StatusId" IN ('ACT','CPL') AND NOT "IsDeleted"`. Check `"EndDate" >= "StartDate"`. |
 | `Payments` | Check `"Amount" > 0`. Índices `(MemberId)` y `(MembershipId)`. |
 | `Plans` | Único parcial `(Name) WHERE NOT "IsDeleted"`. Checks `"DurationMonths" BETWEEN 1 AND 36` y `"Price" > 0`. |
-| `UserSessions` | Único `(TokenId)`. Índice `(UserId) WHERE "LogoutTime" IS NULL AND "RevokedTime" IS NULL`. |
+| `UserSessions` | PK `uuid` (`Entity<Guid>`). Único `(Jti)`. Índice `(UserId) WHERE "LogoutTime" IS NULL AND "RevokedTime" IS NULL`. |
 | `RoleMenus` | Único parcial `(RoleId, MenuId) WHERE NOT "IsDeleted"`. |
 
 ## 12. Claves de localización de errores (propuestas)
