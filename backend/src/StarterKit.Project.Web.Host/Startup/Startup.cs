@@ -232,6 +232,10 @@ namespace StarterKit.Project.Web.Host.Startup
         {
             services.AddSwaggerGen(options =>
             {
+                // Fechas de negocio como texto yyyy-MM-dd (contrato v1): sin "format: date", NSwag las genera como string.
+                options.MapType<DateOnly>(() => new OpenApiSchema { Type = "string", Pattern = "^\\d{4}-\\d{2}-\\d{2}$", Example = new Microsoft.OpenApi.Any.OpenApiString("2026-12-04") });
+                options.MapType<DateOnly?>(() => new OpenApiSchema { Type = "string", Nullable = true, Pattern = "^\\d{4}-\\d{2}-\\d{2}$" });
+
                 options.SwaggerDoc(_apiVersion, new OpenApiInfo
                 {
                     Version = _apiVersion,
