@@ -27,7 +27,7 @@ namespace StarterKit.Project.Tests.App.Security
 
         private Task<UserSession> StartAsync(string jti, long userId = 1)
         {
-            return _manager.StartAsync(userId, 1, jti, DateTime.Now.AddHours(1), "127.0.0.1", "xunit");
+            return _manager.StartAsync(userId, 1, jti, Abp.Timing.Clock.Now.AddHours(1), "127.0.0.1", "xunit");
         }
 
         private void LoginAsUserWithoutPermissions()

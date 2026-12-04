@@ -60,6 +60,9 @@ namespace StarterKit.Project.Tests
             Configuration.ReplaceService<IWelcomeQueries, FakeWelcomeQueries>(DependencyLifeStyle.Singleton);
             Configuration.ReplaceService<IDashboardQueries, FakeDashboardQueries>(DependencyLifeStyle.Singleton);
             Configuration.ReplaceService<IDeskSessionMaintenance, FakeDeskSessionMaintenance>(DependencyLifeStyle.Singleton);
+
+            // Reloj de negocio controlable (Advance) en lugar de America/Guayaquil real.
+            Configuration.ReplaceService<StarterKit.Project.App.Shared.Time.IBusinessClock, StarterKit.Project.Tests.App.Shared.FakeBusinessClock>(DependencyLifeStyle.Singleton);
         }
 
         public override void Initialize()

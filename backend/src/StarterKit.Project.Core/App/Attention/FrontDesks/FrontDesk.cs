@@ -91,5 +91,24 @@ namespace StarterKit.Project.App.Attention.FrontDesks
             _userDesks.Remove(assignment);
             LastAssignmentTime = now;
         }
+
+        /// <summary>
+        /// Un asesor asignado vuelve a ACT (lo valida el manager con el cupo): se toca la raíz para que <c>xmin</c> detecte
+        /// una asignación simultánea al mismo punto. Lanza <c>DeskMaxAdvisorsReached</c>.
+        /// </summary>
+        public void RegisterAdvisorReactivation(long userId, int activeAdvisorCount, DateTime now)
+        {
+            if (!HasAdvisor(userId))
+            {
+                throw new BusinessRuleException("AdvisorNotAssignedToDesk");
+            }
+
+            if (activeAdvisorCount >= MaxAdvisors)
+            {
+                throw new BusinessRuleException("DeskMaxAdvisorsReached", MaxAdvisors);
+            }
+
+            LastAssignmentTime = now;
+        }
     }
 }

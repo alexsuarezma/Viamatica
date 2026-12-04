@@ -158,7 +158,15 @@ namespace StarterKit.Project.EntityFrameworkCore.Seed.Demo
             var desks = new List<FrontDesk>();
             foreach (var name in DeskNames)
             {
-                var desk = _context.FrontDesks.Include(d => d.UserDesks.Where(ud => !ud.IsDeleted)).FirstOrDefault(d => d.Name == name && !d.IsDeleted);
+                // Por nombre, también entre eliminados: un punto demo que el Admin borró no se vuelve a crear.
+                var desk = _context.FrontDesks.IgnoreQueryFilters()
+                    .Include(d => d.UserDesks.Where(ud => !ud.IsDeleted))
+                    .FirstOrDefault(d => d.Name == name);
+                if (desk?.IsDeleted == true)
+                {
+                    continue;
+                }
+
                 if (desk == null)
                 {
                     desk = FrontDesk.Create(name);
@@ -176,8 +184,10 @@ namespace StarterKit.Project.EntityFrameworkCore.Seed.Demo
         {
             if (!desk.IsActive ||
                 !users.TryGetValue(userName, out var advisor) ||
+                advisor.IsDeleted ||
                 !advisor.HasStatus(UserStatusIds.Active) ||
-                _context.UserDesks.Any(ud => ud.UserId == advisor.Id && !ud.IsDeleted))
+                // Sólo la primera vez: si el Supervisor lo desasignó (fila borrada), no se reasigna en cada arranque.
+                _context.UserDesks.IgnoreQueryFilters().Any(ud => ud.UserId == advisor.Id))
             {
                 return;
             }
@@ -198,7 +208,8 @@ namespace StarterKit.Project.EntityFrameworkCore.Seed.Demo
         {
             foreach (var (name, description, months, price, benefits) in Plans)
             {
-                if (_context.Plans.Any(p => p.Name == name && !p.IsDeleted))
+                // También entre eliminados: un plan demo que el Admin borró no se vuelve a crear.
+                if (_context.Plans.IgnoreQueryFilters().Any(p => p.Name == name))
                 {
                     continue;
                 }

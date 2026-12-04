@@ -45,6 +45,17 @@ namespace StarterKit.Project.Authorization
         {
         }
 
+        /// <summary>Sólo un usuario ACT inicia sesión (S-10): además de <c>IsActive</c>, se exige el estado.</summary>
+        protected override async Task<AbpLoginResult<Tenant, User>> CreateLoginResultAsync(User user, Tenant tenant = null)
+        {
+            if (!user.HasStatus(App.Security.UserStatuses.UserStatusIds.Active))
+            {
+                return new AbpLoginResult<Tenant, User>(AbpLoginResultType.UserIsNotActive, tenant, user);
+            }
+
+            return await base.CreateLoginResultAsync(user, tenant);
+        }
+
         /// <summary>
         /// Todo intento de login (éxito o fallo) pasa por aquí: se registra con categoría Security.
         /// Sólo se loguea el nombre de usuario si el usuario existe (nunca el texto tecleado, que puede ser un correo)
