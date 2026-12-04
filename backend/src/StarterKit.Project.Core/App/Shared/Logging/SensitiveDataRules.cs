@@ -16,7 +16,7 @@ namespace StarterKit.Project.App.Shared.Logging
         private static readonly string[] SensitiveNameFragments =
         {
             "Password", "SecurityStamp", "Email", "Identification", "Token", "ResetCode",
-            "PhoneNumber", "MobilePhone", "Secret", "ConnectionString", "ProviderKey", "ClaimValue", "Jti"
+            "Phone", "EmergencyContact", "Secret", "ConnectionString", "ProviderKey", "ClaimValue", "Jti"
         };
 
         public static bool IsSensitiveName(string name)

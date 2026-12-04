@@ -37,9 +37,10 @@ namespace StarterKit.Project.EntityFrameworkCore.Seed.Security
         // (tabla, columnas). La PK de todas es "Id".
         private static readonly (string Table, string[] Columns)[] Targets =
         {
-            ("Users", new[] { "EmailAddress", "NormalizedEmailAddress" }),
+            ("Users", new[] { "EmailAddress", "NormalizedEmailAddress", "Identification" }),
             ("UserAccounts", new[] { "EmailAddress" }),
             ("UserLoginAttempts", new[] { "UserNameOrEmailAddress" }),
+            ("Members", new[] { "Identification", "Email" }),
         };
 
         private readonly ProjectDbContext _context;
@@ -206,7 +207,7 @@ namespace StarterKit.Project.EntityFrameworkCore.Seed.Security
                             values[i] = reader.IsDBNull(i + 1) ? null : reader.GetString(i + 1);
                         }
 
-                        rows.Add((reader.GetInt64(0), values));
+                        rows.Add((Convert.ToInt64(reader.GetValue(0)), values));
                     }
                 }
 

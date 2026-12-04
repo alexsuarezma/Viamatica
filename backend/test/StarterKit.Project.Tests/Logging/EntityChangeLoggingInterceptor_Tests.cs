@@ -104,6 +104,30 @@ namespace StarterKit.Project.Tests.Logging
         }
 
         [Fact]
+        public async Task Socio_sin_identificacion_correo_ni_telefonos_en_el_log()
+        {
+            _db.Members.Add(StarterKit.Project.App.Members.Members.Member.Register(
+                "Ana", "Pérez",
+                StarterKit.Project.App.Shared.ValueObjects.Identification.Create("0912345678"),
+                new DateOnly(2000, 1, 1), SecretEmail,
+                StarterKit.Project.App.Shared.ValueObjects.MobilePhone.Create("0991234567"),
+                "Av. 9 de Octubre 123 y Malecón",
+                StarterKit.Project.App.Members.Members.EmergencyContact.Create(
+                    "Contacto Secreto", StarterKit.Project.App.Shared.ValueObjects.MobilePhone.Create("0987654321")),
+                new DateOnly(2026, 12, 4)));
+            await _db.SaveChangesAsync();
+
+            var rendered = string.Join("\n", _events.Select(Render));
+            rendered.ShouldContain("Member");
+            rendered.ShouldContain("Ana");
+            rendered.ShouldNotContain("0912345678");
+            rendered.ShouldNotContain(SecretEmail);
+            rendered.ShouldNotContain("0991234567");
+            rendered.ShouldNotContain("0987654321");
+            rendered.ShouldNotContain("Contacto Secreto");
+        }
+
+        [Fact]
         public async Task Borrado_logico_se_registra_como_Delete()
         {
             var user = NewUser();
