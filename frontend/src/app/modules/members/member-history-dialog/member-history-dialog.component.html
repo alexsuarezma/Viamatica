@@ -1,0 +1,117 @@
+@let h = history();
+<vm-modal-header [title]="l('Members.History')" [subtitle]="h?.member?.fullName" icon="ki-time" (onCloseClick)="modalRef.hide()"></vm-modal-header>
+<div class="modal-body pt-0">
+  <ul class="nav nav-tabs nav-line-tabs nav-line-tabs-2x border-transparent fs-6 fw-semibold mb-5" role="tablist">
+    @for (t of tabs; track t.id) {
+      <li class="nav-item" role="presentation">
+        <button type="button" role="tab" class="nav-link text-active-primary pb-3 btn btn-link" [class.active]="tab() === t.id"
+          [attr.aria-selected]="tab() === t.id" (click)="tab.set(t.id)">
+          {{ l(t.label) }} <span class="badge badge-light ms-1">{{ count(t.id) }}</span>
+        </button>
+      </li>
+    }
+  </ul>
+
+  @if (loading()) {
+    <div class="placeholder-glow">
+      @for (n of [1, 2, 3]; track n) {
+        <span class="placeholder col-12 rounded mb-3"></span>
+      }
+    </div>
+  } @else if (error()) {
+    <vm-empty-state icon="ki-information-5" tone="danger" [title]="l('ErrorLoadingData')">
+      <button type="button" class="btn btn-light-primary btn-sm" (click)="load()">{{ l('Retry') }}</button>
+    </vm-empty-state>
+  } @else if (h) {
+    <div class="table-responsive">
+      @switch (tab()) {
+        @case ('memberships') {
+          @if (h.memberships?.length) {
+            <table class="table align-middle table-row-dashed fs-6 gy-3">
+              <thead><tr class="text-muted fw-bold fs-7 text-uppercase">
+                <th>{{ l('Service.Plan') }}</th><th>{{ l('Members.Status') }}</th><th>{{ l('Service.Validity') }}</th><th>{{ l('Service.PaymentMethod') }}</th>
+              </tr></thead>
+              <tbody class="text-gray-700 fw-semibold">
+                @for (m of h.memberships; track m.id) {
+                  <tr>
+                    <td class="text-gray-900">{{ m.planName }}</td>
+                    <td><vm-status-badge [status]="m.statusId" [label]="l('MembershipStatus.' + m.statusId)"></vm-status-badge></td>
+                    <td>{{ m.startDate | vmBusinessDate }} – {{ m.endDate | vmBusinessDate }}</td>
+                    <td>{{ m.paymentMethodDescription }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          } @else {
+            <vm-empty-state icon="ki-badge" [title]="l('NoRecordsFound')"></vm-empty-state>
+          }
+        }
+        @case ('payments') {
+          @if (h.payments?.length) {
+            <table class="table align-middle table-row-dashed fs-6 gy-3">
+              <thead><tr class="text-muted fw-bold fs-7 text-uppercase">
+                <th>{{ l('Members.ChangedAt') }}</th><th>{{ l('Service.Plan') }}</th><th>{{ l('Service.PaymentMethod') }}</th><th class="text-end">{{ l('Service.Amount') }}</th><th>{{ l('Members.ChangedBy') }}</th>
+              </tr></thead>
+              <tbody class="text-gray-700 fw-semibold">
+                @for (p of h.payments; track p.id) {
+                  <tr>
+                    <td>{{ p.paymentDate | vmInstant }}</td>
+                    <td>{{ p.planName }}</td>
+                    <td>{{ p.paymentMethodDescription }}</td>
+                    <td class="text-end text-gray-900">{{ p.amount | vmMoney }}</td>
+                    <td>{{ p.creatorUserName }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          } @else {
+            <vm-empty-state icon="ki-dollar" [title]="l('NoRecordsFound')"></vm-empty-state>
+          }
+        }
+        @case ('paymentMethodChanges') {
+          @if (h.paymentMethodChanges?.length) {
+            <table class="table align-middle table-row-dashed fs-6 gy-3">
+              <thead><tr class="text-muted fw-bold fs-7 text-uppercase">
+                <th>{{ l('Members.ChangedAt') }}</th><th>{{ l('Service.CurrentMethod') }} → {{ l('Service.NewMethod') }}</th><th>{{ l('Members.ChangedBy') }}</th>
+              </tr></thead>
+              <tbody class="text-gray-700 fw-semibold">
+                @for (c of h.paymentMethodChanges; track c.id) {
+                  <tr>
+                    <td>{{ c.changeTime | vmInstant }}</td>
+                    <td>{{ c.previousPaymentMethodDescription }} <i class="ki-outline ki-arrow-right fs-6 mx-1"></i> <span class="text-gray-900">{{ c.newPaymentMethodDescription }}</span></td>
+                    <td>{{ c.changedByUserName }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          } @else {
+            <vm-empty-state icon="ki-credit-cart" [title]="l('NoRecordsFound')"></vm-empty-state>
+          }
+        }
+        @case ('attentions') {
+          @if (h.attentions?.length) {
+            <table class="table align-middle table-row-dashed fs-6 gy-3">
+              <thead><tr class="text-muted fw-bold fs-7 text-uppercase">
+                <th>{{ l('Service.Ticket') }}</th><th>{{ l('Service.Process') }}</th><th>{{ l('Members.ChangedAt') }}</th><th>{{ l('Members.Status') }}</th><th>{{ l('Members.ChangedBy') }}</th>
+              </tr></thead>
+              <tbody class="text-gray-700 fw-semibold">
+                @for (a of h.attentions; track a.id) {
+                  <tr>
+                    <td class="text-gray-900 fw-bold">{{ a.ticketCode }}</td>
+                    <td>{{ a.attentionTypeDescription }}</td>
+                    <td>{{ a.startTime | vmInstant }}</td>
+                    <td><vm-status-badge [status]="a.statusCode" [label]="a.statusDescription ?? ''"></vm-status-badge></td>
+                    <td>{{ a.advisorName }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          } @else {
+            <vm-empty-state icon="ki-people" [title]="l('NoRecordsFound')"></vm-empty-state>
+          }
+        }
+      }
+    </div>
+    <p class="text-muted fs-7 mb-0 mt-3">{{ l('Members.TimesInGuayaquil') }}</p>
+  }
+</div>

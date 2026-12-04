@@ -1,0 +1,238 @@
+@let ticket = current();
+@let attention = currentAttention();
+<div class="d-flex flex-column gap-7" [vmBusy]="busy()">
+  <div class="card">
+    <div class="card-body d-flex flex-wrap align-items-center justify-content-between gap-4 py-5">
+      <vm-stepper [steps]="stepLabels" [current]="step()"></vm-stepper>
+      @if (sessionActive()) {
+        <button type="button" class="btn btn-sm btn-light" [disabled]="step() > Step.Queue" (click)="closeSession()">
+          <i class="ki-outline ki-exit-right fs-4"></i>{{ l('Service.CloseSession') }}
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (initializing()) {
+    <div class="card"><div class="card-body placeholder-glow py-10">
+      <span class="placeholder col-6 rounded mb-3"></span><span class="placeholder col-12 rounded"></span>
+    </div></div>
+  } @else {
+    @switch (step()) {
+      @case (Step.Session) {
+        <div class="card mw-600px w-100 mx-auto">
+          <div class="card-body d-flex flex-column align-items-center text-center gap-5 py-12">
+            @if (sessionClosed()) {
+              <span class="symbol symbol-60px"><span class="symbol-label bg-light-danger"><i class="ki-outline ki-information-5 fs-1 text-danger"></i></span></span>
+              <h3 class="fw-bold fs-3 m-0">{{ l('Service.SessionClosedTitle') }}</h3>
+              <p class="text-gray-600 fs-6 m-0">{{ l('Service.SessionClosedBody') }}</p>
+              <button type="button" class="btn btn-primary" (click)="backToStep1()">{{ l('Service.BackToStep1') }}</button>
+            } @else if (assignedDesk()) {
+              <span class="symbol symbol-60px"><span class="symbol-label bg-light-primary"><i class="ki-outline ki-geolocation fs-1 text-primary"></i></span></span>
+              <h3 class="fw-bold fs-3 m-0">{{ l('Service.OpenSessionTitle') }}</h3>
+              <p class="text-gray-600 fs-6 m-0">{{ l('Service.OpenSessionHint', deskName()) }}</p>
+              @if (sessionError(); as err) {
+                <div class="alert alert-danger w-100 text-start mb-0" role="alert">{{ err }}</div>
+              }
+              <button type="button" class="btn btn-primary btn-lg w-100 w-sm-auto" [disabled]="opening()" (click)="openSession()">
+                @if (opening()) {
+                  <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                }
+                {{ l('Service.OpenSession', deskName()) }}
+              </button>
+            } @else {
+              <vm-empty-state icon="ki-geolocation" [title]="l('Service.NoDeskAssigned')"></vm-empty-state>
+            }
+          </div>
+        </div>
+      }
+
+      @case (Step.Queue) {
+        <div class="card">
+          <div class="card-header border-0 pt-6">
+            <div class="card-title flex-column align-items-start">
+              <h3 class="fw-bold fs-4 m-0">{{ l('Service.Queue', deskName()) }}</h3>
+              <span class="text-muted fs-7 mt-1">{{ l('Service.QueueHint', queue().length) }}</span>
+            </div>
+            <div class="card-toolbar gap-2">
+              <button type="button" class="btn btn-sm btn-light" (click)="goToCurrent()">{{ l('Service.GoToCurrent') }}</button>
+              <button type="button" class="btn btn-sm btn-icon btn-light" [title]="l('Refresh')" [attr.aria-label]="l('Refresh')" (click)="loadQueue()">
+                <i class="ki-outline ki-arrows-circle fs-3"></i>
+              </button>
+            </div>
+          </div>
+          <div class="card-body pt-0">
+            <vm-data-grid [columns]="queueColumns" [rows]="queue()" [total]="queue().length" [loading]="queueLoading()" [error]="queueError()"
+              [showFooter]="false" rowKey="ticketId" [emptyTitle]="l('Service.QueueEmpty')" [emptyMessage]="l('Service.QueueEmptyHint')" emptyIcon="ki-time"
+              (retry)="loadQueue()">
+              <ng-template vmCell="code" let-row>
+                <span class="text-gray-900 fw-bold font-monospace fs-5">{{ row.code }}</span>
+              </ng-template>
+              <ng-template vmCell="attentionTypeDescription" let-row>
+                <span class="d-flex align-items-center gap-2">
+                  <i class="ki-outline {{ typeIcons[row.attentionTypeId] ?? 'ki-element-11' }} fs-4 text-gray-500"></i>{{ row.attentionTypeDescription }}
+                </span>
+              </ng-template>
+              <ng-template vmCell="issuedTime" let-row>{{ issuedAt(row) }}</ng-template>
+              <ng-template vmCell="waitingMinutes" let-row>{{ l('Service.WaitingMinutes', row.waitingMinutes) }}</ng-template>
+              <ng-template vmRowActions let-row let-i="index">
+                @if (isGranted('Pages.Attention.Attentions.Create')) {
+                  <button type="button" class="btn btn-sm" [class.btn-primary]="i === 0" [class.btn-light-primary]="i !== 0" (click)="take(row)">
+                    {{ l('Service.TakeTicket') }}
+                  </button>
+                }
+              </ng-template>
+            </vm-data-grid>
+          </div>
+        </div>
+      }
+
+      @default {
+        @if (ticket && attention) {
+          <div class="card">
+            <div class="card-body d-flex flex-wrap align-items-center justify-content-between gap-5 py-6">
+              <div class="d-flex align-items-center gap-5">
+                <vm-ticket-code [code]="ticket.code" size="md"></vm-ticket-code>
+                <div class="d-flex flex-column">
+                  <span class="fw-bold fs-5 text-gray-900">{{ attention.attentionTypeDescription }}</span>
+                  <span class="text-muted fs-7">{{ l('Service.Issued') }} {{ issuedAt(ticket) }}{{ attention.memberFullName ? ' · ' + attention.memberFullName : '' }}</span>
+                </div>
+              </div>
+              <button type="button" class="btn btn-sm btn-light-danger" (click)="noShow()">
+                <i class="ki-outline ki-cross-circle fs-4"></i>{{ l('Service.NoShow') }}
+              </button>
+            </div>
+          </div>
+
+          @if (step() === Step.Member) {
+            <!-- Paso 3: identificar socio -->
+            <div class="card">
+              <div class="card-body">
+                <form class="d-flex flex-wrap align-items-end gap-4" autocomplete="off" novalidate [formGroup]="searchForm" (ngSubmit)="search()">
+                  <div class="flex-grow-1 mw-400px">
+                    <vm-form-field label="Service.IdentificationNumber" [required]="true" [control]="searchForm.controls.identification" forId="searchIdentification">
+                      <vm-input inputId="searchIdentification" formControlName="identification" icon="ki-magnifier" [maxlength]="13"></vm-input>
+                    </vm-form-field>
+                  </div>
+                  <button type="submit" class="btn btn-primary mb-7" [disabled]="searching()">
+                    @if (searching()) {
+                      <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                    }
+                    {{ l('Service.Search') }}
+                  </button>
+                </form>
+
+                @if (foundMember(); as m) {
+                  <div class="d-flex flex-wrap align-items-center justify-content-between gap-4 border border-dashed border-primary rounded p-5 bg-light-primary">
+                    <div class="d-flex align-items-center gap-4">
+                      <span class="symbol symbol-45px symbol-circle"><span class="symbol-label bg-primary text-white fw-bold">{{ m.firstName?.charAt(0) }}{{ m.lastName?.charAt(0) }}</span></span>
+                      <div class="d-flex flex-column">
+                        <span class="fw-bold fs-5 text-gray-900">{{ m.fullName }}</span>
+                        <span class="text-muted fs-7">{{ m.identification }} · {{ m.phone }}</span>
+                        @if (m.currentMembership?.id) {
+                          <span class="d-flex align-items-center gap-2 mt-1">
+                            <vm-status-badge [status]="m.currentMembership.statusId" [label]="l('MembershipStatus.' + m.currentMembership.statusId)"></vm-status-badge>
+                            <span class="fs-7 text-gray-700">{{ m.currentMembership.planName }} · {{ m.currentMembership.endDate | vmBusinessDate }}</span>
+                          </span>
+                        } @else {
+                          <span class="fs-7 text-muted mt-1">{{ l('Members.NoCurrentMembership') }}</span>
+                        }
+                        @if (!m.isActive) {
+                          <span class="mt-1"><vm-status-badge status="INA" [label]="l('Members.Inactive')"></vm-status-badge></span>
+                        }
+                      </div>
+                    </div>
+                    <button type="button" class="btn btn-primary" (click)="useMember(m)">{{ l('Service.UseThisMember') }}</button>
+                  </div>
+                } @else if (notFoundFor() && !registering()) {
+                  <vm-empty-state icon="ki-user" [title]="l('Service.MemberNotFound', notFoundFor())" [message]="l('Service.MemberNotFoundHint')">
+                    @if (canRegisterMember) {
+                      <button type="button" class="btn btn-light-primary" (click)="startRegistration()">
+                        <i class="ki-outline ki-plus fs-3"></i>{{ l('Service.RegisterMember') }}
+                      </button>
+                    }
+                  </vm-empty-state>
+                }
+
+                @if (registering()) {
+                  <form class="border-top pt-6 mt-2" autocomplete="off" novalidate [formGroup]="memberForm" (ngSubmit)="register()">
+                    <h4 class="fw-bold fs-5 mb-5">{{ l('Service.RegisterMember') }}</h4>
+                    <app-member-form [form]="memberForm" [lockIdentification]="true" [identificationHint]="l('Service.RegisterTakenFromSearch')" idPrefix="serviceMember"></app-member-form>
+                    <div class="d-flex justify-content-end gap-3 mt-6">
+                      <button type="button" class="btn btn-light" (click)="registering.set(false)">{{ l('Cancel') }}</button>
+                      <button type="submit" class="btn btn-primary" [disabled]="busy()">{{ l('Service.RegisterAndContinue') }}</button>
+                    </div>
+                  </form>
+                }
+              </div>
+            </div>
+          } @else {
+            <!-- Pasos 4 y 5: proceso y cierre -->
+            <div class="d-flex flex-column flex-lg-row gap-7">
+              <div class="card flex-grow-1 min-w-0">
+                <div class="card-header border-0 pt-4">
+                  <ul class="nav nav-tabs nav-line-tabs nav-line-tabs-2x border-transparent fs-6 fw-semibold" role="tablist">
+                    @for (a of ticket.attentions; track a.id) {
+                      <li class="nav-item" role="presentation">
+                        <span class="nav-link pb-3" role="tab" [class.active]="a.id === attention.id" [attr.aria-selected]="a.id === attention.id">
+                          @if (a.id === attention.id) {
+                            {{ l('Service.ProcessInProgress', a.attentionTypeDescription) }}
+                          } @else {
+                            {{ a.attentionTypeDescription }}
+                          }
+                        </span>
+                      </li>
+                    }
+                    @if (isGranted('Pages.Attention.Attentions.Create')) {
+                      <li class="nav-item" role="presentation">
+                        <button type="button" class="nav-link btn btn-link pb-3 text-primary" (click)="addProcess()">{{ l('Service.AddProcessTab') }}</button>
+                      </li>
+                    }
+                  </ul>
+                </div>
+                <div class="card-body">
+                  @for (a of [attention]; track a.id) {
+                    <app-service-process [attention]="a" [memberName]="a.memberFullName ?? ''" (done)="onProcessDone($event)"
+                      (failed)="checkSessionError($event)"></app-service-process>
+                  }
+                </div>
+              </div>
+
+              <div class="service__aside d-flex flex-column gap-7 w-100">
+                <div class="card">
+                  <div class="card-header border-0 pt-5"><h3 class="card-title fw-bold fs-5 m-0">{{ l('Service.ProcessesOfTicket') }}</h3></div>
+                  <div class="card-body pt-0">
+                    @for (a of ticket.attentions; track a.id) {
+                      <div class="d-flex align-items-center justify-content-between py-2 border-bottom border-gray-200">
+                        <span class="d-flex align-items-center gap-2 fw-semibold text-gray-800">
+                          <i class="ki-outline {{ typeIcons[a.attentionTypeId ?? ''] ?? 'ki-element-11' }} fs-4 text-gray-500"></i>{{ a.attentionTypeDescription }}
+                        </span>
+                        <vm-status-badge [status]="a.statusCode" [label]="a.statusDescription ?? ''"></vm-status-badge>
+                      </div>
+                    }
+                  </div>
+                </div>
+
+                <div class="card" [class.border-primary]="step() === Step.Close" [class.border]="step() === Step.Close">
+                  <div class="card-header border-0 pt-5"><h3 class="card-title fw-bold fs-5 m-0">{{ l('Service.StepClose') }}</h3></div>
+                  <div class="card-body pt-0 d-flex flex-column gap-3">
+                    @if (processResult(); as r) {
+                      <p class="text-gray-700 fs-7 m-0">{{ r }}</p>
+                    }
+                    @if (isGranted('Pages.Attention.Attentions.Create')) {
+                      <button type="button" class="btn btn-light-primary w-100" (click)="addProcess()">
+                        <i class="ki-outline ki-plus fs-3"></i>{{ l('Service.AddProcess') }}
+                      </button>
+                    }
+                    <button type="button" class="btn w-100" [class.btn-primary]="step() === Step.Close" [class.btn-light]="step() !== Step.Close" (click)="finish()">
+                      <i class="ki-outline ki-check fs-3"></i>{{ l('Service.FinishAttention') }}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          }
+        }
+      }
+    }
+  }
+</div>

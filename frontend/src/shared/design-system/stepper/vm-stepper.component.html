@@ -1,0 +1,18 @@
+<ol class="vm-stepper d-flex flex-wrap align-items-center gap-3 list-unstyled m-0 p-0">
+  @for (step of steps(); track $index; let i = $index; let last = $last) {
+    <li class="d-flex align-items-center gap-2" [attr.aria-current]="i === current() ? 'step' : null">
+      <span class="vm-stepper__dot d-inline-flex align-items-center justify-content-center fw-bold fs-7"
+        [class.vm-stepper__dot--done]="i < current()" [class.vm-stepper__dot--active]="i === current()">
+        @if (i < current()) {
+          <i class="ki-outline ki-check fs-5"></i>
+        } @else {
+          {{ i + 1 }}
+        }
+      </span>
+      <span class="fw-semibold fs-6" [class.text-gray-900]="i === current()" [class.text-gray-500]="i !== current()">{{ step }}</span>
+      @if (!last) {
+        <span class="vm-stepper__line d-none d-md-inline-block" [class.vm-stepper__line--done]="i < current()" aria-hidden="true"></span>
+      }
+    </li>
+  }
+</ol>

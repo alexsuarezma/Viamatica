@@ -1,0 +1,22 @@
+<label class="vm-option-card d-flex align-items-start gap-4 p-4 h-100" [class.vm-option-card--checked]="checked()" [class.vm-option-card--disabled]="disabled()">
+  <input class="form-check-input flex-shrink-0 mt-1" type="radio" [name]="name()" [checked]="checked()" [disabled]="disabled()" (change)="select()" />
+  @if (icon()) {
+    <span class="symbol symbol-40px flex-shrink-0">
+      <span class="symbol-label" [class.bg-light-primary]="checked()" [class.bg-light]="!checked()">
+        <i class="ki-outline {{ icon() }} fs-2" [class.text-primary]="checked()" [class.text-gray-600]="!checked()"></i>
+      </span>
+    </span>
+  }
+  <span class="d-flex flex-column flex-grow-1 min-w-0">
+    <span class="d-flex align-items-start justify-content-between gap-3">
+      <span class="fw-bold fs-6 text-gray-900">{{ title() }}</span>
+      @if (meta()) {
+        <span class="fw-bold fs-6 text-primary text-nowrap">{{ meta() }}</span>
+      }
+    </span>
+    @if (description()) {
+      <span class="text-gray-600 fw-semibold fs-7 mt-1">{{ description() }}</span>
+    }
+    <ng-content></ng-content>
+  </span>
+</label>

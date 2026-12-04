@@ -23,6 +23,12 @@ export * from './modal/vm-modal-header.component';
 export * from './modal/vm-modal-footer.component';
 export * from './password-requirements/vm-password-requirements.component';
 export * from './desk-session-badge/vm-desk-session-badge.component';
+export * from './option-card/vm-option-card.component';
+export * from './ticket-code/vm-ticket-code.component';
+export * from './stepper/vm-stepper.component';
+export * from './reason-dialog/vm-reason-dialog.component';
+export * from './reason-dialog/vm-reason-dialog.service';
+export * from './format/vm-format.pipes';
 
 import { VmBusyDirective } from './loading/vm-busy.directive';
 import { VmLoadingBarComponent } from './loading/vm-loading-bar.component';
@@ -42,6 +48,10 @@ import { VmModalHeaderComponent } from './modal/vm-modal-header.component';
 import { VmModalFooterComponent } from './modal/vm-modal-footer.component';
 import { VmPasswordRequirementsComponent } from './password-requirements/vm-password-requirements.component';
 import { VmDeskSessionBadgeComponent } from './desk-session-badge/vm-desk-session-badge.component';
+import { VmOptionCardComponent } from './option-card/vm-option-card.component';
+import { VmTicketCodeComponent } from './ticket-code/vm-ticket-code.component';
+import { VmStepperComponent } from './stepper/vm-stepper.component';
+import { VmBusinessDatePipe, VmInstantPipe, VmMoneyPipe } from './format/vm-format.pipes';
 
 /** Todos los componentes y directivas standalone, para `imports: [...VM_DESIGN_SYSTEM]` o `SharedModule`. */
 export const VM_DESIGN_SYSTEM = [
@@ -63,5 +73,11 @@ export const VM_DESIGN_SYSTEM = [
   VmModalHeaderComponent,
   VmModalFooterComponent,
   VmPasswordRequirementsComponent,
-  VmDeskSessionBadgeComponent
+  VmDeskSessionBadgeComponent,
+  VmOptionCardComponent,
+  VmTicketCodeComponent,
+  VmStepperComponent,
+  VmInstantPipe,
+  VmBusinessDatePipe,
+  VmMoneyPipe
 ] as const;

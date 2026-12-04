@@ -1,0 +1,9 @@
+<form autocomplete="off" novalidate [formGroup]="form" (ngSubmit)="save()">
+  <vm-modal-header [title]="l(isEdit ? 'Members.EditMember' : 'Members.NewMember')" [avatarText]="initials()"
+    [icon]="isEdit ? undefined : 'ki-user-tick'" (onCloseClick)="modalRef.hide()"></vm-modal-header>
+  <div class="modal-body pt-0" [vmBusy]="loading()">
+    <app-member-form [form]="form" [lockIdentification]="isEdit" idPrefix="memberDialog"></app-member-form>
+  </div>
+  <vm-modal-footer [saveLabel]="l(isEdit ? 'SaveChanges' : 'Save')" [saving]="saving()" [showRequiredNote]="true"
+    (onCancelClick)="modalRef.hide()"></vm-modal-footer>
+</form>
