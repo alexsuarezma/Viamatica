@@ -8,6 +8,7 @@ namespace StarterKit.Project.Models.TokenAuth
     {
         [Required]
         [StringLength(AbpUserBase.MaxEmailAddressLength)]
+        [DisableAuditing]
         public string UserNameOrEmailAddress { get; set; }
 
         [Required]

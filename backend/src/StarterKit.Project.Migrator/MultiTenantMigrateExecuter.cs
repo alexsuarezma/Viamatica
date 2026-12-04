@@ -62,7 +62,7 @@ namespace StarterKit.Project.Migrator
 
             try
             {
-                _migrator.CreateOrMigrateForHost(context => SeedHelper.SeedHostDb(context, _adminSeedSettings.AdminPassword));
+                _migrator.CreateOrMigrateForHost(context => SeedHelper.SeedHostDb(context, _adminSeedSettings.AdminPassword, runMaintenance: true));
             }
             catch (Exception ex)
             {

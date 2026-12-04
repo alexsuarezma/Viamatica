@@ -1,5 +1,6 @@
 using System;
 using System.ComponentModel.DataAnnotations;
+using Abp.Auditing;
 using Abp.Application.Services.Dto;
 using Abp.Authorization.Users;
 using Abp.AutoMapper;
@@ -25,6 +26,7 @@ namespace StarterKit.Project.Users.Dto
         [Required]
         [EmailAddress]
         [StringLength(AbpUserBase.MaxEmailAddressLength)]
+        [DisableAuditing]
         public string EmailAddress { get; set; }
 
         public bool IsActive { get; set; }

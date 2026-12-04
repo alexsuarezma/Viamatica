@@ -281,8 +281,8 @@ namespace StarterKit.Project.Migrations
                         .HasColumnType("timestamp without time zone");
 
                     b.Property<string>("EmailAddress")
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
+                        .HasMaxLength(1100)
+                        .HasColumnType("character varying(1100)");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean");
@@ -436,8 +436,8 @@ namespace StarterKit.Project.Migrations
                         .HasColumnType("bigint");
 
                     b.Property<string>("UserNameOrEmailAddress")
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
+                        .HasMaxLength(1100)
+                        .HasColumnType("character varying(1100)");
 
                     b.HasKey("Id");
 
@@ -1486,8 +1486,8 @@ namespace StarterKit.Project.Migrations
 
                     b.Property<string>("EmailAddress")
                         .IsRequired()
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
+                        .HasMaxLength(1100)
+                        .HasColumnType("character varying(1100)");
 
                     b.Property<string>("EmailConfirmationCode")
                         .HasMaxLength(328)
@@ -1527,8 +1527,8 @@ namespace StarterKit.Project.Migrations
 
                     b.Property<string>("NormalizedEmailAddress")
                         .IsRequired()
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
+                        .HasMaxLength(1100)
+                        .HasColumnType("character varying(1100)");
 
                     b.Property<string>("NormalizedUserName")
                         .IsRequired()

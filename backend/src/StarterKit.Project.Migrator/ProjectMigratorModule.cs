@@ -3,7 +3,9 @@ using Castle.MicroKernel.Registration;
 using Abp.Events.Bus;
 using Abp.Modules;
 using Abp.Reflection.Extensions;
+using StarterKit.Project.App.Shared.Security;
 using StarterKit.Project.Configuration;
+using StarterKit.Project.EntityFrameworkCore.Repositories;
 using StarterKit.Project.EntityFrameworkCore;
 using StarterKit.Project.EntityFrameworkCore.Seed;
 using StarterKit.Project.Migrator.DependencyInjection;
@@ -25,6 +27,8 @@ namespace StarterKit.Project.Migrator
             );
 
             abpProjectNameEntityFrameworkModule.AdminPassword = _appConfiguration[AdminSeedSettings.ConfigurationKey];
+            abpProjectNameEntityFrameworkModule.EncryptionKey = _appConfiguration[FieldEncryptionConsts.ConfigurationKey];
+            abpProjectNameEntityFrameworkModule.CommandTimeout = _appConfiguration[StoredProcedureOptions.ConfigurationKey];
         }
 
         public override void PreInitialize()
