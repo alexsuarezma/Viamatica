@@ -75,7 +75,7 @@ Plan completo: [PLAN-DESARROLLO.md](PLAN-DESARROLLO.md) · Flujo: [ORQUESTACION.
 | F4-07 | FE | Atención al socio | Hecho | atención con stepper, sesión de punto y heartbeat 60 s, procesos INS/PAG/CPL/CFP/CAN (ejecutor C) |
 | F4-08 | FE | Socios | Hecho | socios con historial; formulario reutilizado en atención (ejecutor C) |
 | F4-09 | FE | Planes y catálogos | Hecho | planes con beneficios y pantalla genérica de 5 catálogos, DS `vm-catalog-page`/`vm-catalog-edit-modal` (ejecutor A) |
-| G4 | TL | Gate (QA por rol + fidelidad UX + CR) | En curso | `ng build` OK, eslint 0 errores; sin prueba en navegador (la hace el usuario o QA si lo pide) |
+| G4 | TL | Gate (QA por rol + fidelidad UX + CR) | Hecho | aprobado por el usuario (probó en el navegador); merge en `developer`; pendientes de pulido anotados en la bitácora |
 
 ## Fase 5 — Carga masiva y dashboard
 
