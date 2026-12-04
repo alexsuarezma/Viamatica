@@ -3,6 +3,8 @@ using Abp.EntityFrameworkCore.Configuration;
 using Abp.Modules;
 using Abp.Reflection.Extensions;
 using Abp.Zero.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
+using StarterKit.Project.EntityFrameworkCore.Logging;
 using StarterKit.Project.EntityFrameworkCore.Seed;
 
 namespace StarterKit.Project.EntityFrameworkCore
@@ -23,6 +25,9 @@ namespace StarterKit.Project.EntityFrameworkCore
             {
                 Configuration.Modules.AbpEfCore().AddDbContext<ProjectDbContext>(options =>
                 {
+                    // Auditoría de CUD a Serilog (categoría Audit)
+                    options.DbContextOptions.AddInterceptors(IocManager.Resolve<EntityChangeLoggingInterceptor>());
+
                     if (options.ExistingConnection != null)
                     {
                         ProjectDbContextConfigurer.Configure(options.DbContextOptions, options.ExistingConnection);

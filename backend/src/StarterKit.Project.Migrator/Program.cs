@@ -1,7 +1,11 @@
 ﻿using System;
 using Castle.Facilities.Logging;
 using Abp;
-using Abp.Castle.Logging.Log4Net;
+using Castle.Services.Logging.SerilogIntegration;
+using Microsoft.Extensions.Configuration;
+using SerilogLog = Serilog.Log;
+using Serilog;
+using StarterKit.Project.EntityFrameworkCore.Logging;
 using Abp.Collections.Extensions;
 using Abp.Dependency;
 
@@ -15,11 +19,46 @@ namespace StarterKit.Project.Migrator
         {
             ParseArgs(args);
 
+            // Misma configuración que el Migrator ya usa (appsettings + variables de entorno) para niveles y sinks.
+            var configuration = new ConfigurationBuilder()
+                .SetBasePath(AppContext.BaseDirectory)
+                .AddJsonFile("appsettings.json", optional: true)
+                .AddJsonFile("appsettings.Development.json", optional: true)
+                .AddEnvironmentVariables()
+                .Build();
+            SerilogLog.Logger = ProjectLoggingConfigurator.Apply(new LoggerConfiguration(), configuration, "Project.Migrator")
+                .CreateLogger();
+
+            var exitCode = 1;
+            try
+            {
+                exitCode = Run();
+            }
+            catch (Exception ex)
+            {
+                SerilogLog.Fatal(ex, "La migración terminó con error");
+                throw;
+            }
+            finally
+            {
+                SerilogLog.CloseAndFlush();
+            }
+
+            // Environment.Exit no ejecuta los finally: se llama después de vaciar los logs.
+            if (_quietMode)
+            {
+                Environment.Exit(exitCode);
+            }
+        }
+
+        /// <summary>Ejecuta las migraciones; devuelve 0 si todo salió bien, 1 si no (sólo se usa en modo -q).</summary>
+        private static int Run()
+        {
             using (var bootstrapper = AbpBootstrapper.Create<ProjectMigratorModule>())
             {
                 bootstrapper.IocManager.IocContainer
                     .AddFacility<LoggingFacility>(
-                        f => f.UseAbpLog4Net().WithConfig("log4net.config")
+                        f => f.LogUsing(new SerilogFactory(SerilogLog.Logger))
                     );
 
                 bootstrapper.Initialize();
@@ -27,18 +66,14 @@ namespace StarterKit.Project.Migrator
                 using (var migrateExecuter = bootstrapper.IocManager.ResolveAsDisposable<MultiTenantMigrateExecuter>())
                 {
                     var migrationSucceeded = migrateExecuter.Object.Run(_quietMode);
-                    
-                    if (_quietMode)
-                    {
-                        // exit clean (with exit code 0) if migration is a success, otherwise exit with code 1
-                        var exitCode = Convert.ToInt32(!migrationSucceeded);
-                        Environment.Exit(exitCode);
-                    }
-                    else
+
+                    if (!_quietMode)
                     {
                         Console.WriteLine("Press ENTER to exit...");
                         Console.ReadLine();
                     }
+
+                    return Convert.ToInt32(!migrationSucceeded);
                 }
             }
         }
