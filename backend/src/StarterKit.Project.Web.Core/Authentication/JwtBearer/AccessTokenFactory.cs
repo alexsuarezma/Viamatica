@@ -22,8 +22,8 @@ namespace StarterKit.Project.Authentication.JwtBearer
             _configuration = configuration;
         }
 
-        /// <summary>Crea el token a partir de la identidad de ABP y devuelve también su jti.</summary>
-        public (string Token, string Jti) Create(ClaimsIdentity identity)
+        /// <summary>Crea el token a partir de la identidad de ABP y devuelve también su jti y su expiración (UTC).</summary>
+        public (string Token, string Jti, DateTime Expires) Create(ClaimsIdentity identity)
         {
             // Claims mínimos: se omite el sello de seguridad (no se usa con JWT) para no inflar el token.
             var claims = identity.Claims.Where(c => c.Type != SecurityStampClaim).ToList();
@@ -46,7 +46,7 @@ namespace StarterKit.Project.Authentication.JwtBearer
                 EncryptingCredentials = _configuration.EncryptingCredentials
             };
 
-            return (new JsonWebTokenHandler().CreateToken(descriptor), jti);
+            return (new JsonWebTokenHandler().CreateToken(descriptor), jti, descriptor.Expires.Value);
         }
     }
 }

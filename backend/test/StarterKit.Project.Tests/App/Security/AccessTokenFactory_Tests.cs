@@ -57,7 +57,7 @@ namespace StarterKit.Project.Tests.App.Security
                 new Claim("AspNet.Identity.SecurityStamp", "stamp")
             });
 
-            var (token, jti) = factory.Create(identity);
+            var (token, jti, _) = factory.Create(identity);
 
             token.Split('.').Length.ShouldBe(5);
             token.ShouldNotContain("usuario.demo01");
@@ -86,7 +86,7 @@ namespace StarterKit.Project.Tests.App.Security
         public async Task Token_Should_Not_Validate_With_A_Different_Decryption_Key()
         {
             var (factory, config) = BuildFactory();
-            var (token, _) = factory.Create(new ClaimsIdentity(new[] { new Claim(ClaimTypes.NameIdentifier, "1") }));
+            var (token, _, _) = factory.Create(new ClaimsIdentity(new[] { new Claim(ClaimTypes.NameIdentifier, "1") }));
 
             var result = await new JsonWebTokenHandler().ValidateTokenAsync(token, new TokenValidationParameters
             {

@@ -37,7 +37,7 @@ namespace StarterKit.Project.Migrator
             catch (Exception ex)
             {
                 SerilogLog.Fatal(ex, "La migración terminó con error");
-                throw;
+                exitCode = 1;
             }
             finally
             {
@@ -45,7 +45,7 @@ namespace StarterKit.Project.Migrator
             }
 
             // Environment.Exit no ejecuta los finally: se llama después de vaciar los logs.
-            if (_quietMode)
+            if (_quietMode || exitCode != 0)
             {
                 Environment.Exit(exitCode);
             }

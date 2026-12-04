@@ -23,6 +23,11 @@ using Microsoft.OpenApi.Models;
 using System.IO;
 using System.Net;
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
+using StarterKit.Project;
+using System.Text.Json;
+using System.Threading.Tasks;
 
 namespace StarterKit.Project.Web.Host.Startup
 {
@@ -56,6 +61,14 @@ namespace StarterKit.Project.Web.Host.Startup
 
             ConfigureForwardedHeaders(services);
 
+            // /health: sólo comprueba que PostgreSQL responde; el detalle no sale en la respuesta.
+            services.AddHealthChecks()
+                .AddNpgSql(
+                    _appConfiguration.GetConnectionString(ProjectConsts.ConnectionStringName),
+                    name: "postgres",
+                    failureStatus: HealthStatus.Unhealthy,
+                    timeout: TimeSpan.FromSeconds(5));
+
             // Configure CORS for angular2 UI
             services.AddCors(
                 options => options.AddPolicy(
@@ -63,8 +76,9 @@ namespace StarterKit.Project.Web.Host.Startup
                     builder => builder
                         .WithOrigins(
                             // App:CorsOrigins in appsettings.json can contain more than one address separated by comma.
-                            _appConfiguration["App:CorsOrigins"]
-                                .Split(",", StringSplitOptions.RemoveEmptyEntries)
+                            // También por variable de entorno App__CorsOrigins.
+                            (_appConfiguration["App:CorsOrigins"] ?? string.Empty)
+                                .Split(",", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                                 .Select(o => o.RemovePostFix("/"))
                                 .ToArray()
                         )
@@ -129,6 +143,10 @@ namespace StarterKit.Project.Web.Host.Startup
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapHub<AbpCommonHub>("/signalr");
+                endpoints.MapHealthChecks("/health", new HealthCheckOptions
+                {
+                    ResponseWriter = WriteHealthResponse
+                }).AllowAnonymous();
                 endpoints.MapControllerRoute("default", "{controller=Home}/{action=Index}/{id?}");
                 endpoints.MapControllerRoute("defaultWithArea", "{area}/{controller=Home}/{action=Index}/{id?}");
             });
@@ -150,7 +168,7 @@ namespace StarterKit.Project.Web.Host.Startup
         /// <summary>
         /// Honra X-Forwarded-For / X-Forwarded-Proto sólo de proxies de confianza.
         /// <c>App:ForwardedHeaders:KnownProxies</c> (IPs) y <c>App:ForwardedHeaders:KnownNetworks</c> (CIDR) separados por coma;
-        /// si ambos están vacíos se confía en loopback y rangos privados (red de Docker: 172.16/12, 10/8, 192.168/16).
+        /// si ambos están vacíos sólo se confía en loopback. Valores inválidos detienen el arranque con un error claro.
         /// </summary>
         private void ConfigureForwardedHeaders(IServiceCollection services)
         {
@@ -163,23 +181,45 @@ namespace StarterKit.Project.Web.Host.Startup
                 var proxies = SplitList(_appConfiguration["App:ForwardedHeaders:KnownProxies"]);
                 var networks = SplitList(_appConfiguration["App:ForwardedHeaders:KnownNetworks"]);
 
+                // Por defecto sólo loopback; en Docker/nginx hay que declarar la red (KnownNetworks) explícitamente.
                 if (proxies.Length == 0 && networks.Length == 0)
                 {
                     proxies = new[] { "127.0.0.1", "::1" };
-                    networks = new[] { "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16" };
                 }
 
                 foreach (var proxy in proxies)
                 {
-                    options.KnownProxies.Add(IPAddress.Parse(proxy));
+                    if (!IPAddress.TryParse(proxy, out var address))
+                    {
+                        throw new InvalidOperationException(
+                            $"App:ForwardedHeaders:KnownProxies contiene un valor que no es una IP válida: '{proxy}'.");
+                    }
+
+                    options.KnownProxies.Add(address);
                 }
 
                 foreach (var network in networks)
                 {
                     var parts = network.Split('/');
-                    options.KnownNetworks.Add(new Microsoft.AspNetCore.HttpOverrides.IPNetwork(IPAddress.Parse(parts[0]), int.Parse(parts[1])));
+                    if (parts.Length != 2
+                        || !IPAddress.TryParse(parts[0], out var prefix)
+                        || !int.TryParse(parts[1], out var length)
+                        || length < 0
+                        || length > (prefix.AddressFamily == System.Net.Sockets.AddressFamily.InterNetworkV6 ? 128 : 32))
+                    {
+                        throw new InvalidOperationException(
+                            $"App:ForwardedHeaders:KnownNetworks contiene un valor que no es CIDR válido (ej. 172.16.0.0/12): '{network}'.");
+                    }
+
+                    options.KnownNetworks.Add(new Microsoft.AspNetCore.HttpOverrides.IPNetwork(prefix, length));
                 }
             });
+        }
+
+        private static Task WriteHealthResponse(HttpContext context, HealthReport report)
+        {
+            context.Response.ContentType = "application/json";
+            return context.Response.WriteAsync(JsonSerializer.Serialize(new { status = report.Status.ToString() }));
         }
 
         private static string[] SplitList(string value) =>

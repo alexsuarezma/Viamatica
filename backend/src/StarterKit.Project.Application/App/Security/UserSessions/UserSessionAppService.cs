@@ -66,13 +66,29 @@ namespace StarterKit.Project.App.Security.UserSessions
 
             var totalCount = await query.CountAsync();
 
-            var sorting = string.IsNullOrWhiteSpace(input.Sorting) ? "IssuedTime DESC" : input.Sorting;
             var items = await query
-                .OrderBy(sorting)
+                .OrderBy(ResolveSorting(input.Sorting))
                 .PageBy(input)
                 .ToListAsync();
 
             return new PagedResultDto<UserSessionDto>(totalCount, items);
+        }
+
+        private static readonly string[] SortableFields =
+            { "IssuedTime", "ExpirationTime", "LogoutTime", "RevokedTime", "UserName", "ClientIpAddress", "IsActive" };
+
+        /// <summary>Sólo campos de la lista blanca (evita ordenar por expresiones arbitrarias en Dynamic LINQ).</summary>
+        public static string ResolveSorting(string sorting)
+        {
+            var parts = (sorting ?? string.Empty).Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            var field = SortableFields.FirstOrDefault(f => parts.Length > 0 && f.Equals(parts[0], StringComparison.OrdinalIgnoreCase));
+            if (field == null)
+            {
+                return "IssuedTime DESC";
+            }
+
+            var desc = parts.Length > 1 && parts[1].Equals("desc", StringComparison.OrdinalIgnoreCase);
+            return desc ? field + " DESC" : field;
         }
 
         [AbpAuthorize(PermissionNames.Pages_Security_UserSessions_ChangeStatus)]

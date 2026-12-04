@@ -6,6 +6,7 @@ using Microsoft.IdentityModel.Tokens;
 using Abp.AspNetCore;
 using Abp.AspNetCore.Configuration;
 using Abp.AspNetCore.SignalR;
+using Abp.Configuration.Startup;
 using Abp.Modules;
 using Abp.Reflection.Extensions;
 using Abp.Zero.Configuration;
@@ -48,6 +49,12 @@ namespace StarterKit.Project
                  );
 
             ConfigureTokenAuth();
+
+            // SMTP desde configuración/variables de entorno (Smtp__*) por encima de lo guardado en BD.
+            IocManager.IocContainer.Register(
+                Castle.MicroKernel.Registration.Component.For<SmtpSettingOverrides>()
+                    .Instance(SmtpSettingOverrides.FromConfiguration(_appConfiguration)));
+            Configuration.ReplaceService<Abp.Configuration.ISettingStore, ConfigurationSettingStore>(Abp.Dependency.DependencyLifeStyle.Transient);
         }
 
         private void ConfigureTokenAuth()
@@ -72,6 +79,10 @@ namespace StarterKit.Project
 
         public override void PostInitialize()
         {
+            // Zona horaria de negocio (App:BusinessTimeZone)
+            IocManager.Resolve<App.Shared.Time.BusinessClockOptions>().TimeZoneId =
+                _appConfiguration[App.Shared.Time.BusinessClockOptions.ConfigurationKey] ?? App.Shared.Time.BusinessClockOptions.DefaultTimeZoneId;
+
             IocManager.Resolve<ApplicationPartManager>()
                 .AddApplicationPartsIfNotAddedBefore(typeof(ProjectWebCoreModule).Assembly);
         }

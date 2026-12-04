@@ -58,13 +58,13 @@ namespace StarterKit.Project.Controllers
                 GetTenancyNameOrNull()
             );
 
-            var (accessToken, jti) = _accessTokenFactory.Create(loginResult.Identity);
+            var (accessToken, jti, expires) = _accessTokenFactory.Create(loginResult.Identity);
 
             await _userSessionManager.StartAsync(
                 loginResult.User.Id,
                 loginResult.User.TenantId,
                 jti,
-                Clock.Now.Add(_configuration.Expiration),
+                Clock.Normalize(expires),
                 HttpContext.Connection.RemoteIpAddress?.ToString(),
                 Request.Headers["User-Agent"].ToString());
 
