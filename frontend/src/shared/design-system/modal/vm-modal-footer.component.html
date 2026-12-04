@@ -1,0 +1,18 @@
+<div class="modal-footer flex-stack bg-gray-100 rounded-bottom">
+  @if (showRequiredNote()) {
+    <span class="text-gray-600 fw-semibold fs-7"><span class="text-danger">*</span> {{ requiredNote }}</span>
+  } @else {
+    <span></span>
+  }
+  <div class="d-flex gap-3 m-0">
+    <button type="button" class="btn btn-light border border-gray-300 bg-white" [disabled]="cancelDisabled() || saving()" (click)="onCancelClick.emit($event)">
+      {{ cancelLabel() }}
+    </button>
+    <button type="submit" class="btn btn-primary" [disabled]="saveDisabled() || saving()">
+      @if (saving()) {
+        <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+      }
+      {{ saveLabel() }}
+    </button>
+  </div>
+</div>

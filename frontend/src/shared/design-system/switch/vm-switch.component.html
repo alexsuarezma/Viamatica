@@ -1,0 +1,14 @@
+<div class="form-check form-switch form-check-custom form-check-solid">
+  <input
+    class="form-check-input"
+    type="checkbox"
+    role="switch"
+    [attr.id]="inputId() || null"
+    [checked]="!!value()"
+    [disabled]="disabled()"
+    (change)="onToggle($event)"
+  />
+  @if (label()) {
+    <label class="form-check-label fw-semibold" [attr.for]="inputId() || null">{{ label() }}</label>
+  }
+</div>

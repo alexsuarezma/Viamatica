@@ -175,5 +175,18 @@
     <text name="Permission:UserSessions.ChangeStatus">Revoke user sessions</text>
     <text name="CannotRevokeOwnSession">You cannot revoke your own session; use sign out.</text>
     <text name="SessionRevoked">Your session was closed or revoked. Please sign in again.</text>
+    <!-- DesignSystem -->
+    <text name="NoRecordsFound">No records found</text>
+    <text name="ErrorLoadingData">The data could not be loaded.</text>
+    <text name="Retry">Retry</text>
+    <text name="Pagination">Pagination</text>
+    <text name="Previous">Previous</text>
+    <text name="Next">Next</text>
+    <text name="Confirm">Confirm</text>
+    <text name="AccessDeniedMessage">You are not allowed to perform this operation.</text>
+    <text name="InvalidIdentification">The identification must have between 10 and 13 digits.</text>
+    <text name="InvalidMobilePhone">The mobile phone must have 10 digits and start with 09.</text>
+    <text name="MinAgeRequired">Must be at least {0} years old.</text>
+    <text name="ValuesMustBeDifferent">The value must be different from the other field.</text>
   </texts>
 </localizationDictionary>

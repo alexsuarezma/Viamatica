@@ -1,0 +1,21 @@
+<div class="position-relative">
+  @if (icon()) {
+    <i class="ki-outline {{ icon() }} fs-3 position-absolute top-50 translate-middle-y ms-4 text-gray-600" aria-hidden="true"></i>
+  }
+  <input
+    class="form-control form-control-solid"
+    [class.ps-12]="icon()"
+    [attr.id]="inputId() || null"
+    [type]="type()"
+    [attr.aria-invalid]="ariaInvalid()"
+    [attr.aria-describedby]="ariaDescribedBy()"
+    [placeholder]="placeholder()"
+    [attr.maxlength]="maxlength()"
+    [attr.autocomplete]="autocomplete()"
+    [readOnly]="readonly()"
+    [disabled]="disabled()"
+    [value]="value() ?? ''"
+    (input)="onInput($event)"
+    (blur)="onBlur()"
+  />
+</div>
