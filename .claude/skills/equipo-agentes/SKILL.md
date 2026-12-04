@@ -36,6 +36,15 @@ Los subagentes **no pueden lanzar otros subagentes**: toda delegación pasa por 
 | code-reviewer | nada (sólo veredicto) | todo |
 | docs-writer | `*.md` | código |
 
+## Modo ahorro (vigente desde 2026-12-04, pedido del usuario: gastar la mitad)
+
+- **Máximo 2 agentes ejecutores en paralelo.** Se agrupan tareas afines en un solo encargo (p. ej. toda la Fase 2 de dominio = 1 BE + 1 DB).
+- **Modelos:** todos los roles en Sonnet salvo `docs-writer` (Haiku). Opus queda sólo para la sesión principal y para la revisión de seguridad final (F6-05).
+- **Una sola revisión del `code-reviewer` por tarea.** Las correcciones las verifica el Tech Lead con build/tests y un vistazo al diff de los hallazgos; sólo hay segunda revisión si un bloqueante era de seguridad y el arreglo no es trivial.
+- **QA dentro de la tarea:** cada desarrollador escribe sus tests; el `qa-engineer` entra en el gate de fase (aceptación, Postman) y no por tarea.
+- **Encargos cortos:** el prompt referencia secciones del plan y de los handoffs en vez de copiarlas; el reporte de handoff se limita a la plantilla (sin volcar logs ni código).
+- **Sin verificación duplicada:** si el agente ya corrió build/tests/smoke y reportó los números, el Tech Lead sólo re-ejecuta build+tests tras integrar.
+
 ## Ciclo de una tarea
 
 1. **Tablero**: el Tech Lead mueve la tarea a "En curso" en `AI/TABLERO.md` (ID, dueño, rama).
