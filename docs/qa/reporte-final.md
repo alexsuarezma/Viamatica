@@ -68,8 +68,6 @@ De la bitácora del tablero (F4 y F5), salvo donde se indica:
 - **Menús y Sesiones de usuario sin pantalla:** sus ítems están en el menú del Admin (`/app/security/menus`, `/app/security/sessions`), pero no tienen handoff de diseño ni ruta en `security.routes.ts`. Los endpoints `Menu` y `UserSession` sí existen en el API.
 - **KPI "Bloqueados" del dashboard:** suma el estado `BLO` y el bloqueo temporal por intentos (lockout), por lo que un usuario puede contarse dos veces.
 - **Specs del design system:** los componentes `vm-*` de F4 y F5 no tienen spec propio y `docs/design/design-system.md` sólo los nombra. Su API quedó documentada en `.claude/skills/design-system/SKILL.md`.
-- **Vencimiento de membresías (encontrado al revisar el código):** la decisión P-07 de `supuestos.md` pide un job diario que marque `VEN`. No se encontró ese job: la única tarea periódica es `StaleDeskSessionWorker`. El vencimiento se marca de forma perezosa cuando `MembershipManager` opera sobre la membresía (S-46).
-- **Imagen del frontend (de `AI/HANDOFF.md`):** `frontend/Dockerfile` todavía tiene el workaround de binarios Linux. Falta probar `npm ci` en Docker y quitarlo.
 - **Datos de prueba en la BD local del TL** (no afectan a Docker): usuarios y socios importados en F5 y 7 jobs de correo reintentando sin SMTP.
 - **`trazabilidad.md`:** las columnas *Estado* y *Evidencia* no se completaron en los gates. La §3 de este reporte las resume.
 
@@ -77,8 +75,19 @@ De la bitácora del tablero (F4 y F5), salvo donde se indica:
 
 - **Rotar las credenciales y la frase de paso expuestas en el commit `0af74fa`**, además de los valores locales de `appsettings.Development.json` derivados de ellas. Sigue pendiente del usuario según el tablero y `docs/operacion/configuracion.md`.
 - `/swagger` queda accesible por nginx en `Production` porque el enunciado lo pide. En un despliegue real conviene restringirlo ([`docs/operacion/docker.md`](../operacion/docker.md)).
-- La revisión completa de seguridad (F6-05) aún no se ha hecho.
+- La revisión de seguridad F6-05 se hizo y sus hallazgos altos y medios se corrigieron (commit `5eba177`). Quedan hallazgos bajos: `GetTickets`, `GetAttentions` y `GetPayments` sin tope de `MaxResultCount` ni rango de fechas; los turnos de días pasados todavía se pueden operar; el heartbeat de la sesión de punto sólo corre en la pantalla de atención; el Supervisor fija la contraseña de usuarios que luego aprueba el Admin.
 
 ## 6. Aceptación en clon limpio (Docker)
 
-Pendiente de completar por el TL.
+Hecho en F6-06 (rol DevOps) sobre un clon limpio de `feat/F6-entrega` con `.env` creado desde `.env.example`:
+
+| Paso | Resultado |
+|---|---|
+| `docker compose up -d --build` | 5 imágenes construidas (postgres, migrator, api, web, mailpit); `frontend/Dockerfile` ya usa `npm ci` sin workaround |
+| Migrator | sale con código 0: migraciones, seed y funciones SQL |
+| API | contenedor `healthy` (`/health` 200) |
+| `scripts/smoke.ps1` | 6/6 comprobaciones OK |
+| `scripts/run-postman.ps1` (newman) | 131 requests, 141 aserciones, 0 fallos |
+| Logs (`app-*.log`, `audit-*.json`) | sin correos, identificaciones, contraseñas, hashes ni valores `enc:v1:` |
+
+Tras las correcciones de F6-05 se repitió newman contra el API local: 131/141, 0 fallos; `dotnet test` 317/317.

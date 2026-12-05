@@ -92,12 +92,12 @@ Plan completo: [PLAN-DESARROLLO.md](PLAN-DESARROLLO.md) · Flujo: [ORQUESTACION.
 
 | ID | Resp. | Tarea | Estado | Evidencia |
 |---|---|---|---|---|
-| F6-01 | DO | Smoke scripts | Pendiente | |
-| F6-02 | QA | Postman final + reporte final | Pendiente | |
-| F6-03 | DW | READMEs | Pendiente | |
-| F6-04 | TL | Sincronizar `AI/` | Pendiente | |
-| F6-05 | CR | Revisión completa + `/security-review` | Pendiente | |
-| F6-06 | QA | Aceptación en clon limpio | Pendiente | |
+| F6-01 | DO | Smoke scripts | Hecho | `6ff38bc`: `scripts/smoke.ps1`, `scripts/smoke.sh`, `scripts/run-postman.ps1`; `frontend/Dockerfile` sin workaround (`npm ci`) |
+| F6-02 | QA | Postman final + reporte final | Hecho | `b8def9f`: colección generada por `postman/build-collection.mjs` (CRUD por tabla + importación), newman 131 requests / 141 aserciones / 0 fallos; `docs/qa/reporte-final.md` |
+| F6-03 | DW | READMEs | Hecho | `9e9d876`: `README.md`, `backend/README.md`, `frontend/README.md`, tabla de `vm-*` en el skill `design-system` |
+| F6-04 | TL | Sincronizar `AI/` | Hecho | `sync-ai-folder.mjs` (agents, skills, settings, índice de prompts); `AI/README.md`; prompts de kiro-cli en `AI/prompts/usuario/` |
+| F6-05 | CR | Revisión completa + `/security-review` | Hecho | revisión CAMBIOS REQUERIDOS → corregidos en `5eba177` (filtro de auditoría, log de nginx, revocación de sesiones, CRUD de plantilla oculto, límite de descompresión, anulación de pagos, correo de reset asíncrono, `ExpiredMembershipWorker`, NSwag); 317/317 y newman OK; hallazgos bajos en el reporte de QA §5 |
+| F6-06 | QA | Aceptación en clon limpio | Hecho | `1b83065`: clon limpio + Docker: 5 imágenes, migrator 0, API healthy, smoke 6/6, newman 0 fallos, logs sin datos sensibles (reporte de QA §6) |
 | F6-07 | TL | Commit/push final (con aprobación) | Pendiente | |
 
 ## Bitácora
@@ -132,3 +132,4 @@ Plan completo: [PLAN-DESARROLLO.md](PLAN-DESARROLLO.md) · Flujo: [ORQUESTACION.
 - 2026-12-04 — F3 completa en `feat/F3-appservices` con pruebas mínimas (pedido del usuario). Smoke real del API y newman 76/76. Se cortó la luz a mitad de F3-08; no se perdió trabajo. `newman` 6 instalado en `E:\tools\newman`. **G3: esperando aprobación del usuario.**
 - 2026-12-04 — F4 en `feat/F4-pantallas`: el TL hizo el shell (F4-01) y lanzó **3 ejecutores frontend en paralelo** (llamadas simultáneas, cada uno en su worktree): A account/bienvenida/planes/catálogos, B usuarios/puntos/asignación, C turnos/atención/socios. Integración con conflictos sólo en `index.ts` del DS y `attention.routes.ts`; XML sin claves duplicadas (647 en cada uno). Pendientes para el pulido de G4: el API no trae fin de bloqueo (`UserListDto`), nombres de asesores y quién ocupa el punto (`FrontDeskDto`, `DeskOccupied`), ni si un punto tiene asesores en `FrontDesk.GetLookup`; los errores de negocio se ven dos veces (diálogo de ABP + alerta en línea); faltan pantallas de Menús y Sesiones de usuario (están en el menú del Admin pero no tienen handoff); documentar los `vm-*` nuevos en el skill `design-system`.
 - 2026-12-04 — F5 en `feat/F5-importacion-dashboard` con 2 ejecutores en paralelo (carga masiva completa y dashboard). Datos de prueba que dejó la importación en la BD local: usuarios `asesor.import01/02/04/11/12`, `superv.import03`, `asesor.lopez01`, `asesor.smoke13` y socios `0960000001`–`0960000004`; 7 jobs de correo reintentando (sin SMTP local). Pendientes: specs y documentación de los `vm-*` nuevos, requests de importación en Postman (F6-02), KPI "Bloqueados" suma BLO + bloqueo temporal (puede contar dos veces). Lección: borrar el enlace de `node_modules` antes de `git worktree remove` (lo sigue y borra dependencias).
+- 2026-12-05 — F6 en `feat/F6-entrega` (el usuario pidió **no hacer push**): Postman completo, smoke y aceptación en clon limpio con Docker (ejecutor DevOps en paralelo), READMEs (ejecutor docs) y revisión de seguridad final, cuyas correcciones aplicó el TL. Pendientes que quedan fuera de la entrega: pantallas de Menús y Sesiones de usuario, datos faltantes en algunos DTO, errores de negocio mostrados dos veces, KPI "Bloqueados", specs de los `vm-*` nuevos y los hallazgos bajos de seguridad (ver `docs/qa/reporte-final.md` §4 y §5). F6-07 (push) queda a decisión del usuario. **G6: esperando aprobación del usuario.**
