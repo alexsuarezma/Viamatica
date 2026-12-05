@@ -98,3 +98,5 @@ export * from './catalog-edit-modal/vm-catalog-edit-modal.component';
 export * from './file-upload/vm-file-upload.component';
 export * from './import-result/vm-import-result.models';
 export * from './import-result/vm-import-result.component';
+// F5-04: gráficos (ng-apexcharts). NO se reexporta aquí: el barril lo importan casi todas las pantallas y
+// arrastraría apexcharts (~550 kB) a su chunk compartido. Importar desde '@shared/design-system/chart'.

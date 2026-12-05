@@ -1,0 +1,75 @@
+<section class="d-flex flex-column gap-5" [attr.aria-label]="l('Dashboard.Desks')">
+  <h2 class="fs-3 fw-bold text-gray-900 mb-0">{{ l('Dashboard.Desks') }}</h2>
+
+  <div class="row g-5">
+    <div class="col-xl-8">
+      <div class="card h-100">
+        <div class="card-header border-0 pt-5">
+          <h3 class="card-title fw-bold text-gray-900 fs-4">{{ l('Dashboard.TicketsByDesk') }}</h3>
+        </div>
+        <div class="card-body pt-0">
+          @if (loading()) {
+            <div class="placeholder-glow" aria-hidden="true"><span class="placeholder col-12 rounded h-300px"></span></div>
+          } @else if (hasTickets()) {
+            <vm-chart
+              type="bar"
+              [series]="deskSeries()"
+              [categories]="deskCategories()"
+              [colors]="issuedVsAttendedColors"
+              [height]="320"
+              [ariaLabel]="deskChartLabel()"
+            ></vm-chart>
+          } @else {
+            <vm-empty-state icon="ki-chart-simple" [title]="l('Dashboard.NoTicketsInRange')"></vm-empty-state>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-4">
+      <div class="card h-100">
+        <div class="card-header border-0 pt-5">
+          <h3 class="card-title fw-bold text-gray-900 fs-4">{{ l('Dashboard.ByAttentionType') }}</h3>
+        </div>
+        <div class="card-body pt-0">
+          @if (loading()) {
+            <div class="placeholder-glow" aria-hidden="true"><span class="placeholder col-12 rounded h-300px"></span></div>
+          } @else if (hasTickets()) {
+            <vm-chart
+              type="bar"
+              [horizontal]="true"
+              [series]="typeSeries()"
+              [categories]="typeCategories()"
+              [colors]="byTypeColors"
+              [height]="typeChartHeight()"
+              [ariaLabel]="typeChartLabel()"
+            ></vm-chart>
+            <vm-data-grid [columns]="typeColumns" [rows]="typeRows()" rowKey="id" [showFooter]="false"></vm-data-grid>
+          } @else {
+            <vm-empty-state icon="ki-chart-simple" [title]="l('Dashboard.NoTicketsInRange')"></vm-empty-state>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-body py-4">
+      <vm-data-grid
+        [columns]="deskColumns"
+        [rows]="rows()"
+        [loading]="loading()"
+        rowKey="deskId"
+        [showFooter]="false"
+        emptyIcon="ki-shop"
+      >
+        <ng-template vmCell="deskName" let-row>
+          <span class="text-gray-900 fw-bold">{{ row.deskName }}</span>
+          @if (!row.isActive) {
+            <vm-status-badge status="INA" [label]="l('Dashboard.DeskInactive')" class="ms-2"></vm-status-badge>
+          }
+        </ng-template>
+      </vm-data-grid>
+    </div>
+  </div>
+</section>

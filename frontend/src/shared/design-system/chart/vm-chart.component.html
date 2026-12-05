@@ -1,0 +1,14 @@
+<div class="vm-chart" role="img" [attr.aria-label]="ariaLabel() || null">
+  <apx-chart
+    [chart]="chart()"
+    [series]="apexSeries()"
+    [xaxis]="xaxis()"
+    [yaxis]="yaxis"
+    [colors]="colors()"
+    [plotOptions]="plotOptions()"
+    [dataLabels]="dataLabels"
+    [legend]="legend"
+    [grid]="grid"
+    [tooltip]="tooltip()"
+  ></apx-chart>
+</div>

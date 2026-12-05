@@ -1,0 +1,61 @@
+<section class="d-flex flex-column gap-5" [attr.aria-label]="l('Dashboard.Staff')">
+  <h2 class="fs-3 fw-bold text-gray-900 mb-0">{{ l('Dashboard.Staff') }}</h2>
+
+  <div class="row g-5">
+    <div class="col-xxl-7">
+      <div class="card h-100">
+        <div class="card-header border-0 pt-5">
+          <h3 class="card-title fw-bold text-gray-900 fs-4">{{ l('Dashboard.Advisors') }}</h3>
+        </div>
+        <div class="card-body pt-0">
+          <vm-data-grid [columns]="advisorColumns" [rows]="advisorRows()" [loading]="loading()" rowKey="userId" [showFooter]="false">
+            <ng-template vmCell="fullName" let-row>
+              <div class="d-flex flex-column">
+                <span class="text-gray-900 fw-bold">{{ row.fullName }}</span>
+                <span class="text-muted fs-7">{{ row.userName }}</span>
+              </div>
+            </ng-template>
+            <ng-template vmCell="statusId" let-row>
+              <vm-status-badge [status]="row.statusId" [label]="row.statusLabel"></vm-status-badge>
+            </ng-template>
+            <ng-template vmCell="hasActiveSession" let-row>
+              <ng-container *ngTemplateOutlet="session; context: { $implicit: row.hasActiveSession }"></ng-container>
+            </ng-template>
+          </vm-data-grid>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xxl-5">
+      <div class="card h-100">
+        <div class="card-header border-0 pt-5">
+          <h3 class="card-title fw-bold text-gray-900 fs-4">{{ l('Dashboard.Supervisors') }}</h3>
+        </div>
+        <div class="card-body pt-0">
+          <vm-data-grid [columns]="supervisorColumns" [rows]="supervisorRows()" [loading]="loading()" rowKey="userId" [showFooter]="false">
+            <ng-template vmCell="fullName" let-row>
+              <div class="d-flex flex-column">
+                <span class="text-gray-900 fw-bold">{{ row.fullName }}</span>
+                <span class="text-muted fs-7">{{ row.userName }}</span>
+              </div>
+            </ng-template>
+            <ng-template vmCell="statusId" let-row>
+              <vm-status-badge [status]="row.statusId" [label]="row.statusLabel"></vm-status-badge>
+            </ng-template>
+            <ng-template vmCell="hasActiveSession" let-row>
+              <ng-container *ngTemplateOutlet="session; context: { $implicit: row.hasActiveSession }"></ng-container>
+            </ng-template>
+          </vm-data-grid>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<ng-template #session let-active>
+  @if (active) {
+    <vm-status-badge tone="success" [label]="l('Yes')"></vm-status-badge>
+  } @else {
+    <vm-status-badge tone="secondary" [label]="l('No')"></vm-status-badge>
+  }
+</ng-template>

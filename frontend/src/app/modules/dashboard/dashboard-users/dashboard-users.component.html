@@ -1,0 +1,54 @@
+<section class="d-flex flex-column gap-5" [attr.aria-label]="l('Dashboard.Users')">
+  <h2 class="fs-3 fw-bold text-gray-900 mb-0">{{ l('Dashboard.Users') }}</h2>
+
+  <div class="row g-5">
+    <div class="col-sm-6 col-xl-3">
+      <vm-stat-card [label]="l('Dashboard.TotalUsers')" [value]="indicators()?.total" icon="ki-people" [loading]="loading()"></vm-stat-card>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <vm-stat-card [label]="l('Dashboard.WithSession')" [value]="indicators()?.withActiveSession" icon="ki-shield-tick" tone="success" [loading]="loading()"></vm-stat-card>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <vm-stat-card [label]="l('Dashboard.WithoutSession')" [value]="indicators()?.withoutActiveSession" icon="ki-shield-cross" tone="secondary" [loading]="loading()"></vm-stat-card>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <vm-stat-card [label]="l('Dashboard.Active')" [value]="indicators()?.active" icon="ki-check-circle" tone="success" [loading]="loading()"></vm-stat-card>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <vm-stat-card [label]="l('Dashboard.Inactive')" [value]="indicators()?.inactive" icon="ki-minus-circle" tone="secondary" [loading]="loading()"></vm-stat-card>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <a class="d-block h-100 text-reset" routerLink="/app/security/users" [attr.aria-label]="l('Dashboard.Pending')">
+        <vm-stat-card [label]="l('Dashboard.Pending')" [value]="indicators()?.pending" icon="ki-time" tone="warning" [loading]="loading()"></vm-stat-card>
+      </a>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <vm-stat-card [label]="l('Dashboard.Rejected')" [value]="indicators()?.rejected" icon="ki-cross-circle" tone="danger" [loading]="loading()"></vm-stat-card>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <vm-stat-card
+        [label]="l('Dashboard.Blocked')"
+        [value]="blockedTotal()"
+        [detail]="blockedDetail()"
+        icon="ki-lock"
+        tone="danger"
+        [loading]="loading()"
+      ></vm-stat-card>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header border-0 pt-5">
+      <h3 class="card-title fw-bold text-gray-900 fs-4">{{ l('Dashboard.ByRole') }}</h3>
+    </div>
+    <div class="card-body pt-0">
+      <vm-data-grid
+        [columns]="roleColumns"
+        [rows]="roleRows()"
+        [loading]="loading()"
+        rowKey="roleName"
+        [showFooter]="false"
+      ></vm-data-grid>
+    </div>
+  </div>
+</section>
