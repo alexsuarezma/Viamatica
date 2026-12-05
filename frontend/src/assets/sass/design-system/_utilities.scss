@@ -1,0 +1,9 @@
+//
+// Utilidades que Bootstrap 5 y Metronic no traen.
+//
+
+// Permite que un hijo flex/grid se encoja por debajo del ancho de su contenido
+// (sin esto, `text-truncate` no corta y el contenido empuja a sus hermanos fuera del contenedor).
+.min-w-0 {
+    min-width: 0 !important;
+}
