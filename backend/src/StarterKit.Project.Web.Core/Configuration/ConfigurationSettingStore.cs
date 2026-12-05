@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Abp.Configuration;
 using Abp.Domain.Repositories;
@@ -30,8 +32,9 @@ namespace StarterKit.Project.Configuration
 
         public override async Task<SettingInfo> GetSettingOrNullAsync(int? tenantId, long? userId, string name)
         {
-            // Sólo a nivel de aplicación; los niveles tenant/usuario caen a este por la jerarquía de ABP.
-            if (!userId.HasValue && !tenantId.HasValue && TryGetOverride(name, out var value))
+            // Nivel aplicación y tenant (con multi-tenancy desactivado ABP lee los settings de aplicación
+            // como settings del tenant Default); nunca a nivel de usuario.
+            if (!userId.HasValue && TryGetOverride(name, out var value))
             {
                 return new SettingInfo(null, null, name, value);
             }
@@ -41,12 +44,42 @@ namespace StarterKit.Project.Configuration
 
         public override SettingInfo GetSettingOrNull(int? tenantId, long? userId, string name)
         {
-            if (!userId.HasValue && !tenantId.HasValue && TryGetOverride(name, out var value))
+            if (!userId.HasValue && TryGetOverride(name, out var value))
             {
                 return new SettingInfo(null, null, name, value);
             }
 
             return base.GetSettingOrNull(tenantId, userId, name);
+        }
+
+        // El SettingManager de ABP arma su caché con GetAllList(Async), no con GetSettingOrNull, y con
+        // multi-tenancy desactivado lee los settings de aplicación del tenant Default (Id 1): sin estos
+        // overrides la configuración SMTP nunca se aplicaba y el envío iba a 127.0.0.1.
+        public override async Task<List<SettingInfo>> GetAllListAsync(int? tenantId, long? userId)
+        {
+            return Merge(tenantId, userId, await base.GetAllListAsync(tenantId, userId));
+        }
+
+        public override List<SettingInfo> GetAllList(int? tenantId, long? userId)
+        {
+            return Merge(tenantId, userId, base.GetAllList(tenantId, userId));
+        }
+
+        private List<SettingInfo> Merge(int? tenantId, long? userId, List<SettingInfo> stored)
+        {
+            if (userId.HasValue || _overrides.Values.Count == 0)
+            {
+                return stored;
+            }
+
+            var merged = stored.Where(s => !_overrides.Values.ContainsKey(s.Name)).ToList();
+            foreach (var name in _overrides.Values.Keys)
+            {
+                TryGetOverride(name, out var value);
+                merged.Add(new SettingInfo(null, null, name, value));
+            }
+
+            return merged;
         }
 
         private bool TryGetOverride(string name, out string value)

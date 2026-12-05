@@ -55,7 +55,12 @@ namespace StarterKit.Project.App.Security.Users.Import
                 catch (Exception ex)
                 {
                     // Sólo el tipo: el mensaje del SMTP puede traer la dirección. La excepción genérica hace que ABP reintente.
-                    Logger.Warn($"No se pudo enviar el correo de restablecimiento al usuario importado {user.Id}: {ex.GetType().Name}");
+                    // Sólo tipos y códigos (sin mensajes): el mensaje del SMTP puede traer la dirección.
+                    var status = ex is System.Net.Mail.SmtpException smtp ? smtp.StatusCode.ToString() : "-";
+                    var inner = ex.InnerException is System.Net.Sockets.SocketException socket
+                        ? $"SocketException({socket.SocketErrorCode})"
+                        : ex.InnerException?.GetType().Name ?? "-";
+                    Logger.Warn($"No se pudo enviar el correo de restablecimiento al usuario {user.Id}: {ex.GetType().Name} (estado {status}, causa {inner})");
                     throw new InvalidOperationException("Envío del correo de restablecimiento fallido; se reintentará.");
                 }
             }

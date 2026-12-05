@@ -1,4 +1,9 @@
 using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Abp.Configuration;
+using Abp.Domain.Repositories;
+using Abp.Domain.Uow;
 using Abp.Net.Mail;
 using Microsoft.Extensions.Configuration;
 using Shouldly;
@@ -8,7 +13,7 @@ using Xunit;
 
 namespace StarterKit.Project.Tests.App.Shared
 {
-    public class SmtpSettingOverrides_Tests
+    public class SmtpSettingOverrides_Tests : ProjectTestBase
     {
         private static IConfiguration Config(Dictionary<string, string> values) =>
             new ConfigurationBuilder().AddInMemoryCollection(values).Build();
@@ -46,6 +51,39 @@ namespace StarterKit.Project.Tests.App.Shared
             }));
 
             o.Values[EmailSettingNames.Smtp.UseDefaultCredentials].ShouldBe("false");
+        }
+
+        [Fact]
+        public async Task El_store_aplica_los_overrides_en_la_lista_de_aplicacion()
+        {
+            var overrides = SmtpSettingOverrides.FromConfiguration(Config(new Dictionary<string, string>
+            {
+                ["Smtp:Host"] = "mailpit",
+                ["Smtp:DefaultFromAddress"] = "no-reply@gimnasio.local"
+            }));
+            var store = new ConfigurationSettingStore(
+                Resolve<IRepository<Setting, long>>(), Resolve<IUnitOfWorkManager>(), overrides,
+                Resolve<ISettingDefinitionManager>(), Resolve<ISettingEncryptionService>());
+
+            // ABP carga los settings de aplicación con GetAllList(Async): ahí deben estar los overrides,
+            // reemplazando el valor sembrado en la BD (DefaultFromAddress) sin duplicarlo.
+            var all = await InUowAsync(() => store.GetAllListAsync(null, null));
+            all.Single(s => s.Name == EmailSettingNames.Smtp.Host).Value.ShouldBe("mailpit");
+            all.Single(s => s.Name == EmailSettingNames.DefaultFromAddress).Value.ShouldBe("no-reply@gimnasio.local");
+
+            // Single-tenant: ABP lee los settings de aplicación del tenant Default; a nivel de usuario no aplica.
+            var tenantLevel = await InUowAsync(() => store.GetAllListAsync(1, null));
+            tenantLevel.Single(s => s.Name == EmailSettingNames.Smtp.Host).Value.ShouldBe("mailpit");
+            var userLevel = await InUowAsync(() => store.GetAllListAsync(1, 1));
+            userLevel.ShouldNotContain(s => s.Name == EmailSettingNames.Smtp.Host);
+        }
+
+        private async Task<T> InUowAsync<T>(System.Func<Task<T>> action)
+        {
+            using var uow = Resolve<IUnitOfWorkManager>().Begin();
+            var result = await action();
+            await uow.CompleteAsync();
+            return result;
         }
 
         [Theory]
