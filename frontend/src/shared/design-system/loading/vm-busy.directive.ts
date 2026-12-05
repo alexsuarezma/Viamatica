@@ -47,7 +47,10 @@ export class VmBusyDirective implements OnDestroy {
       return;
     }
     const el = this.host.nativeElement;
-    this.renderer.removeChild(el, this.overlay);
+    // Remoción directa: con BrowserAnimationsModule, Renderer2.removeChild se difiere hasta el flush del
+    // motor de animaciones, que en zoneless no ocurre si el effect corre fuera de un ciclo de render
+    // (el overlay quedaba huérfano). El nodo lo crea esta directiva, así que no hay vista de Angular que sincronizar.
+    this.overlay.remove();
     this.renderer.removeClass(el, 'vm-busy');
     this.renderer.removeAttribute(el, 'aria-busy');
     this.overlay = null;
