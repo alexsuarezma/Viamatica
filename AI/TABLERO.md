@@ -81,12 +81,12 @@ Plan completo: [PLAN-DESARROLLO.md](PLAN-DESARROLLO.md) · Flujo: [ORQUESTACION.
 
 | ID | Resp. | Tarea | Estado | Evidencia |
 |---|---|---|---|---|
-| F5-01 | BE | Import MiniExcel + controller + plantillas | Pendiente | |
-| F5-02 | FE | Modales de importación | Pendiente | |
-| F5-03 | DB | SP del dashboard + índices | Pendiente | |
-| F5-04 | FE | Pantalla dashboard | Pendiente | |
-| F5-05 | QA | Tests de importación + muestras | Pendiente | |
-| G5 | TL | Gate | Pendiente | |
+| F5-01 | BE | Import MiniExcel + controller + plantillas | Hecho | `ImportController` (POST usuarios/socios, plantillas xlsx/csv), servicios con UoW por fila, MiniExcel 1.47.1 (Apache-2.0), correo de restablecimiento por job en segundo plano; smoke real OK (ejecutor en worktree) |
+| F5-02 | FE | Modales de importación | Hecho | modal reutilizable `@shared/import` con `vm-file-upload` y `vm-import-result` en Usuarios y Socios |
+| F5-03 | DB | SP del dashboard + índices | Hecho | cubierto por F2-05 (funciones 04–06) y los índices de `Gym_Domain` (`Tickets(BusinessDate, DeskId)`, `Attentions(AdvisorUserId, StatusId)`); sin cambios |
+| F5-04 | FE | Pantalla dashboard | Hecho | dashboard con `vm-chart` (ng-apexcharts 1.11.0 + apexcharts 3.54.1, MIT) en entrada propia para no inflar el chunk compartido (ejecutor en worktree) |
+| F5-05 | QA | Tests de importación + muestras | Hecho | mínimo: 1 test por servicio de importación (317/317) y muestras en `postman/samples/` |
+| G5 | TL | Gate | En curso | build back/front OK, 317 pruebas; esperando aprobación del usuario |
 
 ## Fase 6 — Entrega
 
@@ -131,3 +131,4 @@ Plan completo: [PLAN-DESARROLLO.md](PLAN-DESARROLLO.md) · Flujo: [ORQUESTACION.
 - 2026-12-04 — **G2 aprobado.** El usuario pide **pruebas mínimas**: sólo los tests necesarios dentro de cada tarea (reglas nuevas que no cubra el dominio), sin pruebas de integración ni revisiones extensas por tarea; la verificación completa o de integración se hace al cerrar la fase **sólo si el usuario lo indica**. Inicia F3.
 - 2026-12-04 — F3 completa en `feat/F3-appservices` con pruebas mínimas (pedido del usuario). Smoke real del API y newman 76/76. Se cortó la luz a mitad de F3-08; no se perdió trabajo. `newman` 6 instalado en `E:\tools\newman`. **G3: esperando aprobación del usuario.**
 - 2026-12-04 — F4 en `feat/F4-pantallas`: el TL hizo el shell (F4-01) y lanzó **3 ejecutores frontend en paralelo** (llamadas simultáneas, cada uno en su worktree): A account/bienvenida/planes/catálogos, B usuarios/puntos/asignación, C turnos/atención/socios. Integración con conflictos sólo en `index.ts` del DS y `attention.routes.ts`; XML sin claves duplicadas (647 en cada uno). Pendientes para el pulido de G4: el API no trae fin de bloqueo (`UserListDto`), nombres de asesores y quién ocupa el punto (`FrontDeskDto`, `DeskOccupied`), ni si un punto tiene asesores en `FrontDesk.GetLookup`; los errores de negocio se ven dos veces (diálogo de ABP + alerta en línea); faltan pantallas de Menús y Sesiones de usuario (están en el menú del Admin pero no tienen handoff); documentar los `vm-*` nuevos en el skill `design-system`.
+- 2026-12-04 — F5 en `feat/F5-importacion-dashboard` con 2 ejecutores en paralelo (carga masiva completa y dashboard). Datos de prueba que dejó la importación en la BD local: usuarios `asesor.import01/02/04/11/12`, `superv.import03`, `asesor.lopez01`, `asesor.smoke13` y socios `0960000001`–`0960000004`; 7 jobs de correo reintentando (sin SMTP local). Pendientes: specs y documentación de los `vm-*` nuevos, requests de importación en Postman (F6-02), KPI "Bloqueados" suma BLO + bloqueo temporal (puede contar dos veces). Lección: borrar el enlace de `node_modules` antes de `git worktree remove` (lo sigue y borra dependencias).
