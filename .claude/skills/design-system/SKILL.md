@@ -24,11 +24,20 @@ Si una pantalla necesita una variante, se agrega un `@Input` al componente del D
 | `vm-page-toolbar` | buscador + filtros + acciones de la pantalla | `[(search)]`, `(searchSubmit)`, `[placeholder]`, `[showSearch]`; ranuras por atributo `filters` y `actions` |
 | `vm-form-field` | label + control + ayuda + error | `label`, `[required]`, `hint`, `[control]`, `forId` (muestra el primer error localizado si el control está tocado/modificado) |
 | `vm-input` / `vm-select` / `vm-date` / `vm-switch` | controles (ControlValueAccessor) | `inputId`; `type`, `icon`, `placeholder`; `[options]: VmOption[]`; `min`/`max` (`yyyy-MM-dd`); `label` (switch) |
-| `vm-file-upload` | arrastrar/seleccionar xlsx/csv | `accept`, `[maxSizeMb]`, `(fileSelected)` |
-| `vm-import-result` | resultado de carga masiva por fila | `[result]: ImportResultDto` |
+| `vm-file-upload` (`file-upload/`) | arrastrar o elegir un `.xlsx`/`.csv`; valida extensión y tamaño en el cliente | `accept` (def. `.xlsx,.csv`), `[maxSizeMb]` (def. 5), `hint`, `[disabled]`, `inputId`, `(fileSelected): File \| null` (`null` al quitarlo) |
+| `vm-import-result` (`import-result/`) | resumen de carga masiva (total, exitosos, fallidos) y tabla de errores por fila con descarga CSV | `[result]: VmImportResult` (requerido, espejo de `ImportResultDto`), `errorsFileName` (sin extensión) |
 | `vm-status-badge` | estado con color | `[status]` (`ACT`, `PEN`, `INA`, `BLO`, `REC`, `FIN`, `ANU`…), `[label]` |
 | `vm-stat-card` | KPI | `label`, `[value]`, `icon`, `tone`, `[delta]`, `[loading]` |
-| `vm-chart` | wrapper de ng-apexcharts | `[type]`, `[series]`, `[categories]`, `[height]` |
+| `vm-chart` (`chart/`) | wrapper de ng-apexcharts con el estilo del DS; la pantalla debe ofrecer además una tabla equivalente | `[type]: 'bar' \| 'line' \| 'area'`, `[series]: VmChartSeries[]` (`{name, data}`), `[categories]`, `[height]` (def. 300), `[horizontal]`, `[colors]` (def. primario; paleta `VM_CHART_COLORS`), `ariaLabel`. **Importar desde `@shared/design-system/chart`**: no está en el barril para no arrastrar apexcharts al chunk compartido |
+| `vm-desk-session-badge` (`desk-session-badge/`) | estado de la sesión de punto del asesor en el header | `[state]: 'none' \| 'active' \| 'closed'`, `[deskName]` |
+| `vm-desk-card` (`desk-card/`) | tarjeta de un punto en el tablero de asignación: cupo, sesión abierta, ranuras de asesores | `[desk]: VmDeskCardData` (requerido), `[maxAdvisors]` (def. 2), `[canAssign]`, `[canUnassign]`, `[canForceClose]`, `[busy]`, `(assign): VmDeskCardData`, `(unassign): {desk, advisor}`, `(forceClose): VmDeskCardData` |
+| `vm-catalog-page` (`catalog-page/`) | pantalla genérica de catálogo: buscador, filtro de estado, grid paginado en servidor, alta/edición en modal y borrado lógico; los registros de sistema no se borran | `[config]: VmCatalogConfig` (requerido: `title`, `permission`, `keyType: 'text3' \| 'auto-int'`, `hasCode?`, `hasActive?`, `newLabel`, `descriptionMaxLength`, `dataSource: VmCatalogDataSource` con `getAll/getForEdit/createOrEdit/delete`), `[pageSize]` (def. 10) |
+| `vm-catalog-edit-modal` (`catalog-edit-modal/`) | modal de alta/edición de un ítem de catálogo; lo abre `vm-catalog-page` | `initialState`: `config`, `itemId` (`null` = alta); valida el código de 3 letras (`CATALOG_CODE_PATTERN`) |
+| `vm-option-card` (`option-card/`) | tarjeta seleccionable (radio-card) dentro de un `fieldset`; contenido proyectado para detalle | `name` y `[value]` (requeridos), `[checked]`, `[disabled]`, `title`, `description`, `icon`, `meta` (p. ej. precio), `(selected): T` |
+| `vm-ticket-code` (`ticket-code/`) | código de turno en monoespaciada, con chip de punto y hora | `[code]`, `size: 'lg' \| 'md'`, `[desk]`, `[time]` (ya formateada), `[announce]` (`role="status"` al cambiar) |
+| `vm-stepper` (`stepper/`) | indicador de pasos horizontal | `[steps]: string[]` (localizados), `[current]` (base 0) |
+| `vm-reason-dialog` (`reason-dialog/`) | modal para pedir un motivo (anular, rechazar) | `VmReasonDialogService.open(options): Observable<string \| null>` (motivo recortado o `null` si cancela); `VmReasonDialogOptions`: `title`, `subtitle`, `label`, `hint`, `confirmLabel`, `required`, `maxLength`, `danger`, `icon` |
+| `vmInstant` / `vmBusinessDate` / `vmMoney` (`format/`) | pipes de formato | `vmInstant: 'datetime' \| 'time' \| 'date'` (moment, Date o ISO en hora de Guayaquil); `vmBusinessDate` (`yyyy-MM-dd` → `dd/MM/yyyy`, sin conversión de zona); `vmMoney` (`$ 35.00`). Funciones equivalentes `vmFormatInstant`, `vmFormatBusinessDate`, `vmFormatMoney` |
 | `vm-empty-state` | sin datos / error | `icon`, `tone`, `title`, `message`, `<ng-content>` (CTA) |
 | `vm-modal-header` / `vm-modal-footer` | modales | header: `title`, `subtitle`, `icon`, `iconColor`, `avatarText`, `(onCloseClick)`; footer: `saveLabel`, `cancelLabel`, `[saveDisabled]`, `[cancelDisabled]`, `[saving]`, `[showRequiredNote]`, `(onCancelClick)` |
 | `vm-password-requirements` | checklist de contraseña | `[password]` |
@@ -38,7 +47,11 @@ Si una pantalla necesita una variante, se agrega un `@Input` al componente del D
 | `VmNotifyService` | toasts | `success/info/warn/error(message)` |
 | `VmValidators` | validadores reactivos | `userName`, `password`, `identification`, `mobilePhone`, `minAge(16)`, `notEqualTo('campo')`, `matchField('campo')` |
 
-Catálogo vivo con todos los estados: `/app/design-system`. Documentación completa: `docs/design/design-system.md`. `vm-file-upload`, `vm-import-result` y `vm-chart` llegan en F5.
+Catálogo vivo con todos los estados: `/app/design-system`. Documentación completa: `docs/design/design-system.md`.
+
+El arreglo `VM_DESIGN_SYSTEM` de `index.ts` incluye los componentes de F1 y F4 y los tres pipes, salvo `vm-reason-dialog` (se usa por `VmReasonDialogService`). `vm-file-upload` y `vm-import-result` se exportan por el barril pero no están en el arreglo: se importan uno a uno. `vm-chart` sólo se exporta desde `@shared/design-system/chart`.
+
+Pendiente: los componentes de F4 y F5 no tienen spec propio y `docs/design/design-system.md` sólo los nombra; falta su documentación con ejemplos.
 
 Los validadores replican **exactamente** las reglas del backend (`UserValidationRules`, VO `Identification`, `MobilePhone`); si cambias una, cambia la otra y sus tests.
 
