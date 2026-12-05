@@ -1,7 +1,5 @@
-using System;
 using Castle.Core.Logging;
 using Abp.Dependency;
-using Abp.Timing;
 
 namespace StarterKit.Project.Migrator
 {
@@ -16,7 +14,7 @@ namespace StarterKit.Project.Migrator
 
         public void Write(string text)
         {
-            Console.WriteLine(Clock.Now.ToString("yyyy-MM-dd HH:mm:ss") + " | " + text);
+            // Serilog ya escribe en consola (ProjectLoggingConfigurator): escribir aquí también duplicaba cada línea.
             Logger.Info(text);
         }
     }
