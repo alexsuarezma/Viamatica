@@ -1,6 +1,7 @@
 using System.Threading.Tasks;
 using Abp.Application.Services.Dto;
 using Abp.Authorization;
+using Abp.Domain.Entities;
 using Shouldly;
 using StarterKit.Project.App.Attention.Tickets;
 using StarterKit.Project.App.Attention.Tickets.Dto;
@@ -10,7 +11,9 @@ using StarterKit.Project.App.Security.Users.Dto;
 using StarterKit.Project.App.Security.UserStatuses;
 using StarterKit.Project.App.Shared.Domain;
 using StarterKit.Project.App.Shared.Dto;
+using StarterKit.Project.Authorization;
 using StarterKit.Project.Authorization.Roles;
+using StarterKit.Project.Authorization.Users;
 using Xunit;
 
 namespace StarterKit.Project.Tests.App
@@ -29,6 +32,48 @@ namespace StarterKit.Project.Tests.App
 
             await Should.ThrowAsync<AbpAuthorizationException>(() => service.CreateOrEdit(NewUser("asesornuevo01", "0912121212", created.Id)));
             (await service.GetAll(new GetUsersInput())).Items.ShouldAllBe(u => u.CreatorUserId == AbpSession.UserId);
+        }
+
+        [Fact]
+        public async Task Un_rol_sin_aprobacion_con_permisos_de_edicion_solo_opera_sus_usuarios()
+        {
+            var adminCreatedId = await CreateUserAsync(StaticRoleNames.Tenants.Advisor);
+            var supervisorId = await CreateUserAsync(StaticRoleNames.Tenants.Supervisor);
+            await InUowAsync(async () =>
+            {
+                var userManager = Resolve<UserManager>();
+                var supervisor = await userManager.GetUserByIdAsync(supervisorId);
+                foreach (var name in new[]
+                         {
+                             PermissionNames.Pages_Security_Users_Edit,
+                             PermissionNames.Pages_Security_Users_ChangeStatus,
+                             PermissionNames.Pages_Security_Users_Delete
+                         })
+                {
+                    await userManager.GrantPermissionAsync(supervisor, Resolve<IPermissionManager>().GetPermission(name));
+                }
+            });
+
+            AbpSession.UserId = supervisorId;
+            var service = Resolve<IUserAdministrationAppService>();
+            var own = await service.CreateOrEdit(NewUser("asesornuevo02", "0913131313"));
+
+            // Usuario de otro creador (y su propia cuenta): fuera de alcance aunque tenga los permisos.
+            foreach (var foreignId in new[] { adminCreatedId, supervisorId })
+            {
+                await Should.ThrowAsync<EntityNotFoundException>(() => service.CreateOrEdit(NewUser("intrusonuevo01", "0912121212", foreignId)));
+                await Should.ThrowAsync<EntityNotFoundException>(() => service.GetForEdit(new EntityDto<long>(foreignId)));
+                await Should.ThrowAsync<EntityNotFoundException>(() =>
+                    service.ChangeStatus(new ChangeUserStatusInput { Id = foreignId, StatusId = UserStatusIds.Inactive }));
+                await Should.ThrowAsync<EntityNotFoundException>(() => service.Delete(new EntityDto<long>(foreignId)));
+            }
+
+            // Sobre lo que él creó sí puede editar, pero el rol Admin sigue sin ser asignable.
+            var edited = await service.CreateOrEdit(NewUser("asesornuevo02", "0913131313", own.Id));
+            edited.Id.ShouldBe(own.Id);
+            var escalate = NewUser("asesornuevo02", "0913131313", own.Id);
+            escalate.RoleName = StaticRoleNames.Tenants.Admin;
+            (await Should.ThrowAsync<BusinessRuleException>(() => service.CreateOrEdit(escalate))).Key.ShouldBe("RoleNotAssignable");
         }
 
         [Fact]

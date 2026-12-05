@@ -76,8 +76,7 @@ namespace StarterKit.Project.App.Security.Users
 
         public async Task<GetUserForEditOutput> GetForEdit(EntityDto<long> input)
         {
-            var user = await (await VisibleUsersAsync()).FirstOrDefaultAsync(u => u.Id == input.Id)
-                       ?? throw new Abp.Domain.Entities.EntityNotFoundException(typeof(User), input.Id);
+            var user = await GetVisibleUserAsync(input.Id);
             var row = (await ToListDtosAsync(new List<User> { user })).Single();
 
             return new GetUserForEditOutput
@@ -113,6 +112,7 @@ namespace StarterKit.Project.App.Security.Users
             else
             {
                 await PermissionChecker.AuthorizeAsync(PermissionNames.Pages_Security_Users_Edit);
+                await GetVisibleUserAsync(input.Id.Value);
                 user = await _manager.UpdateProfileAsync(input.Id.Value,
                     new UserProfileData(input.UserName, input.Name, input.Surname, input.EmailAddress, identification));
 
@@ -142,6 +142,7 @@ namespace StarterKit.Project.App.Security.Users
         [AbpAuthorize(PermissionNames.Pages_Security_Users_Delete)]
         public async Task Delete(EntityDto<long> input)
         {
+            await GetVisibleUserAsync(input.Id);
             await _manager.DeleteAsync(input.Id, AbpSession.GetUserId());
         }
 
@@ -160,12 +161,14 @@ namespace StarterKit.Project.App.Security.Users
         [AbpAuthorize(PermissionNames.Pages_Security_Users_ChangeStatus)]
         public async Task<UserListDto> ChangeStatus(ChangeUserStatusInput input)
         {
+            await GetVisibleUserAsync(input.Id);
             return await SavedAsync(await _manager.ChangeStatusAsync(input.Id, input.StatusId, AbpSession.GetUserId()));
         }
 
         [AbpAuthorize(PermissionNames.Pages_Security_Users_ChangeStatus)]
         public async Task<UserListDto> Unlock(EntityDto<long> input)
         {
+            await GetVisibleUserAsync(input.Id);
             return await SavedAsync(await _manager.UnlockAsync(input.Id, AbpSession.GetUserId()));
         }
 
@@ -183,6 +186,17 @@ namespace StarterKit.Project.App.Security.Users
             return new ListResultDto<RoleLookupDto>(roles
                 .Select(r => new RoleLookupDto { Id = r.Id, Name = r.Name, DisplayName = r.DisplayName })
                 .ToList());
+        }
+
+        /// <summary>
+        /// Carga un usuario sólo si está en el alcance del usuario actual (<see cref="VisibleUsersAsync"/>).
+        /// Toda operación por id pasa por aquí: aunque un rol sin aprobación reciba permisos de edición,
+        /// no puede tocar usuarios que no creó (ni administradores, ni su propia cuenta).
+        /// </summary>
+        private async Task<User> GetVisibleUserAsync(long userId)
+        {
+            return await (await VisibleUsersAsync()).FirstOrDefaultAsync(u => u.Id == userId)
+                   ?? throw new Abp.Domain.Entities.EntityNotFoundException(typeof(User), userId);
         }
 
         /// <summary>El Supervisor (sin permiso de aprobación) sólo ve los usuarios que él creó (S-09).</summary>
