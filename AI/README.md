@@ -28,8 +28,6 @@ Esta carpeta es el entregable "skills y prompts usados" de la prueba técnica. R
 | [agents/](agents/) | Definición de los 9 roles (copia de `.claude/agents/`) |
 | [skills/](skills/) | Skills del proyecto (copia de `.claude/skills/`) |
 | [settings.json](settings.json) | Configuración de Claude Code: hooks de registro de prompts y commits sin atribución |
-| [prompts/00-planificacion.md](prompts/00-planificacion.md) | Prompts y decisiones de la sesión de planificación |
-| [prompts/usuario/](prompts/usuario/) | Prompts del usuario por día |
 | [prompts/agentes/](prompts/agentes/) | Encargos a subagentes registrados automáticamente en F0 y F1 |
 | [prompts/INDICE.md](prompts/INDICE.md) | Índice generado de prompts y encargos |
 | [scripts/](scripts/) | Hooks de registro y `sync-ai-folder.mjs` |
@@ -51,7 +49,7 @@ Esta carpeta es el entregable "skills y prompts usados" de la prueba técnica. R
 
 ## Registro de prompts
 
-En Claude Code los prompts se registraban solos con los hooks de `settings.json` (`registro.jsonl`, `agentes/`). Kiro CLI no ejecuta esos hooks, así que desde F2 los prompts del usuario se anotaron a mano en `prompts/usuario/` y las decisiones en la bitácora del tablero.
+En Claude Code los encargos a subagentes se registran solos con el hook `PreToolUse` de `settings.json` (`prompts/agentes/` y `registro.jsonl`). Los prompts del usuario no se capturan; las decisiones quedan en la bitácora del tablero.
 
 Para regenerar las copias y el índice:
 

@@ -108,5 +108,5 @@ Pendientes / riesgos: …
 
 ## Registro de prompts (entregable "skills y prompts usados")
 
-- Hooks en `.claude/settings.json`: cada `Agent` lanzado → `AI/prompts/agentes/{fecha}-{agente}-{desc}.md` + `AI/prompts/registro.jsonl`; cada prompt del usuario → `AI/prompts/usuario/{fecha}.md`.
+- Hooks en `.claude/settings.json`: cada `Agent` lanzado → `AI/prompts/agentes/{fecha}-{agente}-{desc}.md` + `AI/prompts/registro.jsonl`. Los prompts del usuario no se capturan.
 - Al cerrar cada fase: `node AI/scripts/sync-ai-folder.mjs` copia `.claude/agents` y `.claude/skills` a `AI/agents` y `AI/skills`.

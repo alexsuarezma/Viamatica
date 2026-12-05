@@ -1,6 +1,6 @@
 # Índice de prompts
 
-Generado: 2026-12-05T00:51:56.739Z · Prompts del usuario: 10 · Encargos a subagentes: 25
+Generado: 2026-12-05T08:14:10.348Z · Encargos a subagentes: 25
 
 ## Encargos por agente
 

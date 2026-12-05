@@ -32,13 +32,12 @@ if (existsSync(registry)) {
   }).filter(Boolean);
 
   const agents = rows.filter((r) => r.type === 'agent');
-  const users = rows.filter((r) => r.type === 'user');
   const byAgent = agents.reduce((acc, r) => ((acc[r.agent] = (acc[r.agent] || 0) + 1), acc), {});
 
   const lines = [
     '# Índice de prompts',
     '',
-    `Generado: ${new Date().toISOString()} · Prompts del usuario: ${users.length} · Encargos a subagentes: ${agents.length}`,
+    `Generado: ${new Date().toISOString()} · Encargos a subagentes: ${agents.length}`,
     '',
     '## Encargos por agente',
     '',

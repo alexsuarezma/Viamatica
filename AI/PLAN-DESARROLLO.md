@@ -78,7 +78,6 @@ Frontmatter `name / description / tools / model`; el cuerpo indica los skills qu
   4. **Tu aprobación para commit/push** (mensajes en español, sin `Co-Authored-By`; ver skill `commits-git`).
 - **Registro de prompts:** hooks en `.claude/settings.json` versionado.
   - `PreToolUse` (matcher Agent) → `AI/scripts/log-agent-prompt.mjs` escribe `AI/prompts/agentes/*.md` y `registro.jsonl`.
-  - `UserPromptSubmit` → `AI/prompts/usuario/`.
   - Esta planificación se exporta a `AI/prompts/00-planificacion.md`.
   - Al final, `AI/scripts/sync-ai-folder.mjs` copia los agentes y skills a `AI/agents` y `AI/skills`.
 

@@ -73,6 +73,5 @@ sequenceDiagram
 ## Trazabilidad de prompts
 
 - `AI/prompts/00-planificacion.md` — sesión de planificación y decisiones.
-- `AI/prompts/usuario/` — cada prompt del usuario (hook `UserPromptSubmit`).
 - `AI/prompts/agentes/` — cada encargo a un subagente (hook `PreToolUse` sobre `Agent`).
 - `AI/prompts/registro.jsonl` — registro cronológico; `INDICE.md` se genera con `node AI/scripts/sync-ai-folder.mjs`.

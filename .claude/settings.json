@@ -17,17 +17,6 @@
           }
         ]
       }
-    ],
-    "UserPromptSubmit": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/AI/scripts/log-user-prompt.mjs\"",
-            "timeout": 10
-          }
-        ]
-      }
     ]
   }
 }
