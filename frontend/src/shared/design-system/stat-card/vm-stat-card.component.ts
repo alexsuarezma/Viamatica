@@ -18,6 +18,8 @@ export class VmStatCardComponent {
   readonly tone = input<VmTone>('primary');
   /** Variación porcentual (positiva sube, negativa baja). */
   readonly delta = input<number | null>(null);
+  /** Texto secundario bajo la etiqueta (ya localizado), p. ej. un desglose. */
+  readonly detail = input<string>('');
   readonly loading = input(false);
 
   readonly deltaPositive = computed(() => (this.delta() ?? 0) >= 0);

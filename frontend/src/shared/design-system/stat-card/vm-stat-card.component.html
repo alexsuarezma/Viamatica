@@ -14,6 +14,9 @@
         <span class="fw-bold fs-2hx text-gray-900 lh-1">{{ displayValue() }}</span>
       }
       <span class="text-gray-600 fw-semibold fs-6 mt-2 text-truncate">{{ label() }}</span>
+      @if (detail()) {
+        <span class="text-muted fw-semibold fs-7 mt-1">{{ detail() }}</span>
+      }
       @if (delta() !== null) {
         <span class="fs-7 fw-bold mt-1" [class.text-success]="deltaPositive()" [class.text-danger]="!deltaPositive()">
           <i class="ki-outline fs-6" [class.ki-arrow-up]="deltaPositive()" [class.ki-arrow-down]="!deltaPositive()"></i>

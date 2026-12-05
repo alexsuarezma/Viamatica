@@ -93,3 +93,6 @@ export const VM_DESIGN_SYSTEM = [
 export * from './catalog-page/vm-catalog-page.models';
 export * from './catalog-page/vm-catalog-page.component';
 export * from './catalog-edit-modal/vm-catalog-edit-modal.component';
+
+// F5-04: gráficos (ng-apexcharts). NO se reexporta aquí: el barril lo importan casi todas las pantallas y
+// arrastraría apexcharts (~550 kB) a su chunk compartido. Importar desde '@shared/design-system/chart'.
