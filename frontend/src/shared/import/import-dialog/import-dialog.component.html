@@ -1,0 +1,74 @@
+<form autocomplete="off" novalidate (submit)="$event.preventDefault(); submit()">
+  <vm-modal-header [title]="l(config.titleKey)" [subtitle]="result() ? l('Import.Finished') : l('Import.Constraints')" icon="ki-file-up"
+    (onCloseClick)="close()"></vm-modal-header>
+
+  <div class="modal-body pt-0">
+    @if (result(); as done) {
+      <vm-import-result [result]="done" [errorsFileName]="'errores-' + config.resource"></vm-import-result>
+    } @else {
+      <section class="mb-8">
+        <h3 class="fs-6 fw-bold text-gray-900 mb-3">{{ l('Import.Step1') }}</h3>
+        <div class="d-flex flex-wrap gap-2 mb-4" [attr.aria-label]="l('Import.Columns')">
+          @for (column of config.columns; track column) {
+            <span class="badge badge-light fs-7 fw-semibold text-gray-700 px-3 py-2">
+              {{ column }}@if (isOptional(column)) { <span class="text-gray-500 ms-1">({{ l('Import.Optional') }})</span> }
+            </span>
+          }
+        </div>
+        <div class="d-flex flex-wrap gap-3">
+          @for (format of formats; track format) {
+            <button type="button" class="btn btn-sm btn-light-primary" [disabled]="downloading() !== null || uploading()"
+              (click)="downloadTemplate(format)">
+              @if (downloading() === format) {
+                <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+              } @else {
+                <i class="ki-outline ki-file-down fs-4"></i>
+              }
+              {{ l('Import.DownloadTemplate', '.' + format) }}
+            </button>
+          }
+        </div>
+      </section>
+
+      <section>
+        <h3 class="fs-6 fw-bold text-gray-900 mb-3">{{ l('Import.Step2') }}</h3>
+        <vm-file-upload inputId="importFile" accept=".xlsx,.csv" [maxSizeMb]="5" [hint]="l('Import.Constraints')" [disabled]="uploading()"
+          (fileSelected)="onFileSelected($event)"></vm-file-upload>
+
+        @for (key of config.noteKeys ?? []; track key) {
+          <div class="alert bg-light-primary border border-primary border-dashed d-flex align-items-center gap-3 p-4 mt-4 mb-0" role="note">
+            <i class="ki-outline ki-information-2 fs-2 text-primary"></i>
+            <span class="fw-semibold text-gray-800 fs-7">{{ l(key) }}</span>
+          </div>
+        }
+
+        @if (uploading()) {
+          <div class="mt-5" role="status">
+            <div class="progress h-6px mb-2">
+              <div class="progress-bar progress-bar-striped progress-bar-animated w-100"></div>
+            </div>
+            <span class="text-gray-600 fs-7">{{ l('Import.Processing') }}</span>
+          </div>
+        }
+
+        @if (error()) {
+          <div class="alert bg-light-danger border border-danger border-dashed d-flex align-items-center gap-3 p-4 mt-4 mb-0" role="alert">
+            <i class="ki-outline ki-cross-circle fs-2 text-danger"></i>
+            <span class="fw-semibold text-gray-800 fs-7">{{ error() }}</span>
+          </div>
+        }
+      </section>
+    }
+  </div>
+
+  @if (result()) {
+    <div class="modal-footer flex-stack bg-gray-100 rounded-bottom">
+      <button type="button" class="btn btn-light border border-gray-300 bg-white" (click)="importAnother()">
+        <i class="ki-outline ki-arrows-circle fs-4"></i> {{ l('Import.ImportAnother') }}
+      </button>
+      <button type="button" class="btn btn-primary" (click)="close()">{{ l('Close') }}</button>
+    </div>
+  } @else {
+    <vm-modal-footer [saveLabel]="l('Import.Run')" [saveDisabled]="!file()" [saving]="uploading()" (onCancelClick)="close()"></vm-modal-footer>
+  }
+</form>

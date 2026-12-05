@@ -1,0 +1,61 @@
+<div class="d-flex flex-column gap-8">
+  <!-- Filtro de rango (aplica a Puntos y Personal) -->
+  <div class="card">
+    <div class="card-body py-2">
+      <form [formGroup]="form" (ngSubmit)="apply()" novalidate>
+        <vm-page-toolbar [showSearch]="false">
+          <div filters class="d-flex flex-wrap align-items-start gap-4">
+            <vm-form-field label="Dashboard.From" forId="dashboard-from" [control]="form.controls.from" [required]="true">
+              <vm-date inputId="dashboard-from" formControlName="from" [max]="today"></vm-date>
+            </vm-form-field>
+            <vm-form-field label="Dashboard.To" forId="dashboard-to" [control]="form.controls.to" [required]="true">
+              <vm-date inputId="dashboard-to" formControlName="to" [max]="today"></vm-date>
+            </vm-form-field>
+            <div class="d-flex flex-column">
+              <span class="form-label fw-semibold fs-6 invisible" aria-hidden="true">&nbsp;</span>
+              <div class="btn-group" role="group" [attr.aria-label]="l('Dashboard.RangeHint')">
+                @for (preset of presets; track preset.id) {
+                  <button
+                    type="button"
+                    class="btn btn-sm"
+                    [class.btn-light-primary]="activePreset() === preset.id"
+                    [class.btn-light]="activePreset() !== preset.id"
+                    [attr.aria-pressed]="activePreset() === preset.id"
+                    (click)="applyPreset(preset.id)"
+                  >
+                    {{ l(preset.label) }}
+                  </button>
+                }
+              </div>
+            </div>
+          </div>
+          <div actions class="d-flex flex-column align-items-end">
+            <span class="form-label fw-semibold fs-6 invisible" aria-hidden="true">&nbsp;</span>
+            <button type="submit" class="btn btn-primary" [disabled]="rangeLoading()">
+              <i class="ki-outline ki-filter fs-3"></i>
+              {{ l('Dashboard.Apply') }}
+            </button>
+          </div>
+        </vm-page-toolbar>
+        <div class="form-text text-gray-600 fs-7 pb-3">{{ l('Dashboard.RangeHint') }}</div>
+      </form>
+    </div>
+  </div>
+
+  @if (usersError() || rangeError()) {
+    <div class="alert alert-danger d-flex align-items-center gap-3 p-5 mb-0" role="alert">
+      <i class="ki-outline ki-information-5 fs-2 text-danger"></i>
+      <span class="flex-grow-1">{{ l('Dashboard.LoadError') }}</span>
+      <button type="button" class="btn btn-sm btn-light-danger" (click)="retry()">{{ l('Retry') }}</button>
+    </div>
+  }
+
+  @if (!usersError()) {
+    <app-dashboard-users [indicators]="users()" [loading]="usersLoading()"></app-dashboard-users>
+  }
+
+  @if (!rangeError()) {
+    <app-dashboard-desks [desks]="desks()" [loading]="rangeLoading()" [attentionTypeNames]="attentionTypeNames()"></app-dashboard-desks>
+    <app-dashboard-staff [staff]="staff()" [loading]="rangeLoading()" [statusNames]="statusNames()"></app-dashboard-staff>
+  }
+</div>

@@ -14,7 +14,8 @@ export const USER_PERMISSIONS = {
   edit: 'Pages.Security.Users.Edit',
   delete: 'Pages.Security.Users.Delete',
   approve: 'Pages.Security.Users.Approve',
-  changeStatus: 'Pages.Security.Users.ChangeStatus'
+  changeStatus: 'Pages.Security.Users.ChangeStatus',
+  import: 'Pages.Security.Users.Import'
 } as const;
 
 /** Longitudes del formulario (espejo de `CreateOrEditUserDto` y `RejectUserInput`). */

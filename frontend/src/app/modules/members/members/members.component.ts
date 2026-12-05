@@ -13,6 +13,8 @@ import {
 import { ChangeMemberStatusInput, MemberListDto, MemberServiceProxy } from '@shared/service-proxies/service-proxies';
 import { MemberEditDialogComponent } from '../member-edit-dialog/member-edit-dialog.component';
 import { MemberHistoryDialogComponent } from '../member-history-dialog/member-history-dialog.component';
+import { ImportDialogComponent } from '@shared/import';
+import { MEMBER_IMPORT } from '../models/member-import';
 
 /** Socios (F4-08, handoff `members-members.md`): listado paginado en servidor, alta/edición, estado, historial. */
 @Component({
@@ -53,6 +55,7 @@ export class MembersComponent extends AppComponentBase implements OnInit {
   readonly canEdit = this.isGranted('Pages.Members.Members.Edit');
   readonly canDelete = this.isGranted('Pages.Members.Members.Delete');
   readonly canChangeStatus = this.isGranted('Pages.Members.Members.ChangeStatus');
+  readonly canImport = this.isGranted('Pages.Members.Members.Import');
 
   constructor(injector: Injector) {
     super(injector);
@@ -90,6 +93,16 @@ export class MembersComponent extends AppComponentBase implements OnInit {
 
   create(): void {
     this.openEditor(null);
+  }
+
+  /** Carga masiva (F5-02): al terminar refresca el grid. */
+  openImport(): void {
+    const ref = this.modal.show(ImportDialogComponent, {
+      class: 'modal-lg modal-dialog-centered',
+      backdrop: 'static',
+      initialState: { config: MEMBER_IMPORT }
+    });
+    ref.content?.imported.subscribe(() => this.applyFilters());
   }
 
   edit(member: MemberListDto): void {
