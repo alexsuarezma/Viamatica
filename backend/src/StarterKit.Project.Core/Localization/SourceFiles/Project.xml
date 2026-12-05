@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8" ?>
+﻿<?xml version="1.0" encoding="utf-8" ?>
 
 <localizationDictionary culture="en">
 
@@ -739,6 +739,8 @@
     <text name="ImportFileTooLarge">The file exceeds the maximum size of {0} MB.</text>
     <text name="ImportTooManyRows">The file exceeds the maximum of {0} rows.</text>
     <text name="ImportInvalidExtension">File format not allowed. Use .xlsx or .csv.</text>
+    <!-- F6 -->
+    <text name="PaymentNotAnnullable">Only a payment registered today can be annulled, and never the initial enrollment payment.</text>
     <!-- F3 -->
     <text name="CatalogCodeAlreadyExists">A record with that code already exists.</text>
     <text name="StaticRoleCannotBeRenamed">System roles cannot be renamed.</text>

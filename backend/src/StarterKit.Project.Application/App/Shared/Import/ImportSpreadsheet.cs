@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.IO.Compression;
 using System.Linq;
 using System.Text;
 using MiniExcelLibs;
@@ -85,6 +86,11 @@ namespace StarterKit.Project.App.Shared.Import
                 throw new BusinessRuleException("ImportFileTooLarge", MaxFileSizeMb);
             }
 
+            if (format == ImportFileFormat.Xlsx)
+            {
+                EnsureSafeXlsx(buffer);
+            }
+
             var configuration = format == ImportFileFormat.Csv ? CsvConfigurationFor(buffer) : null;
             var excelType = format == ImportFileFormat.Csv ? ExcelType.CSV : ExcelType.XLSX;
 
@@ -106,6 +112,12 @@ namespace StarterKit.Project.App.Shared.Import
                 foreach (IDictionary<string, object> raw in MiniExcel.Query(buffer, useHeaderRow: true, excelType: excelType, configuration: configuration))
                 {
                     number++;
+                    if (number > MaxPhysicalRows)
+                    {
+                        // Tope también de filas físicas (vacías incluidas): una hoja con millones de filas en blanco no se recorre.
+                        throw new BusinessRuleException("ImportTooManyRows", MaxRows);
+                    }
+
                     var values = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
                     foreach (var (key, value) in raw)
                     {
@@ -140,6 +152,47 @@ namespace StarterKit.Project.App.Shared.Import
             {
                 // Archivo corrupto o con otro formato (p. ej. un .csv renombrado a .xlsx).
                 throw new BusinessRuleException("Import.UnreadableFile");
+            }
+        }
+
+        private const int MaxPhysicalRows = MaxRows * 5;
+        private const int MaxZipEntries = 200;
+        private const long MaxUncompressedBytes = 50L * 1024 * 1024;
+        private const int MaxCompressionRatio = 100;
+
+        /// <summary>
+        /// Un .xlsx es un zip: antes de parsearlo se acotan entradas, tamaño descomprimido declarado y relación de compresión, para
+        /// que un archivo de pocos MB no se infle a cientos (bomba zip). Lanza <c>Import.UnreadableFile</c>.
+        /// </summary>
+        private static void EnsureSafeXlsx(MemoryStream buffer)
+        {
+            buffer.Position = 0;
+            try
+            {
+                using var zip = new ZipArchive(buffer, ZipArchiveMode.Read, leaveOpen: true);
+                if (zip.Entries.Count > MaxZipEntries)
+                {
+                    throw new BusinessRuleException("Import.UnreadableFile");
+                }
+
+                long total = 0;
+                foreach (var entry in zip.Entries)
+                {
+                    total += entry.Length;
+                    var ratio = entry.CompressedLength > 0 ? entry.Length / entry.CompressedLength : entry.Length;
+                    if (total > MaxUncompressedBytes || (entry.Length > 1024 * 1024 && ratio > MaxCompressionRatio))
+                    {
+                        throw new BusinessRuleException("Import.UnreadableFile");
+                    }
+                }
+            }
+            catch (InvalidDataException)
+            {
+                throw new BusinessRuleException("Import.UnreadableFile");
+            }
+            finally
+            {
+                buffer.Position = 0;
             }
         }
 

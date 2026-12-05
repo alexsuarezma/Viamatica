@@ -1,6 +1,8 @@
 using System;
 using System.Threading.Tasks;
+using Abp.BackgroundJobs;
 using Abp.Domain.Repositories;
+using StarterKit.Project.App.Security.Users.Import;
 using Abp.Timing;
 using StarterKit.Project.App.Security.UserSessions;
 using StarterKit.Project.App.Security.UserStatuses;
@@ -19,13 +21,16 @@ namespace StarterKit.Project.Authorization.Accounts
         public const string PasswordRegex = UserValidationRules.PasswordRegex;
 
         private readonly IRepository<User, long> _userRepository;
-        private readonly PasswordResetMailer _passwordResetMailer;
+        /// <summary>Un nuevo código sólo si el anterior tiene más de 5 min (evita inundar de correos a un usuario).</summary>
+        private static readonly TimeSpan ResendInterval = TimeSpan.FromMinutes(5);
+
+        private readonly IBackgroundJobManager _backgroundJobManager;
         private readonly UserSessionManager _userSessionManager;
 
-        public AccountAppService(IRepository<User, long> userRepository, PasswordResetMailer passwordResetMailer, UserSessionManager userSessionManager)
+        public AccountAppService(IRepository<User, long> userRepository, IBackgroundJobManager backgroundJobManager, UserSessionManager userSessionManager)
         {
             _userRepository = userRepository;
-            _passwordResetMailer = passwordResetMailer;
+            _backgroundJobManager = backgroundJobManager;
             _userSessionManager = userSessionManager;
         }
 
@@ -39,10 +44,19 @@ namespace StarterKit.Project.Authorization.Accounts
                 return;
             }
 
-            user.StartPasswordReset(Clock.Now);
+            var now = Clock.Now;
+            if (user.PasswordResetCodeExpireTime > now.Add(User.PasswordResetCodeLifetime - ResendInterval))
+            {
+                Logger.Info($"Restablecimiento ya solicitado hace menos de 5 min por el usuario {user.Id}");
+                return;
+            }
+
+            user.StartPasswordReset(now);
             await CurrentUnitOfWork.SaveChangesAsync();
 
-            await _passwordResetMailer.SendAsync(user);
+            // En segundo plano: el tiempo de respuesta y un fallo de SMTP no revelan si la cuenta existe.
+            await _backgroundJobManager.EnqueueAsync<ImportedUserResetEmailJob, ImportedUserResetEmailArgs>(
+                new ImportedUserResetEmailArgs { TenantId = user.TenantId, UserId = user.Id });
             Logger.Info($"Código de restablecimiento enviado al usuario {user.Id}");
         }
 

@@ -20,7 +20,8 @@ namespace StarterKit.Project.App.Security.Users.Import
     }
 
     /// <summary>
-    /// Envía en segundo plano el correo de restablecimiento a un usuario importado sin contraseña (S-55), para que la carga
+    /// Envía en segundo plano el correo de restablecimiento: a un usuario importado sin contraseña (S-55) y en
+    /// "Olvidé mi contraseña" (S-18), para que la carga
     /// no espere al SMTP fila por fila. Se encola dentro de la UoW de la fila: si la fila no se guarda, no hay correo.
     /// Si el código ya venció o el usuario ya no está ACT no envía nada (puede usar "Olvidé mi contraseña").
     /// </summary>

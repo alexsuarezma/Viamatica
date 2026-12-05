@@ -9,7 +9,9 @@ namespace StarterKit.Project.App.Shared.Dto
     /// <summary>Entrada paginada con filtro de texto libre.</summary>
     public class PagedFilterInput : PagedAndSortedResultRequestDto
     {
+        /// <summary>Puede ser un correo o una identificación completos (búsqueda por igualdad): nunca se audita.</summary>
         [StringLength(100)]
+        [Abp.Auditing.DisableAuditing]
         public string Filter { get; set; }
     }
 

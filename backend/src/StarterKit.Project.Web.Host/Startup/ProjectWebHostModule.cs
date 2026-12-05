@@ -45,6 +45,8 @@ namespace StarterKit.Project.Web.Host.Startup
             // Sólo en el host web (no en el Migrator ni en las pruebas): cierre periódico de sesiones de punto abandonadas.
             IocManager.Resolve<Abp.Threading.BackgroundWorkers.IBackgroundWorkerManager>()
                 .Add(IocManager.Resolve<StarterKit.Project.App.Attention.DeskSessions.StaleDeskSessionWorker>());
+            IocManager.Resolve<Abp.Threading.BackgroundWorkers.IBackgroundWorkerManager>()
+                .Add(IocManager.Resolve<StarterKit.Project.App.Memberships.Memberships.ExpiredMembershipWorker>());
         }
     }
 }
