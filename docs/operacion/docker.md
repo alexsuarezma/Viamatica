@@ -48,14 +48,34 @@ Todo pasa por nginx en el mismo origen: nginx sirve la SPA y hace proxy de `/api
 
 ## Healthcheck del API
 
-Usa `curl http://localhost:8080${API_HEALTH_PATH:-/health}`. El endpoint `/health` llega con la tarea F1-06. Mientras no exista, agregue a `.env`:
+Usa `curl http://localhost:8080${API_HEALTH_PATH:-/health}`. `/health` verifica la conexión a PostgreSQL. `API_HEALTH_PATH` sólo sirve para apuntar a otra ruta si fuera necesario.
 
+## Smoke y Postman
+
+Con el stack arriba (`docker compose ps`: api `healthy`, migrator `exited (0)`):
+
+```powershell
+# Windows (PowerShell 5.1 o 7)
+$env:ADMIN_PASSWORD = '<contraseña de administrador01>'   # App__AdminPassword del .env
+./scripts/smoke.ps1 http://localhost:4200
 ```
-API_HEALTH_PATH=/swagger/index.html
+
+```bash
+# Linux / macOS / Git Bash
+ADMIN_PASSWORD='<contraseña de administrador01>' ./scripts/smoke.sh http://localhost:4200
 ```
 
-y quítelo cuando `/health` esté disponible (verifica Postgres). `/health` llega con F1-06; hasta entonces el valor por defecto devolvería 404 y la API nunca quedaría healthy.
+El smoke comprueba: `GET /health` 200; login de `administrador01` con un token JWE de 5 partes; `GET /api/services/app/Welcome/GetSummary` 200 con ese token; `POST /api/TokenAuth/Logout` y luego el mismo token responde 401. Sale con código distinto de 0 si algo falla. La contraseña sólo se lee de `ADMIN_PASSWORD`: nunca va como argumento ni se imprime. La URL por defecto es `http://localhost:4200`.
 
+La colección Postman se corre con newman:
+
+```powershell
+./scripts/run-postman.ps1                       # entorno docker (http://localhost:4200)
+./scripts/run-postman.ps1 -Environment local    # API local (https://localhost:44311)
+./scripts/run-postman.ps1 -Newman E:\tools\newman\node_modules\.bin\newman.cmd
+```
+
+`run-postman.ps1` toma `ADMIN_PASSWORD` y `DEMO_PASSWORD` del entorno o, si faltan, `App__AdminPassword` y `App__DemoUserPassword` del `.env` de la raíz, y los pasa a newman con `--env-var` (la colección necesita los usuarios demo: `App__SeedDemoData=true`). Usa `newman` del PATH o, si no existe, `npx newman`. La colección crea datos (usuarios, socios, importaciones): conviene correrla sobre una BD recién creada (`docker compose down -v` y `up`).
 ## Logs
 
 - Consola de cada contenedor: `docker compose logs -f api` (también `migrator`, `postgres`, `web`).
@@ -82,7 +102,7 @@ Reset de la BD sin tocar los logs: `docker compose down && docker volume rm gimn
 - .NET 8 (`aspnet:8.0` en API y Migrator; el Migrator también necesita el framework ASP.NET), usuario no root `app`, API en el puerto 8080 (`Kestrel__Endpoints__Http__Url=http://+:8080`), `TZ=America/Guayaquil`, entorno `Production` explícito en api y migrator.
 - `appsettings.Development.json` nunca entra a la imagen (`backend/.dockerignore` + `CopyToPublishDirectory=Never`).
 - Los Dockerfiles .NET usan `backend/` como contexto y copian `backend/db/` (scripts SQL embebidos por el proyecto EF).
-- `frontend/Dockerfile` compila Angular en una imagen Node Debian con herramientas de compilación porque `package-lock.json` solo incluye el binario prebuilt de `lmdb` para Windows; en Linux se compila con node-gyp (primer build lento). Se usa `.npmrc` (`legacy-peer-deps`). **Este workaround (herramientas de compilación y el `npm install --no-save` de binarios linux) se quitará** cuando el frontend regenere `package-lock.json` con los optionalDependencies de Linux.
+- `frontend/Dockerfile` compila Angular en `node:20-bookworm-slim` con `npm ci` (usa `.npmrc`: `legacy-peer-deps`). `package-lock.json` ya trae los binarios nativos de Linux (rollup, esbuild, lmdb, msgpackr-extract), así que no hace falta compilar nada con node-gyp.
 
 ## Problemas frecuentes
 
@@ -90,5 +110,5 @@ Reset de la BD sin tocar los logs: `docker compose down && docker volume rm gimn
 |---|---|
 | `required variable ... is missing a value` | Falta esa variable en `.env` |
 | `migrator` sale con código 1 | `docker compose logs migrator`: normalmente cadena de conexión distinta de `POSTGRES_*`, o `App__AdminPassword` inválida |
-| `api` nunca queda healthy | Ver `docker compose logs api`; si `/health` aún no existe, fijar `API_HEALTH_PATH` |
+| `api` nunca queda healthy | Ver `docker compose logs api` (normalmente PostgreSQL inaccesible o una clave de JWT/cifrado inválida) |
 | Puerto 4200 ocupado | Cambiar `WEB_PORT` y las URLs `App__*` de `.env` |
