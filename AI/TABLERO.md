@@ -86,7 +86,7 @@ Plan completo: [PLAN-DESARROLLO.md](PLAN-DESARROLLO.md) · Flujo: [ORQUESTACION.
 | F5-03 | DB | SP del dashboard + índices | Hecho | cubierto por F2-05 (funciones 04–06) y los índices de `Gym_Domain` (`Tickets(BusinessDate, DeskId)`, `Attentions(AdvisorUserId, StatusId)`); sin cambios |
 | F5-04 | FE | Pantalla dashboard | Hecho | dashboard con `vm-chart` (ng-apexcharts 1.11.0 + apexcharts 3.54.1, MIT) en entrada propia para no inflar el chunk compartido (ejecutor en worktree) |
 | F5-05 | QA | Tests de importación + muestras | Hecho | mínimo: 1 test por servicio de importación (317/317) y muestras en `postman/samples/` |
-| G5 | TL | Gate | En curso | build back/front OK, 317 pruebas; esperando aprobación del usuario |
+| G5 | TL | Gate | Hecho | aprobado por el usuario; merge en `developer` |
 
 ## Fase 6 — Entrega
 
