@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="utf-8" ?>
 
 <localizationDictionary culture="en">
 
@@ -792,6 +792,44 @@
     <text name="Catalog.NewAttentionStatus">New status</text>
     <text name="Catalog.NewMembershipStatus">New status</text>
     <text name="Catalog.NewPaymentMethod">New payment method</text>
+    <!-- F5 Import -->
+    <text name="Import.EmptyFile">The file is empty or has no data rows.</text>
+    <text name="Import.UnreadableFile">The file could not be read. Make sure it is a valid .xlsx or .csv based on the template.</text>
+    <text name="Import.MissingColumns">Missing header columns: {0}. Use the template.</text>
+    <text name="Import.FieldTooLong">Up to {0} characters.</text>
+    <text name="Import.DuplicateInFile">Duplicate value: it already appears in row {0} of the file.</text>
+    <text name="Import.InvalidDate">Invalid date. Use the yyyy-mm-dd format (for example 1995-04-21).</text>
+    <text name="Import.UnexpectedRowError">The row could not be saved. Try again.</text>
+    <text name="Users.BulkImport">Bulk import</text>
+    <text name="Users.Import.Title">Bulk user import</text>
+    <text name="Members.Import.Title">Bulk member import</text>
+    <text name="Members.Import.TextColumnsHint">Identification and phones are text to keep leading zeros.</text>
+    <text name="Import.Step1">Step 1 · Download the template</text>
+    <text name="Import.Step2">Step 2 · Upload the file</text>
+    <text name="Import.Optional">optional</text>
+    <text name="Import.Columns">Columns</text>
+    <text name="Import.DownloadTemplate">Download {0} template</text>
+    <text name="Import.DropHere">Drop the file here</text>
+    <text name="Import.OrSelect">or click to select it</text>
+    <text name="Import.RemoveFile">Remove file</text>
+    <text name="Import.Constraints">.xlsx or .csv · max 5 MB · up to 1000 rows</text>
+    <text name="Import.Run">Import file</text>
+    <text name="Import.Processing">Importing… Do not close this window.</text>
+    <text name="Import.Finished">Import finished</text>
+    <text name="Import.Summary">Import finished: {0} of {1} rows imported, {2} with errors.</text>
+    <text name="Import.Total">Total</text>
+    <text name="Import.Succeeded">Succeeded</text>
+    <text name="Import.Failed">Failed</text>
+    <text name="Import.RowErrors">Row errors</text>
+    <text name="Import.Row">Row</text>
+    <text name="Import.Field">Field</text>
+    <text name="Import.Message">Message</text>
+    <text name="Import.DownloadErrors">Download errors</text>
+    <text name="Import.NoErrors">All rows were imported successfully.</text>
+    <text name="Import.ImportAnother">Import another file</text>
+    <text name="Import.SupervisorPendingNote">Imported users will be pending approval.</text>
+    <text name="Import.OnlyXlsxCsv">Only .xlsx or .csv files are accepted.</text>
+    <text name="Import.PasswordHint">Without a password, one is generated and a reset email is sent.</text>
     <!-- DesignSystem -->
     <text name="NoRecordsFound">No records found</text>
     <text name="ErrorLoadingData">The data could not be loaded.</text>

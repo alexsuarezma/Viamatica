@@ -16,4 +16,7 @@
   <ItemGroup>
     <ProjectReference Include="..\StarterKit.Project.Core\StarterKit.Project.Core.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="MiniExcel" Version="1.47.1" />
+  </ItemGroup>
 </Project>

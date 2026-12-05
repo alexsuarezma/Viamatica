@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="utf-8" ?>
 
 <localizationDictionary culture="es-EC">
 
@@ -792,6 +792,44 @@
     <text name="Catalog.NewAttentionStatus">Nuevo estado</text>
     <text name="Catalog.NewMembershipStatus">Nuevo estado</text>
     <text name="Catalog.NewPaymentMethod">Nueva forma de pago</text>
+    <!-- F5 Import -->
+    <text name="Import.EmptyFile">El archivo está vacío o no tiene filas de datos.</text>
+    <text name="Import.UnreadableFile">No se pudo leer el archivo. Verifica que sea un .xlsx o .csv válido basado en la plantilla.</text>
+    <text name="Import.MissingColumns">Faltan columnas en el encabezado: {0}. Usa la plantilla.</text>
+    <text name="Import.FieldTooLong">Admite como máximo {0} caracteres.</text>
+    <text name="Import.DuplicateInFile">Valor repetido: ya aparece en la fila {0} del archivo.</text>
+    <text name="Import.InvalidDate">Fecha inválida. Usa el formato aaaa-mm-dd (por ejemplo 1995-04-21).</text>
+    <text name="Import.UnexpectedRowError">No se pudo guardar la fila. Inténtalo de nuevo.</text>
+    <text name="Users.BulkImport">Carga masiva</text>
+    <text name="Users.Import.Title">Carga masiva de usuarios</text>
+    <text name="Members.Import.Title">Carga masiva de socios</text>
+    <text name="Members.Import.TextColumnsHint">Identificación y teléfonos van como texto para conservar los ceros a la izquierda.</text>
+    <text name="Import.Step1">Paso 1 · Descarga la plantilla</text>
+    <text name="Import.Step2">Paso 2 · Sube el archivo</text>
+    <text name="Import.Optional">opcional</text>
+    <text name="Import.Columns">Columnas</text>
+    <text name="Import.DownloadTemplate">Descargar plantilla {0}</text>
+    <text name="Import.DropHere">Arrastra el archivo aquí</text>
+    <text name="Import.OrSelect">o haz clic para seleccionarlo</text>
+    <text name="Import.RemoveFile">Quitar archivo</text>
+    <text name="Import.Constraints">.xlsx o .csv · máximo 5 MB · hasta 1000 filas</text>
+    <text name="Import.Run">Importar archivo</text>
+    <text name="Import.Processing">Importando… No cierres esta ventana.</text>
+    <text name="Import.Finished">Importación finalizada</text>
+    <text name="Import.Summary">Importación finalizada: {0} de {1} filas importadas, {2} con error.</text>
+    <text name="Import.Total">Total</text>
+    <text name="Import.Succeeded">Exitosos</text>
+    <text name="Import.Failed">Fallidos</text>
+    <text name="Import.RowErrors">Errores por fila</text>
+    <text name="Import.Row">Fila</text>
+    <text name="Import.Field">Campo</text>
+    <text name="Import.Message">Mensaje</text>
+    <text name="Import.DownloadErrors">Descargar errores</text>
+    <text name="Import.NoErrors">Todas las filas se importaron correctamente.</text>
+    <text name="Import.ImportAnother">Importar otro archivo</text>
+    <text name="Import.SupervisorPendingNote">Los usuarios importados quedarán pendientes de aprobación por un Administrador.</text>
+    <text name="Import.OnlyXlsxCsv">Sólo se aceptan archivos .xlsx o .csv.</text>
+    <text name="Import.PasswordHint">Sin contraseña, el sistema genera una y envía un correo de restablecimiento.</text>
     <!-- DesignSystem -->
     <text name="NoRecordsFound">No se encontraron registros</text>
     <text name="ErrorLoadingData">No se pudieron cargar los datos.</text>

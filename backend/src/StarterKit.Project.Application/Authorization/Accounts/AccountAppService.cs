@@ -1,10 +1,7 @@
 using System;
-using System.Net;
 using System.Threading.Tasks;
 using Abp.Domain.Repositories;
-using Abp.Net.Mail;
 using Abp.Timing;
-using Microsoft.Extensions.Configuration;
 using StarterKit.Project.App.Security.UserSessions;
 using StarterKit.Project.App.Security.UserStatuses;
 using StarterKit.Project.App.Shared.Domain;
@@ -20,19 +17,15 @@ namespace StarterKit.Project.Authorization.Accounts
     public class AccountAppService : ProjectAppServiceBase, IAccountAppService
     {
         public const string PasswordRegex = UserValidationRules.PasswordRegex;
-        private const string DefaultClientRootAddress = "http://localhost:4200/";
 
         private readonly IRepository<User, long> _userRepository;
-        private readonly IEmailSender _emailSender;
+        private readonly PasswordResetMailer _passwordResetMailer;
         private readonly UserSessionManager _userSessionManager;
 
-        /// <summary>Opcional (Castle): fuera del host web se usa la URL por defecto.</summary>
-        public IConfiguration AppConfiguration { get; set; }
-
-        public AccountAppService(IRepository<User, long> userRepository, IEmailSender emailSender, UserSessionManager userSessionManager)
+        public AccountAppService(IRepository<User, long> userRepository, PasswordResetMailer passwordResetMailer, UserSessionManager userSessionManager)
         {
             _userRepository = userRepository;
-            _emailSender = emailSender;
+            _passwordResetMailer = passwordResetMailer;
             _userSessionManager = userSessionManager;
         }
 
@@ -49,13 +42,7 @@ namespace StarterKit.Project.Authorization.Accounts
             user.StartPasswordReset(Clock.Now);
             await CurrentUnitOfWork.SaveChangesAsync();
 
-            var root = (AppConfiguration?["App:ClientRootAddress"] ?? DefaultClientRootAddress).TrimEnd('/');
-            var link = $"{root}/account/reset-password?userId={user.Id}&resetCode={WebUtility.UrlEncode(user.PasswordResetCode)}";
-            await _emailSender.SendAsync(
-                user.EmailAddress,
-                L("PasswordResetEmailSubject"),
-                L("PasswordResetEmailBody", user.Name, link, (int)User.PasswordResetCodeLifetime.TotalMinutes),
-                isBodyHtml: false);
+            await _passwordResetMailer.SendAsync(user);
             Logger.Info($"Código de restablecimiento enviado al usuario {user.Id}");
         }
 

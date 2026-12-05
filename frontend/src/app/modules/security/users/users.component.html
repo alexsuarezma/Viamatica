@@ -57,6 +57,11 @@
         }
       </ng-container>
       <ng-container actions>
+        @if (canImport) {
+          <button type="button" class="btn btn-light-primary" (click)="openImport()">
+            <i class="ki-outline ki-file-up fs-2"></i> {{ l('Users.BulkImport') }}
+          </button>
+        }
         @if (canCreate) {
           <button type="button" class="btn btn-primary" (click)="create()">
             <i class="ki-outline ki-plus fs-2"></i> {{ l('Users.NewUser') }}

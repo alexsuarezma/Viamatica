@@ -1,0 +1,9 @@
+﻿UserName;Name;Surname;EmailAddress;Identification;Role;Password
+asesor.import04;Diana;Torres;asesor.import04@ejemplo.com;0950000004;Asesor;
+corto1;Esteban;Ríos;corto1@ejemplo.com;0950000005;Asesor;
+asesor.import06;Fernanda;Salas;correo-invalido;0950000006;Asesor;
+asesor.import07;Gabriel;Ortiz;asesor.import07@ejemplo.com;123;Asesor;
+asesor.import08;Helena;Paredes;asesor.import04@ejemplo.com;0950000008;Asesor;
+asesor.import09;Iván;Castro;asesor.import09@ejemplo.com;0950000009;Admin;
+asesor.import10;Julia;Navas;asesor.import10@ejemplo.com;0950000010;Asesor;sinreglas
+;Karla;Molina;karla@ejemplo.com;0950000011;Asesor;

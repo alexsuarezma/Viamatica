@@ -1,0 +1,37 @@
+:host {
+  display: block;
+}
+
+.vm-file-upload__zone {
+  background: var(--vm-primary-light);
+  border: 1px dashed var(--vm-primary);
+  border-radius: var(--vm-radius-lg);
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+
+  &:hover:not(:disabled),
+  &:focus-visible,
+  &--dragging {
+    background: var(--bs-body-bg);
+    border-style: solid;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--vm-primary);
+    outline-offset: 2px;
+  }
+
+  &--error {
+    border-color: var(--vm-danger);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+}
+
+.vm-file-upload__file {
+  border: 1px solid var(--vm-border);
+  border-radius: var(--vm-radius-lg);
+}

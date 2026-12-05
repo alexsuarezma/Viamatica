@@ -93,3 +93,8 @@ export const VM_DESIGN_SYSTEM = [
 export * from './catalog-page/vm-catalog-page.models';
 export * from './catalog-page/vm-catalog-page.component';
 export * from './catalog-edit-modal/vm-catalog-edit-modal.component';
+
+// F5-02: carga masiva
+export * from './file-upload/vm-file-upload.component';
+export * from './import-result/vm-import-result.models';
+export * from './import-result/vm-import-result.component';
