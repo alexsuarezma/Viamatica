@@ -162,6 +162,8 @@ $app-sidebar-accent: #5EEAD4;       // acento turquesa de la marca
 // Tarjeta del usuario
 .app-sidebar-footer {
     .app-sidebar-user {
+        max-width: 100%;
+        box-sizing: border-box;
         border-radius: 12px;
         background-color: $app-sidebar-surface;
     }

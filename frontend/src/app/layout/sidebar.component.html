@@ -23,8 +23,8 @@
 
 <!-- Usuario -->
 <div class="app-sidebar-footer px-4 pb-8" id="kt_app_sidebar_footer">
-  <div class="app-sidebar-user d-flex align-items-center gap-3 p-3">
-    <div class="cursor-pointer symbol symbol-circle symbol-40px app-sidebar-user-avatar"
+  <div class="app-sidebar-user d-flex align-items-center gap-3 p-3 w-100 min-w-0 overflow-hidden">
+    <div class="cursor-pointer symbol symbol-circle symbol-40px app-sidebar-user-avatar flex-shrink-0"
       data-kt-menu-trigger="{default: 'click', lg: 'hover'}" data-kt-menu-overflow="true"
       data-kt-menu-placement="top-start">
       <span class="symbol-label fw-bold fs-6">{{ initials }}</span>
@@ -57,11 +57,11 @@
     </div>
 
     <div class="d-flex flex-column flex-grow-1 min-w-0">
-      <span class="text-white fw-semibold fs-6 text-truncate">{{ fullName }}</span>
-      <span class="app-sidebar-user-meta fs-7 text-truncate">{{ userName }}</span>
+      <span class="text-white fw-semibold fs-6 text-truncate" [title]="fullName">{{ fullName }}</span>
+      <span class="app-sidebar-user-meta fs-7 text-truncate" [title]="userName">{{ userName }}</span>
     </div>
 
-    <button type="button" class="btn btn-icon w-40px h-40px app-sidebar-user-logout"
+    <button type="button" class="btn btn-icon w-40px h-40px flex-shrink-0 app-sidebar-user-logout"
       [attr.aria-label]="'Logout' | localize" [title]="'Logout' | localize" (click)="logout()">
       <i class="ki-outline ki-exit-right fs-2"></i>
     </button>
