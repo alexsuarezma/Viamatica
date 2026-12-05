@@ -1,0 +1,4 @@
+﻿UserName;Name;Surname;EmailAddress;Identification;Role;Password
+asesor.import01;Andrea;Vera;asesor.import01@ejemplo.com;0950000001;Asesor;
+asesor.import02;Bruno;Cedeño;asesor.import02@ejemplo.com;0950000002;Asesor;
+superv.import03;Carla;Mendoza;superv.import03@ejemplo.com;0950000003;Supervisor;

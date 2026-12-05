@@ -13,6 +13,8 @@ import {
   UserListDto,
   UserStatusServiceProxy
 } from '@shared/service-proxies/service-proxies';
+import { ImportDialogComponent } from '@shared/import';
+import { USER_IMPORT } from './models/user-import';
 import { USER_PERMISSIONS, USER_STATUS } from './models/user-status';
 import { UserFormModalComponent } from './user-form-modal/user-form-modal.component';
 import { UserRejectModalComponent } from './user-reject-modal/user-reject-modal.component';
@@ -41,6 +43,7 @@ export class UsersComponent extends AppComponentBase implements OnInit {
   readonly canDelete = this.isGranted(USER_PERMISSIONS.delete);
   readonly canApprove = this.isGranted(USER_PERMISSIONS.approve);
   readonly canChangeStatus = this.isGranted(USER_PERMISSIONS.changeStatus);
+  readonly canImport = this.isGranted(USER_PERMISSIONS.import);
 
   readonly search = signal('');
   readonly statusId = signal<string | null>(null);
@@ -170,6 +173,17 @@ export class UsersComponent extends AppComponentBase implements OnInit {
 
   create(): void {
     this.openForm();
+  }
+
+  /** Carga masiva (F5-02). Quien no puede aprobar ve el aviso de que los usuarios quedarán pendientes. */
+  openImport(): void {
+    const config = this.canApprove ? USER_IMPORT : { ...USER_IMPORT, noteKeys: [...(USER_IMPORT.noteKeys ?? []), 'Import.SupervisorPendingNote'] };
+    const ref = this.modalService.show(ImportDialogComponent, {
+      class: 'modal-lg modal-dialog-centered',
+      backdrop: 'static',
+      initialState: { config }
+    });
+    ref.content?.imported.subscribe(() => this.refreshAll());
   }
 
   edit(row: UserListDto): void {

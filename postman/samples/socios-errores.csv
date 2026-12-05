@@ -1,0 +1,8 @@
+﻿Identification;FirstName;LastName;BirthDate;Address;Phone;Email;EmergencyContactName;EmergencyContactPhone
+0960000004;Óscar;Delgado;1995-05-05;Av. 9 de Octubre 1200 y Rumichaca;0994445566;oscar.delgado@ejemplo.com;Ana Delgado;0984445566
+0960000005;Paula;Espinoza;2015-01-10;Av. 9 de Octubre 1200 y Rumichaca;0995556677;paula.espinoza@ejemplo.com;Juan Espinoza;0985556677
+0960000006;Quique;Franco;1990-02-02;Av. 9 de Octubre 1200 y Rumichaca;12345;quique.franco@ejemplo.com;Eva Franco;0986667788
+0960000004;Raquel;García;1991-09-09;Av. 9 de Octubre 1200 y Rumichaca;0997778899;raquel.garcia@ejemplo.com;Tomás García;0987778899
+0960000008;Sofía;Herrera;09/09/1991;Av. 9 de Octubre 1200 y Rumichaca;0998889900;sofia.herrera@ejemplo.com;Marta Herrera;0988889900
+0960000009;Tomás;Ibarra;1993-04-04;Corta;0999990011;tomas.ibarra@ejemplo.com;Inés Ibarra;0989990011
+0960000010;Úrsula;Jaramillo;1994-06-06;Av. 9 de Octubre 1200 y Rumichaca;0991231234;correo-malo;Leo Jaramillo;0991231234

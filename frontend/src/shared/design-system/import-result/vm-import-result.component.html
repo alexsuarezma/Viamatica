@@ -1,0 +1,49 @@
+<div class="row g-4 mb-6">
+  <div class="col-4">
+    <vm-stat-card [label]="i18n.l('Import.Total')" [value]="result().total" icon="ki-document" tone="primary"></vm-stat-card>
+  </div>
+  <div class="col-4">
+    <vm-stat-card [label]="i18n.l('Import.Succeeded')" [value]="result().succeeded" icon="ki-check-circle" tone="success"></vm-stat-card>
+  </div>
+  <div class="col-4">
+    <vm-stat-card [label]="i18n.l('Import.Failed')" [value]="result().failed" icon="ki-cross-circle" tone="danger"></vm-stat-card>
+  </div>
+</div>
+
+@if (result().errors.length) {
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <h3 class="fs-5 fw-bold text-gray-900 m-0">{{ i18n.l('Import.RowErrors') }}</h3>
+    <button type="button" class="btn btn-sm btn-light-primary" (click)="downloadErrors()">
+      <i class="ki-outline ki-file-down fs-4"></i> {{ i18n.l('Import.DownloadErrors') }}
+    </button>
+  </div>
+  <div class="vm-import-result__table table-responsive">
+    <table class="table table-row-dashed table-row-gray-300 align-middle gs-0 gy-3 mb-0">
+      <thead>
+        <tr class="text-start text-gray-600 fw-bold fs-7 text-uppercase">
+          <th class="w-70px">{{ i18n.l('Import.Row') }}</th>
+          <th class="w-175px">{{ i18n.l('Import.Field') }}</th>
+          <th>{{ i18n.l('Import.Message') }}</th>
+        </tr>
+      </thead>
+      <tbody class="fs-6 text-gray-800">
+        @for (error of result().errors; track $index) {
+          <tr>
+            <td class="fw-bold">{{ error.row }}</td>
+            <td>
+              @if (error.field) {
+                <span class="badge badge-light-danger">{{ error.field }}</span>
+              }
+            </td>
+            <td>{{ error.message }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+} @else {
+  <div class="alert bg-light-success border border-success border-dashed d-flex align-items-center gap-4 p-5 mb-0" role="status">
+    <i class="ki-outline ki-check-circle fs-2hx text-success"></i>
+    <span class="fw-semibold text-gray-800">{{ i18n.l('Import.NoErrors') }}</span>
+  </div>
+}

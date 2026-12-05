@@ -6,7 +6,11 @@
           [attr.aria-label]="l('Members.Status')"></vm-select>
       </div>
       <div actions class="d-flex gap-3">
-        <!-- F5-02: botón "Carga masiva" (Pages.Members.Members.Import) con vm-file-upload + vm-import-result -->
+        @if (canImport) {
+          <button type="button" class="btn btn-light-primary" (click)="openImport()">
+            <i class="ki-outline ki-file-up fs-2"></i>{{ l('Users.BulkImport') }}
+          </button>
+        }
         @if (canCreate) {
           <button type="button" class="btn btn-primary" (click)="create()">
             <i class="ki-outline ki-plus fs-2"></i>{{ l('Members.NewMember') }}

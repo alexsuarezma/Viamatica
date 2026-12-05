@@ -1,0 +1,33 @@
+<input #fileInput type="file" class="d-none" [id]="inputId()" [attr.accept]="accept()" [disabled]="disabled()" (change)="onInputChange($event)" />
+
+@if (file(); as selected) {
+  <div class="vm-file-upload__file d-flex align-items-center gap-4 p-5">
+    <span class="symbol symbol-45px flex-shrink-0">
+      <span class="symbol-label bg-light-success"><i class="ki-outline ki-file-sheet fs-2 text-success"></i></span>
+    </span>
+    <div class="d-flex flex-column flex-grow-1 min-w-0">
+      <span class="fw-bold text-gray-900 text-truncate">{{ selected.name }}</span>
+      <span class="text-gray-600 fs-7">{{ formatSize(selected.size) }}</span>
+    </div>
+    <button type="button" class="btn btn-icon btn-sm btn-light btn-active-light-danger flex-shrink-0" [disabled]="disabled()"
+      [attr.aria-label]="i18n.l('Import.RemoveFile')" (click)="clear()">
+      <i class="ki-outline ki-trash fs-3"></i>
+    </button>
+  </div>
+} @else {
+  <button type="button" class="vm-file-upload__zone w-100 d-flex flex-column align-items-center gap-2 p-8"
+    [class.vm-file-upload__zone--dragging]="dragging()" [class.vm-file-upload__zone--error]="!!error()" [disabled]="disabled()"
+    [attr.aria-describedby]="inputId() + 'Hint'" (click)="browse()" (dragover)="onDragOver($event)" (dragleave)="onDragLeave()"
+    (drop)="onDrop($event)">
+    <i class="ki-outline ki-file-up fs-3x text-primary"></i>
+    <span class="fw-bold fs-5 text-gray-900">{{ i18n.l('Import.DropHere') }}</span>
+    <span class="text-gray-600 fs-7">{{ i18n.l('Import.OrSelect') }}</span>
+  </button>
+}
+
+@if (error()) {
+  <div class="text-danger fs-7 fw-semibold mt-2" role="alert">{{ error() }}</div>
+}
+@if (hint()) {
+  <div class="text-gray-600 fs-7 mt-2" [id]="inputId() + 'Hint'">{{ hint() }}</div>
+}
