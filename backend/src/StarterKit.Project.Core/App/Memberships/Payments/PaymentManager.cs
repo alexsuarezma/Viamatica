@@ -1,3 +1,5 @@
+﻿using System;
+using System.Linq;
 using System.Threading.Tasks;
 using Abp.Domain.Repositories;
 using Abp.Timing;
@@ -46,7 +48,20 @@ namespace StarterKit.Project.App.Memberships.Payments
         /// <summary>Anulación (borrado lógico).</summary>
         public virtual async Task AnnulAsync(int paymentId)
         {
-            await _paymentRepository.DeleteAsync(paymentId);
+            var payment = await _paymentRepository.GetAsync(paymentId);
+
+            // Sólo se corrige un pago del mismo día de negocio, y nunca el pago inicial de la inscripción (S-47).
+            var paidOn = DateOnly.FromDateTime(_businessClock.ToBusinessTime(payment.PaymentDate));
+            var firstOfMembership = await AsyncQueryableExecuter.FirstOrDefaultAsync(_paymentRepository.GetAll()
+                .Where(p => p.MembershipId == payment.MembershipId)
+                .OrderBy(p => p.PaymentDate).ThenBy(p => p.Id)
+                .Select(p => p.Id));
+            if (paidOn != _businessClock.Today || firstOfMembership == payment.Id)
+            {
+                throw new BusinessRuleException("PaymentNotAnnullable");
+            }
+
+            await _paymentRepository.DeleteAsync(payment);
         }
     }
 }

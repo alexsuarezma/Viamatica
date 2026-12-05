@@ -38,6 +38,8 @@ namespace StarterKit.Project.App.Security.Users
         private readonly IRepository<UserSession, Guid> _sessionRepository;
         private readonly UserAdministrationManager _manager;
 
+        public UserSessionManager UserSessionManager { get; set; }
+
         public UserAdministrationAppService(
             IRepository<User, long> userRepository,
             IRepository<Role> roleRepository,
@@ -128,6 +130,8 @@ namespace StarterKit.Project.App.Security.Users
                     }
 
                     CheckErrors(await UserManager.ChangePasswordAsync(user, input.Password));
+                    // Contraseña cambiada por el Admin (p. ej. cuenta comprometida): los tokens anteriores dejan de valer.
+                    await UserSessionManager.RevokeAllAsync(user.Id, AbpSession.GetUserId());
                 }
             }
 

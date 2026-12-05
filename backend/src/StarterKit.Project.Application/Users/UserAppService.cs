@@ -40,6 +40,8 @@ namespace StarterKit.Project.Users
         private readonly IAbpSession _abpSession;
         private readonly LogInManager _logInManager;
 
+        public StarterKit.Project.App.Security.UserSessions.UserSessionManager UserSessionManager { get; set; }
+
         public UserAppService(
             IRepository<User, long> repository,
             UserManager userManager,
@@ -67,6 +69,7 @@ namespace StarterKit.Project.Users
             DeletePermissionName = PermissionNames.Pages_Security_Users_Delete;
         }
 
+        [RemoteService(false)]
         [AbpAuthorize(PermissionNames.Pages_Security_Users_Approve)]
         public override async Task<UserDto> CreateAsync(CreateUserDto input)
         {
@@ -94,6 +97,7 @@ namespace StarterKit.Project.Users
             return MapToEntityDto(user);
         }
 
+        [RemoteService(false)]
         [AbpAuthorize(PermissionNames.Pages_Security_Users_Edit)]
         public override async Task<UserDto> UpdateAsync(UserDto input)
         {
@@ -119,6 +123,7 @@ namespace StarterKit.Project.Users
             return await GetAsync(input);
         }
 
+        [RemoteService(false)]
         [AbpAuthorize(PermissionNames.Pages_Security_Users_Delete)]
         public override async Task DeleteAsync(EntityDto<long> input)
         {
@@ -126,6 +131,7 @@ namespace StarterKit.Project.Users
             await _userManager.DeleteAsync(user);
         }
 
+        [RemoteService(false)]
         [AbpAuthorize(PermissionNames.Pages_Security_Users_ChangeStatus)]
         public async Task Activate(EntityDto<long> user)
         {
@@ -135,6 +141,7 @@ namespace StarterKit.Project.Users
             });
         }
 
+        [RemoteService(false)]
         [AbpAuthorize(PermissionNames.Pages_Security_Users_ChangeStatus)]
         public async Task DeActivate(EntityDto<long> user)
         {
@@ -144,6 +151,14 @@ namespace StarterKit.Project.Users
             });
         }
 
+        /// <summary>El CRUD de la plantilla no se publica (se salta las reglas del dominio): lo reemplaza UserAdministration.</summary>
+        [RemoteService(false)]
+        public override Task<UserDto> GetAsync(EntityDto<long> input) => base.GetAsync(input);
+
+        [RemoteService(false)]
+        public override Task<PagedResultDto<UserDto>> GetAllAsync(PagedUserResultRequestDto input) => base.GetAllAsync(input);
+
+        [RemoteService(false)]
         [AbpAuthorize(PermissionNames.Pages_Security_Users_Approve)]
         public async Task<ListResultDto<RoleDto>> GetRoles()
         {
@@ -291,6 +306,8 @@ namespace StarterKit.Project.Users
             {
                 user.Password = _passwordHasher.HashPassword(user, input.NewPassword);
                 await CurrentUnitOfWork.SaveChangesAsync();
+                // Contraseña restablecida por el Admin: los tokens anteriores dejan de valer.
+                await UserSessionManager.RevokeAllAsync(user.Id, AbpSession.UserId);
             }
 
             return true;

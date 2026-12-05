@@ -78,7 +78,7 @@ services:
       mailpit:
         condition: service_started
     healthcheck:
-      # /health llega con F1-06. Mientras no exista, fijar API_HEALTH_PATH=/swagger/index.html en .env.
+      # Ruta configurable con API_HEALTH_PATH (por defecto /health).
       test: ["CMD-SHELL", "curl -fsS -o /dev/null http://localhost:8080${API_HEALTH_PATH:-/health}"]
       interval: 10s
       timeout: 5s
