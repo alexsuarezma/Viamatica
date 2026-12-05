@@ -75,7 +75,7 @@ La colección Postman se corre con newman:
 ./scripts/run-postman.ps1 -Newman E:\tools\newman\node_modules\.bin\newman.cmd
 ```
 
-`run-postman.ps1` toma `ADMIN_PASSWORD` y `DEMO_PASSWORD` del entorno o, si faltan, `App__AdminPassword` y `App__DemoUserPassword` del `.env` de la raíz, y los pasa a newman con `--env-var` (la colección necesita los usuarios demo: `App__SeedDemoData=true`). Usa `newman` del PATH o, si no existe, `npx newman`. La colección crea datos (usuarios, socios, importaciones): conviene correrla sobre una BD recién creada (`docker compose down -v` y `up`).
+`run-postman.ps1` toma `ADMIN_PASSWORD` y `DEMO_PASSWORD` del entorno o, si faltan, `App__AdminPassword` y `App__DemoUserPassword` del `.env` de la raíz, y los pasa a newman con `--env-var` (la colección necesita los usuarios demo: `App__SeedDemoData=true`). Usa `newman` del PATH o la ruta de `-Newman`; si es un envoltorio `.cmd` de npm, ejecuta `newman.js` con `node` directamente, porque `cmd.exe` altera los caracteres `^`, `%` y `!` de las contraseñas. Las contraseñas no deben contener `"` ni `\` (la colección las inserta en cuerpos JSON). La colección crea datos (usuarios, socios, importaciones): conviene correrla sobre una BD recién creada (`docker compose down -v` y `up`).
 ## Logs
 
 - Consola de cada contenedor: `docker compose logs -f api` (también `migrator`, `postgres`, `web`).

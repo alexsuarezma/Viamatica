@@ -29,14 +29,20 @@ http() {
   curl "${args[@]}" "$BASE_URL$2" || printf '000'
 }
 
+# Prueba jq, luego python3 y por último sed; usa el primero que devuelva algo
+# (en Windows "python3" puede ser el alias de la Microsoft Store, que no hace nada).
 extract_token() {
+  local t=""
   if command -v jq >/dev/null 2>&1; then
-    jq -r '.result.accessToken // empty' "$tmp"
-  elif command -v python3 >/dev/null 2>&1; then
-    python3 -c 'import json,sys; print((json.load(open(sys.argv[1])).get("result") or {}).get("accessToken") or "")' "$tmp"
-  else
-    sed -n 's/.*"accessToken":"\([^"]*\)".*/\1/p' "$tmp"
+    t="$(jq -r '.result.accessToken // empty' "$tmp" 2>/dev/null)"
   fi
+  if [ -z "$t" ] && command -v python3 >/dev/null 2>&1; then
+    t="$(python3 -c 'import json,sys; print((json.load(open(sys.argv[1])).get("result") or {}).get("accessToken") or "")' "$tmp" 2>/dev/null)"
+  fi
+  if [ -z "$t" ]; then
+    t="$(tr -d '\r\n' < "$tmp" | sed -n 's/.*"accessToken" *: *"\([^"]*\)".*/\1/p')"
+  fi
+  printf '%s' "$t"
 }
 
 echo "Smoke contra $BASE_URL"

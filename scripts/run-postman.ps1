@@ -39,11 +39,29 @@ if (-not $adminPassword) { Write-Error 'Defina ADMIN_PASSWORD (o App__AdminPassw
 if (-not $demoPassword) { Write-Error 'Defina DEMO_PASSWORD (o App__DemoUserPassword en .env); la colección usa los usuarios demo.' }
 
 if (-not $Newman) {
-    $cmd = Get-Command newman -ErrorAction SilentlyContinue
-    $Newman = if ($cmd) { $cmd.Source } else { 'npx' }
+    $cmd = Get-Command newman -ErrorAction SilentlyContinue | Select-Object -First 1
+    if (-not $cmd) { Write-Error 'No se encontró newman. Instálelo (npm i -g newman) o indique la ruta con -Newman.' }
+    $Newman = $cmd.Source
 }
 
-$newmanArgs = @(
+# Los envoltorios .cmd/.ps1 de npm pasan por cmd.exe, que altera '^', '%' y '!' de las contraseñas:
+# se ejecuta newman.js directamente con node.
+$runner = $Newman
+$prefix = @()
+if ($Newman -match '\.(cmd|ps1)$') {
+    $dir = Split-Path -Parent $Newman
+    $js = @((Join-Path $dir '..\newman\bin\newman.js'), (Join-Path $dir 'node_modules\newman\bin\newman.js')) |
+        Where-Object { Test-Path $_ } | Select-Object -First 1
+    if (-not $js) { Write-Error "No se encontró newman.js junto a $Newman; indique la ruta de newman.js con -Newman." }
+    $runner = 'node'
+    $prefix = @((Resolve-Path $js).Path)
+}
+elseif ($Newman -match '\.js$') {
+    $runner = 'node'
+    $prefix = @($Newman)
+}
+
+$newmanArgs = $prefix + @(
     'run', (Join-Path $postman 'GimnasioAtencion.postman_collection.json'),
     '-e', (Join-Path $postman "$Environment.postman_environment.json"),
     '--working-dir', $postman,
@@ -51,8 +69,7 @@ $newmanArgs = @(
     '--env-var', "demoPassword=$demoPassword"
 )
 if ($BaseUrl) { $newmanArgs += @('--env-var', "baseUrl=$($BaseUrl.TrimEnd('/'))") }
-if ($Newman -eq 'npx') { $newmanArgs = @('--yes', 'newman') + $newmanArgs }
 
 Write-Host "newman: colección GimnasioAtencion, entorno $Environment"
-& $Newman @newmanArgs
+& $runner @newmanArgs
 exit $LASTEXITCODE
