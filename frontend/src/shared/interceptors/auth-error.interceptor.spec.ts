@@ -87,7 +87,7 @@ describe('returnUrl', () => {
 
   it('safeReturnUrl bloquea open-redirect', () => {
     expect(safeReturnUrl('/app/home')).toBe('/app/home');
-    for (const bad of ['//evil.com', '/\\evil.com', 'https://evil.com', 'javascript:alert(1)', '', null, undefined, 'app/home']) {
+    for (const bad of ['//evil.com', '/\\evil.com', 'https://evil.com', 'javascript:alert(1)', '', null, undefined, 'app/home', '/users', '/account/login', '/application']) {
       expect(safeReturnUrl(bad as string)).toBeNull();
     }
   });

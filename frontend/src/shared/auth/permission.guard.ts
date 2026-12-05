@@ -26,8 +26,10 @@ export const permissionGuard: CanMatchFn & CanActivateFn = (
   route: Route | import('@angular/router').ActivatedRouteSnapshot,
   stateOrSegments: UrlSegment[] | import('@angular/router').RouterStateSnapshot
 ) => {
+  // En canMatch los segmentos son relativos a la ruta padre (`users` dentro de `/app/security`): la URL completa
+  // sale de la navegación en curso; si no, el returnUrl del login quedaba en `/users` y no existe en la raíz.
   const url = Array.isArray(stateOrSegments)
-    ? '/' + stateOrSegments.map((s) => s.path).join('/')
+    ? (inject(Router).getCurrentNavigation()?.extractedUrl.toString() ?? '/' + stateOrSegments.map((s) => s.path).join('/'))
     : stateOrSegments.url;
   return check(route.data?.['permission'], url);
 };

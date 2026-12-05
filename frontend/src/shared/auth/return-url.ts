@@ -7,7 +7,8 @@ function hasControlChars(value: string): boolean {
 }
 
 /**
- * Acepta sólo rutas relativas internas (`/algo`): evita open-redirect con `//host`, `/\host`, `http://…` o `javascript:`.
+ * Acepta sólo rutas internas del backoffice (`/app/...`): evita open-redirect con `//host`, `/\host`, `http://…` o
+ * `javascript:`, y no vuelve a `/account` ni a rutas que no existen (p. ej. `/users`).
  */
 export function safeReturnUrl(value: string | null | undefined): string | null {
     if (!value || typeof value !== 'string') {
@@ -16,8 +17,8 @@ export function safeReturnUrl(value: string | null | undefined): string | null {
     if (!value.startsWith('/') || value.startsWith('//') || value.includes('\\') || hasControlChars(value)) {
         return null;
     }
-    // No volver a la propia pantalla de login
-    if (value.startsWith(LOGIN_PATH) || value.startsWith('/account')) {
+    // Sólo rutas del backoffice: nunca el login ni rutas sueltas que no existen en la raíz
+    if (!/^\/app(\/|\?|#|$)/.test(value)) {
         return null;
     }
     return value;
