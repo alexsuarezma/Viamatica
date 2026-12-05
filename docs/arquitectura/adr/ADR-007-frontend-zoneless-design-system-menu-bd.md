@@ -34,7 +34,7 @@ El front de la plantilla ya es Angular 18 **zoneless** (sin zone.js) con Metroni
    - `MenuService.getMyMenu()` → `Menu/GetMyMenu` (`fn_menu_by_user`: `RoleMenus` + ancestros) → signal → `SidebarMenuComponent` (sidebar de demo27, íconos Keenicons).
    - Además, el cliente filtra por `permissionName` (doble filtro).
    - El título del header sale del ítem activo (`LayoutStoreService.pageTitle`).
-   - El Admin edita los menús de cada rol con `Menu/SetRoleMenus`.
+   - Los ítems y su asignación a roles salen sólo del seed (`MenuCreator`); no hay mantenimiento desde la aplicación (decisión del usuario, 2026-12-05).
 5. **Design system `vm-*`** (`src/shared/design-system/`, tokens en `assets/sass/design-system/`):
    - `vm-data-grid` (paginación y orden en servidor; estados vacío, carga y error), `vm-pagination`, `vm-page-toolbar`;
    - `vm-form-field`, `vm-input`, `vm-select`, `vm-date`, `vm-switch` (ControlValueAccessor);

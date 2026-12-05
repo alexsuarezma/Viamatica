@@ -332,10 +332,6 @@
     <text name="Permission:Security.UserStatuses.Create">Create user statuses</text>
     <text name="Permission:Security.UserStatuses.Edit">Edit user statuses</text>
     <text name="Permission:Security.UserStatuses.Delete">Delete user statuses</text>
-    <text name="Permission:Security.Menus">Menus</text>
-    <text name="Permission:Security.Menus.Create">Create menus</text>
-    <text name="Permission:Security.Menus.Edit">Edit menus</text>
-    <text name="Permission:Security.Menus.Delete">Delete menus</text>
     <text name="Permission:Security.UserSessions">User sessions</text>
     <text name="Permission:Security.UserSessions.ChangeStatus">Revoke user sessions</text>
     <text name="UserNameAlreadyExists">A user with that user name already exists.</text>
@@ -350,14 +346,11 @@
     <text name="UserNotActive">The user is not active and cannot sign in.</text>
     <text name="InvalidPasswordResetCode">The password reset link is invalid or has expired.</text>
     <text name="SystemCatalogItemCannotBeDeleted">This is a system record and cannot be deleted.</text>
-    <text name="MenuParentInvalid">The parent menu is invalid: it cannot be the same menu or one of its children.</text>
     <text name="Menu.Welcome">Welcome</text>
     <text name="Menu.Dashboard">Dashboard</text>
     <text name="Menu.Security">Security</text>
     <text name="Menu.Users">Users</text>
     <text name="Menu.Roles">Roles</text>
-    <text name="Menu.Menus">Menus</text>
-    <text name="Menu.UserSessions">User sessions</text>
     <text name="Menu.Attention">Attention</text>
     <text name="Menu.FrontDesks">Service desks</text>
     <text name="Menu.DeskAssignments">Advisor assignment</text>
@@ -889,6 +882,7 @@
     <text name="InvalidMobilePhone">The mobile phone must have 10 digits and start with 09.</text>
     <text name="MinAgeRequired">Must be at least {0} years old.</text>
     <text name="ValuesMustBeDifferent">The value must be different from the other field.</text>
+    <text name="MenuParentInvalid">The parent menu is invalid: it cannot be the same menu or one of its children.</text>
   </texts>
 
 </localizationDictionary>

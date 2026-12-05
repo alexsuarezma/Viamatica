@@ -187,22 +187,16 @@ Regla: los registros `isSystem` no se eliminan ni cambian de código (`SystemCat
 
 Ruta base: `/api/services/app/Menu`.
 
+El menú se define sólo por seed (`MenuCreator`); no hay pantallas ni API de mantenimiento de menús por rol (decisión del usuario, 2026-12-05).
+
 | Método | Verbo | Entrada | Salida | Permiso | Roles |
 |---|---|---|---|---|---|
 | GetMyMenu | GET | — | `ListResultDto<MenuItemDto>` (árbol) | autenticado | todos |
-| GetAll | GET | `GetMenusInput { filter?, parentId? } : PagedAndSorted` | `PagedResultDto<MenuDto>` | `Pages.Security.Menus` | Admin |
-| GetForEdit | GET | `EntityDto<int>` | `CreateOrEditMenuDto` | idem | Admin |
-| CreateOrEdit | POST | `CreateOrEditMenuDto` | `MenuDto` | `.Create` / `.Edit` | Admin |
-| Delete | DELETE | `EntityDto<int>` | — | `.Delete` | Admin |
-| GetRoleMenus | GET | `EntityDto<int>` (roleId) | `RoleMenusDto { roleId, menuIds: int[] }` | `Pages.Security.Menus` | Admin |
-| SetRoleMenus | POST | `SetRoleMenusInput { roleId: int, menuIds: int[] }` | — | `.Edit` | Admin |
 
 **DTOs:**
 
 - `MenuItemDto { id, parentId?, name (clave), displayName (localizado), route?, icon?, permissionName?, order, children: MenuItemDto[] }`
   - Lo arma `fn_menu_by_user` y luego se filtra por `permissionName`.
-- `MenuDto : EntityDto<int> { name, displayName, route?, icon?, permissionName?, parentId?, parentName?, order, isActive }`
-- `CreateOrEditMenuDto : EntityDto<int?> { name ≤100, route? ≤200, icon? ≤50, permissionName? ≤128, parentId?, order, isActive }`
 
 ### 3.5 `UserSessionAppService`
 
@@ -544,7 +538,6 @@ Constantes en `Core/Authorization/PermissionNames.cs` (`Pages_{Modulo}_{Recurso}
 | `Pages.Security.Users.Import` | ✓ | ✓ ² | | `api/import/users` |
 | `Pages.Security.Roles` | ✓ | | | Role/* |
 | `Pages.Security.UserStatuses` (+ `.Create` `.Edit` `.Delete`) | ✓ | | | UserStatus/* |
-| `Pages.Security.Menus` (+ `.Create` `.Edit` `.Delete`) | ✓ | | | Menu CRUD, Get/SetRoleMenus |
 | `Pages.Security.UserSessions` (+ `.ChangeStatus`) | ✓ | | | UserSession GetAll / Revoke |
 | **`Pages.Attention`** (grupo) | ✓ ³ | ✓ | ✓ | menú |
 | `Pages.Attention.FrontDesks` (+ `.Create` `.Edit` `.Delete` `.ChangeStatus`) | ✓ | | | FrontDesk/* |

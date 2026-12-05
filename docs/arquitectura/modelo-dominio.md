@@ -340,7 +340,7 @@ erDiagram
 | **Membership** → `MembershipPaymentMethodChange` | Una vigente (`ACT`/`CPL`) por socio. Inscripción: socio activo sin vigente y plan activo. `ChangePlan`: la vigente pasa a `REE` y se crea una nueva `CPL` con la misma `EndDate`. `Cancel`: `CAN` y `EndDate` = hoy. `ChangePaymentMethod`: forma distinta y activa, con historial. Vencida si `EndDate < hoy` (S-46). | `Membership.Enroll/ReplaceByPlanChange/StartFromPlanChange/Cancel/ChangePaymentMethod/Expire`, `MembershipManager` | Único parcial de vigentes; check `EndDate >= StartDate`. |
 | **Payment** | Monto > 0 con 2 decimales como máximo. Ligado a la membresía vigente del socio. No editable; anular = borrado lógico. | `Payment.Register`, `PaymentManager.RegisterAsync` | Check `Amount > 0`, `numeric(10,2)`. |
 | **Catálogos** (`UserStatus`, `AttentionType`, `AttentionStatus`, `MembershipStatus`, `PaymentMethod`) | Registros `IsSystem` no se eliminan ni cambian de código (S-50). `AttentionType.Id` cumple `^[A-Z]{3}$`. | `CatalogEntity.Rename/EnsureDeletable` + `CatalogAppServiceBase` | Check del código de `AttentionTypes`. |
-| **Menu** → `RoleMenu` | Árbol sin ciclos (`ParentId` no es descendiente). `SetRoleMenus` reemplaza el conjunto completo. | `MenuManager` | Único `(RoleId, MenuId)`. |
+| **Menu** → `RoleMenu` | Árbol sin ciclos. Se define sólo por seed (`MenuCreator`), sin mantenimiento desde la aplicación. | `Menu`, `MenuCreator` | Único `(RoleId, MenuId)`. |
 
 ## 6. Value objects
 
@@ -413,8 +413,6 @@ Las rutas y los íconos son sugerencias que confirman el ui-designer y el fronte
 | 30 | `Menu.Security` | — | (grupo) | `ki-shield-tick` | — | ✓ | ✓ | |
 | 31 | `Menu.Users` | Security | `/app/security/users` | `ki-profile-user` | `Pages.Security.Users` | ✓ | ✓ | |
 | 32 | `Menu.Roles` | Security | `/app/security/roles` | `ki-security-user` | `Pages.Security.Roles` | ✓ | | |
-| 33 | `Menu.Menus` | Security | `/app/security/menus` | `ki-burger-menu-2` | `Pages.Security.Menus` | ✓ | | |
-| 34 | `Menu.UserSessions` | Security | `/app/security/sessions` | `ki-time` | `Pages.Security.UserSessions` | ✓ | | |
 | 40 | `Menu.Attention` | — | (grupo) | `ki-people` | — | ✓ | ✓ | ✓ |
 | 41 | `Menu.FrontDesks` | Attention | `/app/attention/front-desks` | `ki-geolocation` | `Pages.Attention.FrontDesks` | ✓ | | |
 | 42 | `Menu.DeskAssignments` | Attention | `/app/attention/desk-assignments` | `ki-switch` | `Pages.Attention.DeskAssignments` | | ✓ | |

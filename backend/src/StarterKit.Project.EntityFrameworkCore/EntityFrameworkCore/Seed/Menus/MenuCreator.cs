@@ -9,10 +9,10 @@ using R = StarterKit.Project.Authorization.Roles.StaticRoleNames.Tenants;
 namespace StarterKit.Project.EntityFrameworkCore.Seed.Menus
 {
     /// <summary>
-    /// Menú lateral (modelo de dominio §7.6) y su asignación a los roles estáticos. Idempotente por <see cref="Menu.Name"/>
-    /// (clave <c>Menu.*</c>): un ítem existente no se modifica ni se restaura si el Admin lo borró. Los <see cref="RoleMenu"/> se
-    /// crean sólo para los ítems que este seed agrega, así no se pisan los cambios que el Admin haga después desde Menús.
-    /// Un grupo se asigna a un rol si el rol tiene al menos un hijo.
+    /// Menú lateral (modelo de dominio §7.6) y su asignación a los roles estáticos. Es la única fuente del menú: no hay
+    /// pantallas ni API de mantenimiento. Idempotente por <see cref="Menu.Name"/> (clave <c>Menu.*</c>): un ítem existente no
+    /// se modifica. Los <see cref="RoleMenu"/> se crean sólo para los ítems que este seed agrega. Un grupo se asigna a un rol
+    /// si el rol tiene al menos un hijo. Los ítems de <see cref="RetiredNames"/> se dan de baja (borrado lógico).
     /// </summary>
     public class MenuCreator
     {
@@ -26,8 +26,6 @@ namespace StarterKit.Project.EntityFrameworkCore.Seed.Menus
             new("Menu.Security", null, null, "ki-outline ki-shield-tick", null, 30),
             new("Menu.Users", "Menu.Security", "/app/security/users", "ki-outline ki-profile-user", P.Pages_Security_Users, 31, R.Admin, R.Supervisor),
             new("Menu.Roles", "Menu.Security", "/app/security/roles", "ki-outline ki-security-user", P.Pages_Security_Roles, 32, R.Admin),
-            new("Menu.Menus", "Menu.Security", "/app/security/menus", "ki-outline ki-burger-menu-2", P.Pages_Security_Menus, 33, R.Admin),
-            new("Menu.UserSessions", "Menu.Security", "/app/security/sessions", "ki-outline ki-time", P.Pages_Security_UserSessions, 34, R.Admin),
 
             new("Menu.Attention", null, null, "ki-outline ki-people", null, 40),
             new("Menu.FrontDesks", "Menu.Attention", "/app/attention/front-desks", "ki-outline ki-geolocation", P.Pages_Attention_FrontDesks, 41, R.Admin),
@@ -45,6 +43,9 @@ namespace StarterKit.Project.EntityFrameworkCore.Seed.Menus
             new("Menu.MembershipStatuses", "Menu.Catalogs", "/app/catalogs/membership-statuses", "ki-outline ki-medal-star", P.Pages_Memberships_MembershipStatuses, 74, R.Admin),
             new("Menu.PaymentMethods", "Menu.Catalogs", "/app/catalogs/payment-methods", "ki-outline ki-wallet", P.Pages_Memberships_PaymentMethods, 75, R.Admin)
         };
+
+        /// <summary>Ítems que existieron en versiones anteriores y ya no tienen pantalla.</summary>
+        private static readonly string[] RetiredNames = { "Menu.Menus", "Menu.UserSessions" };
 
         private readonly ProjectDbContext _context;
         private readonly int _tenantId;
@@ -69,6 +70,7 @@ namespace StarterKit.Project.EntityFrameworkCore.Seed.Menus
 
         public void Create()
         {
+            RetireObsoleteMenus();
             var created = CreateMissingMenus();
             if (created.Count == 0)
             {
@@ -98,6 +100,21 @@ namespace StarterKit.Project.EntityFrameworkCore.Seed.Menus
                 }
             }
 
+            _context.SaveChanges();
+        }
+
+        /// <summary>Da de baja los ítems retirados y sus asignaciones a roles (borrado lógico).</summary>
+        private void RetireObsoleteMenus()
+        {
+            var menus = _context.Menus.Where(m => RetiredNames.Contains(m.Name)).ToList();
+            if (menus.Count == 0)
+            {
+                return;
+            }
+
+            var ids = menus.Select(m => m.Id).ToList();
+            _context.RoleMenus.RemoveRange(_context.RoleMenus.Where(rm => ids.Contains(rm.MenuId)).ToList());
+            _context.Menus.RemoveRange(menus);
             _context.SaveChanges();
         }
 

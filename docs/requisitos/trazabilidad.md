@@ -83,7 +83,7 @@ Se agregan además 20 (Bienvenida, menú y dashboard) y 21 (Importación).
 | REQ-B23 | CRUD de las demás tablas | F3-01, F3-02, F3-03, F3-05, F3-09, F6-02 | UT `CatalogAppServiceBase` + protección `IsSystem`; PM 02, 04, 05, 06, 08, 09, 10, 12, 13, 14, 16, 17 | Pendiente | |
 | REQ-B24 | Recuperación de contraseña (API) | F1-06, F3-02, F4-02 | UT (respuesta neutra, código vencido/usado/incorrecto, revocación); RM con Mailpit; PM 00 | Pendiente | |
 | REQ-B25 | Autenticación, sesiones y logout | F1-03, F3-02 | UT/IT `UserSession` (crear, logout, revocar, expirar → 401); PM 00 (logout → 401) | Pendiente | |
-| REQ-B26 | Menú por rol desde la BD (API) | F2-04, F2-05, F3-02, F2-06 | IT `fn_menu_by_user` distinto por rol + ancestros; UT `SetRoleMenus`; PM 20 | Pendiente | |
+| REQ-B26 | Menú por rol desde la BD (API) | F2-04, F2-05, F3-02, F2-06 | IT `fn_menu_by_user` distinto por rol + ancestros; UT seed `MenuCreator` por rol; PM 20 | Pendiente | |
 | REQ-B27 | Carga masiva (API) | F5-01, F5-05 | UT importación (buenas/malas, límites, extensión, duplicados en archivo, PEN vs ACT); PM 21 con `postman/samples/*` | Pendiente | |
 | REQ-B28 | Flujo de atención de un turno | F2-02, F3-03, F4-07 | UT `AttentionManager_Tests` (identificar, completar sin socio, agregar proceso, anular, estados finales); PM 18 | Pendiente | |
 | REQ-B29 | Sesión de punto (API) | F2-02, F2-05, F3-03, F4-01 | UT `DeskSessionManager_Tests` (abrir, heartbeat, no asignado, forzar); IT `sp_close_stale_desk_sessions`; PM 18, 19 | Pendiente | |

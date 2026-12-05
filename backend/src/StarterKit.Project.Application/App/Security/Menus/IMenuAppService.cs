@@ -5,14 +5,9 @@ using StarterKit.Project.App.Security.Menus.Dto;
 
 namespace StarterKit.Project.App.Security.Menus
 {
+    /// <summary>Menú lateral del usuario. El menú se define sólo por seed (<c>MenuCreator</c>); no hay mantenimiento por API.</summary>
     public interface IMenuAppService : IApplicationService
     {
         Task<ListResultDto<MenuItemDto>> GetMyMenu();
-        Task<PagedResultDto<MenuDto>> GetAll(GetMenusInput input);
-        Task<CreateOrEditMenuDto> GetForEdit(EntityDto<int> input);
-        Task<MenuDto> CreateOrEdit(CreateOrEditMenuDto input);
-        Task Delete(EntityDto<int> input);
-        Task<RoleMenusDto> GetRoleMenus(EntityDto<int> input);
-        Task SetRoleMenus(SetRoleMenusInput input);
     }
 }

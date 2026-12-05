@@ -374,10 +374,10 @@ Contraseña con hash PBKDF2; correo e identificación con AES-256 determinístic
 
 - **CA1.** **Dado** cada rol, **cuando** su usuario llama a `Menu/GetMyMenu`, **entonces** recibe el árbol de menú asignado a su rol en `RoleMenus` (con los ancestros de cada ítem), ordenado y con los textos localizados. La consulta la resuelve `fn_menu_by_user`.
 - **CA2.** **Dado** los tres roles, **cuando** se comparan sus menús, **entonces** son distintos según la semilla de `docs/arquitectura/modelo-dominio.md` §7.6:
-  - **Admin:** Bienvenida, Dashboard, Seguridad (Usuarios, Roles, Menús, Sesiones), Puntos de atención, Planes y Catálogos.
+  - **Admin:** Bienvenida, Dashboard, Seguridad (Usuarios, Roles), Puntos de atención, Planes y Catálogos.
   - **Supervisor:** Bienvenida, Usuarios, Asignación de asesores y Turnos.
   - **Asesor:** Bienvenida, Atención al socio y Socios.
-- **CA3.** **Dado** un Admin, **cuando** cambia los ítems de un rol (`Menu/SetRoleMenus`), **entonces** el siguiente `GetMyMenu` de ese rol refleja el cambio sin redeploy.
+- **CA3.** **Dado** un cambio en el seed `MenuCreator`, **cuando** corre el Migrator, **entonces** el siguiente `GetMyMenu` refleja el cambio (los ítems retirados se dan de baja). No hay mantenimiento de menús desde la aplicación.
 - **CA4.** **Dado** un ítem con `PermissionName` que el usuario no tiene, **cuando** se arma el menú, **entonces** no se muestra aunque esté asignado al rol.
 
 ### REQ-B27 · Carga masiva (API)

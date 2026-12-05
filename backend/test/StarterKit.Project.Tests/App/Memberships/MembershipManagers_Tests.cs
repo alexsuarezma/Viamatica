@@ -125,32 +125,6 @@ namespace StarterKit.Project.Tests.App.Memberships
             (await Fails(() => WithUnitOfWorkAsync(() => Resolve<PlanManager>().DeleteAsync(planId)))).ShouldBe("PlanHasCurrentMemberships");
         }
 
-        [Fact]
-        public async Task Menu_sin_ciclos_y_asignacion_completa_por_rol()
-        {
-            var manager = Resolve<MenuManager>();
-            var parent = await InUowAsync(async () =>
-            {
-                var m = await manager.CreateAsync("Menu.Test", null, null, null, null, 1);
-                await SaveAsync();
-                return m.Id;
-            });
-            var child = await InUowAsync(async () =>
-            {
-                var m = await manager.CreateAsync("Menu.TestChild", "/app/x", null, null, parent, 1);
-                await SaveAsync();
-                return m.Id;
-            });
-
-            (await Fails(() => WithUnitOfWorkAsync(() => manager.UpdateAsync(parent, "Menu.Test", null, null, null, child, 1))))
-                .ShouldBe("MenuParentInvalid");
-
-            await InUowAsync(() => manager.SetRoleMenusAsync(2, new[] { parent, child }));
-            await InUowAsync(() => manager.SetRoleMenusAsync(2, new[] { parent }));
-            (await InUowAsync(() => Resolve<IRepository<RoleMenu>>().GetAllListAsync(rm => rm.RoleId == 2 && rm.MenuId == child)))
-                .ShouldBeEmpty();
-        }
-
         private static async Task<string> Fails(Func<Task> action) =>
             (await Should.ThrowAsync<BusinessRuleException>(action)).Key;
     }

@@ -332,10 +332,6 @@
     <text name="Permission:Security.UserStatuses.Create">Crear estados de usuario</text>
     <text name="Permission:Security.UserStatuses.Edit">Editar estados de usuario</text>
     <text name="Permission:Security.UserStatuses.Delete">Eliminar estados de usuario</text>
-    <text name="Permission:Security.Menus">Menús</text>
-    <text name="Permission:Security.Menus.Create">Crear menús</text>
-    <text name="Permission:Security.Menus.Edit">Editar menús</text>
-    <text name="Permission:Security.Menus.Delete">Eliminar menús</text>
     <text name="Permission:Security.UserSessions">Sesiones de usuario</text>
     <text name="Permission:Security.UserSessions.ChangeStatus">Revocar sesiones de usuario</text>
     <text name="UserNameAlreadyExists">Ya existe un usuario con ese nombre de usuario.</text>
@@ -350,14 +346,11 @@
     <text name="UserNotActive">El usuario no está activo y no puede iniciar sesión.</text>
     <text name="InvalidPasswordResetCode">El enlace para restablecer la contraseña no es válido o ya venció.</text>
     <text name="SystemCatalogItemCannotBeDeleted">Este registro es del sistema y no se puede eliminar.</text>
-    <text name="MenuParentInvalid">El menú padre no es válido: no puede ser el mismo menú ni uno de sus hijos.</text>
     <text name="Menu.Welcome">Bienvenida</text>
     <text name="Menu.Dashboard">Panel de indicadores</text>
     <text name="Menu.Security">Seguridad</text>
     <text name="Menu.Users">Usuarios</text>
     <text name="Menu.Roles">Roles</text>
-    <text name="Menu.Menus">Menús</text>
-    <text name="Menu.UserSessions">Sesiones de usuario</text>
     <text name="Menu.Attention">Atención</text>
     <text name="Menu.FrontDesks">Puntos de atención</text>
     <text name="Menu.DeskAssignments">Asignación de asesores</text>
@@ -889,6 +882,7 @@
     <text name="InvalidMobilePhone">El celular debe tener 10 dígitos y empezar con 09.</text>
     <text name="MinAgeRequired">Debe tener al menos {0} años.</text>
     <text name="ValuesMustBeDifferent">El valor debe ser distinto al del otro campo.</text>
+    <text name="MenuParentInvalid">El menú padre no es válido: no puede ser el mismo menú ni uno de sus hijos.</text>
   </texts>
 
 </localizationDictionary>

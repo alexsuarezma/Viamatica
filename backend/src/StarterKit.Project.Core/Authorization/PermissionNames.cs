@@ -27,10 +27,6 @@ namespace StarterKit.Project.Authorization
         public const string Pages_Security_UserStatuses_Edit = "Pages.Security.UserStatuses.Edit";
         public const string Pages_Security_UserStatuses_Delete = "Pages.Security.UserStatuses.Delete";
 
-        public const string Pages_Security_Menus = "Pages.Security.Menus";
-        public const string Pages_Security_Menus_Create = "Pages.Security.Menus.Create";
-        public const string Pages_Security_Menus_Edit = "Pages.Security.Menus.Edit";
-        public const string Pages_Security_Menus_Delete = "Pages.Security.Menus.Delete";
 
         public const string Pages_Security_UserSessions = "Pages.Security.UserSessions";
         public const string Pages_Security_UserSessions_ChangeStatus = "Pages.Security.UserSessions.ChangeStatus";

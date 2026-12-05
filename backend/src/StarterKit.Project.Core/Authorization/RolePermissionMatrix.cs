@@ -28,7 +28,6 @@ namespace StarterKit.Project.Authorization
                     P.Pages_Security_Users_Import,
                     P.Pages_Security_Roles,
                     Crud(P.Pages_Security_UserStatuses),
-                    Crud(P.Pages_Security_Menus),
                     P.Pages_Security_UserSessions,
                     P.Pages_Security_UserSessions_ChangeStatus,
                     P.Pages_Attention,

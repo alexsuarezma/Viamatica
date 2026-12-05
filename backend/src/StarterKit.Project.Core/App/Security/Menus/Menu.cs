@@ -6,7 +6,7 @@ namespace StarterKit.Project.App.Security.Menus
 {
     /// <summary>
     /// Ítem del menú lateral (árbol por <see cref="ParentId"/>). <see cref="Name"/> es una clave de localización.
-    /// Que el árbol no tenga ciclos lo valida <c>MenuManager</c>, porque necesita consultar los descendientes.
+    /// El menú se define sólo por seed (<c>MenuCreator</c>); no hay mantenimiento desde la aplicación.
     /// </summary>
     public class Menu : FullAuditedEntity<int>
     {

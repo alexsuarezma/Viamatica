@@ -25,7 +25,6 @@ namespace StarterKit.Project.Authorization
                 PermissionNames.Pages_Security_Users_Import);
             Child(security, PermissionNames.Pages_Security_Roles);
             Crud(security, PermissionNames.Pages_Security_UserStatuses);
-            Crud(security, PermissionNames.Pages_Security_Menus);
             Children(Child(security, PermissionNames.Pages_Security_UserSessions),
                 PermissionNames.Pages_Security_UserSessions_ChangeStatus);
 

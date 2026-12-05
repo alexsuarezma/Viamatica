@@ -261,7 +261,7 @@ Los `.sql` viven en `backend/db/StoreProcedure/` (es el entregable de scripts) c
   - `GetPendingApprovals`, `GetAssignableRoles`.
   - El Supervisor solo ve los usuarios que creó.
 - `UserStatusAppService`.
-- `MenuAppService`: `GetMyMenu` vía SP, CRUD, `Get/SetRoleMenus`.
+- `MenuAppService`: `GetMyMenu` vía SP. El menú se define sólo por seed, sin CRUD (decisión del usuario, 2026-12-05).
 - `WelcomeAppService.GetSummary`.
 - `UserSessionAppService`: listar y revocar.
 - `TokenAuth.Logout`.

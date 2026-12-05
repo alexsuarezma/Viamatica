@@ -97,7 +97,7 @@ namespace StarterKit.Project.Tests.Seed
         }
 
         [Theory]
-        [InlineData(StaticRoleNames.Tenants.Admin, 51)]
+        [InlineData(StaticRoleNames.Tenants.Admin, 47)]
         [InlineData(StaticRoleNames.Tenants.Supervisor, 14)]
         [InlineData(StaticRoleNames.Tenants.Advisor, 20)]
         public void Cada_rol_estatico_queda_exactamente_con_la_matriz(string roleName, int expectedCount)
@@ -174,7 +174,7 @@ namespace StarterKit.Project.Tests.Seed
             UsingDbContext(null, context =>
             {
                 var menus = context.Menus.ToList();
-                menus.Count.ShouldBe(20);
+                menus.Count.ShouldBe(18);
                 menus.ShouldAllBe(m => m.Icon.StartsWith("ki-outline ki-"));
                 var security = menus.Single(m => m.Name == "Menu.Security");
                 menus.Single(m => m.Name == "Menu.Users").ParentId.ShouldBe(security.Id);
